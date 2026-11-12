@@ -104,3 +104,46 @@
   2. 루트(`@`)와 `www` 모두 Vercel이 부여한 프로젝트 전용 CNAME 주소(`[hash].vercel-dns-[xxx].com`)로 설정 (Cloudflare의 CNAME Flattening 활용).
   3. 프로젝트 루트에 `vercel.json`을 두고 `{"source": "/src/(.*)", "destination": "/src/$1"}, {"source": "/(.*)", "destination": "/mvp/$1"}` 규칙으로 정적 페이지와 ES 모듈을 무손실 서빙.
 
+---
+
+## Lesson 10. 실도메인(`paytaxhub.com`) 전환 시 Canonical 불일치 색인 거부 및 Sitemap/Robots 누락 방지
+- 증상: 도메인(`https://paytaxhub.com`)을 구매해 배포했음에도 HTML 내부의 `<link rel="canonical">`, `hreflang`, `JSON-LD`에 개발 당시 임시 도메인(`https://njob-tax.kr`)이 남아 있으면 구글 서치콘솔이 "사용자가 선택한 표준 페이지가 아님(Duplicate, Google chose different canonical than user)"으로 색인을 전면 거부함. 또한 `mvp/robots.txt`와 `mvp/sitemap.xml`이 없으면 하위 롱테일 라우트 수집이 지연됨.
+- 해결책:
+  1. 5대 도구 페이지, 3대 정책 문서, 마크다운 백링크 생성기(`src/core/taxEngine.mjs`, `mvp/app.js`)의 모든 도메인과 공식 이메일을 `https://paytaxhub.com` 및 `contact@paytaxhub.com`으로 일괄 동기화.
+  2. `mvp/robots.txt`와 `mvp/sitemap.xml`을 생성하고, Gate 2(`scripts/audit.mjs`)에서 임시 도메인 잔존 여부와 사이트맵·로봇 파일 무결성을 자동 감사하도록 강제.
+
+---
+
+## Lesson 11. 다국어 Hreflang 1:1 양방향 대칭(Reciprocal Return Links) 원칙 및 애드센스 2주 패스트트랙 색인 볼륨 확보
+- 증상:
+  1. 글로벌 확장을 위해 한국어 기본 페이지들을 `/kr/` 하위 폴더로 내리고 루트(`/`)에 리다이렉트나 언어 선택 화면만 두면 애드센스 심사 봇(`Mediapartners-Google`)이 루트 진입 시 '콘텐츠 없음/탐색 오류'로 즉시 거절함.
+  2. 한국어 서브 계산기(`/health-insurance/`, `/33-tax/`, `/severance/`)가 영문 통합 페이지(`/en/korea-freelance-tax/`)를 `hreflang="en"`으로 가리키는데, 정작 영문 페이지는 루트(`/`)만 가리키면 구글 서치콘솔에서 `Missing Return Links(역방향 링크 누락)` 에러가 발생하여 다국어 클러스터 전체가 무시됨.
+  3. 계산기 5개 + 정책 문서 3개(총 8개 URL)만으로는 도메인 전체 색인 볼륨이 부족해 자동 필터에서 `가치 없는 콘텐츠(Low Value Content)` 판정을 받을 위험이 높음.
+- 해결책:
+  1. 한국어 기본 언어는 루트(`/`)에 유지하고 외국어만 `/en/...` 서브폴더로 배치하되, 1:1 대응하는 루트(`/`)와 `/en/korea-freelance-tax/`만 양방향 `hreflang`으로 묶고 단독 한국어 라우트는 `hreflang="ko"` 및 `hreflang="x-default"` 자기 참조로 정규화.
+  2. 계산기 5종을 뒷받침하는 고밀도 YMYL 실전 세무·건보료 케이스 가이드 아카이브(`/guides/` 허브 및 6대 심층 라우트)를 구축하여 총 15개(계산기·가이드 12종 + 정책 3종)의 고유 정적 URL을 `sitemap.xml`에 등록하고, Gate 2(`scripts/audit.mjs`)와 Gate 3(`scripts/similarity.mjs` 66쌍 전수 고유율 검증)로 상시 감시.
+
+---
+
+## Lesson 12. AI UI 슬롭(AI-Slop) 탈피 및 브라이트 핀테크 원장(Bright Emerald & Paper Ledger) UX 설계
+- 증상:
+  1. LLM 기본 블루(`#1d4ed8`) + 쿨그레이(`#f8fafc`) 조합, 상단 둥근 알약 배지, 동일한 크기의 2×2 회색 KPI 박스 나열은 전형적인 AI 생성 템플릿(`Nutlope/hallmark` 지정 AI Slop) 인상을 주어 YMYL 세무 도구의 전문성과 체류율을 떨어뜨림.
+  2. 상단 여백과 요약 박스가 비대해 시뮬레이터 본체가 뷰포트 하단(`top: 422px`)으로 밀려나고, 연봉 입력창에 `50000000`처럼 원시 숫자만 노출되어 사용자가 0의 개수를 세어야 하는 UX 마찰 발생.
+  3. 4개 아이템이 있는 2열 그리드에서 첫 번째 카드를 전체 폭(`1 / -1`)으로 넓히면 나머지 3개 카드가 2열에 배치되면서 마지막 줄 우측에 빈 구멍(Orphan Grid Cell)이 생기는 레이아웃 결함 발생.
+- 해결책:
+  1. 배경을 밝고 따뜻한 아이보리 페이퍼(`#FAF9F5`)와 순백색 원장 카드(`#FFFFFF`), `1px solid #C8C5BA` 실선 그리드로 교체하고, 브랜드 액센트를 브라이트 핀테크 에메랄드(`#0D7A5F`)로 통일하여 Wise·Stripe Tax 스타일의 정밀 세무 원장 테마 구축.
+  2. 시뮬레이터 상단 시작 위치를 `422px`에서 `298px`로 끌어올려 Above the Fold 안에 입력·결과 전체가 들어오도록 밀도를 높이고, `.kpi-grid`를 6컬럼(`repeat(6, 1fr)`)으로 설계해 상단 Verdict 배너는 `1 / -1`(6칸), 하단 보조 지표 3개는 각각 `span 2`(3등분)로 정렬하여 빈칸 없는 그리드 완성.
+  3. `mvp/app.js`에 `bindLiveUnitBadge`와 `syncPresetChips`를 도입하여 숫자 입력 즉시 라벨 우측에 실시간 한국어 금액 단위(`5,000만원`, `약 2년 (730일)`, `기본공제 150만 원`)가 자동 표시되고 선택된 프리셋 칩이 활성화되도록 개선.
+
+---
+
+## Lesson 13. 초기 칼럼 색인 병목 차단 (Vercel Trailing Slash 정합성 · Article/Breadcrumb 스키마 · 1-Hop Crawl Mesh)
+- 증상:
+  1. `vercel.json`에 `"cleanUrls": true`만 있고 `"trailingSlash": true`가 빠진 상태에서 `sitemap.xml`과 `<link rel="canonical">`이 슬래시(`/guides/.../`) 또는 `.html`(`privacy.html`)로 선언되면 Vercel 서버가 308 리다이렉트를 발생시켜 구글 서치콘솔에서 `페이지에 리디렉션이 있음`으로 색인이 거부됨.
+  2. 정보성 세무 칼럼(`/guides/...`)에 계산기용 `WebApplication` 스키마만 있고 `Article`(발행일·수정일·저자)과 `BreadcrumbList` 스키마 및 상단 브레드크럼 바이라인이 없으면 E-E-A-T 신뢰 신호와 사이트 계층 인식률이 떨어짐.
+  3. 서브 계산기(`health-insurance`, `33-tax`, `severance`) 하단에 칼럼으로 향하는 `.crawl-mesh-grid`가 누락되거나 일부 칼럼(`other-income-88-tax`, `nhis-dependent-disqualification`)이 형제 칼럼으로부터 상호 링크를 받지 못하면 클릭 깊이(Click Depth)가 깊어져 크롤링 우선순위에서 밀림.
+- 해결책:
+  1. `vercel.json`을 `"cleanUrls": false, "trailingSlash": true`로 고정하여 디렉토리형 라우트(`/guides/.../`)와 정적 정책 파일(`/privacy.html` 등) 모두 리다이렉트 없이 `200 OK`로 서빙되도록 정규화.
+  2. 6대 심층 칼럼에 `Article` + `BreadcrumbList` JSON-LD와 시각적 브레드크럼·최종 법령 검수일 바이라인을 추가하고, 12개 모든 도구·가이드 라우트 하단에 `.crawl-mesh-grid`를 완비하여 모든 칼럼이 최소 3곳 이상의 페이지에서 직접 내부 링크를 받도록 그물망 완성.
+
+

@@ -153,14 +153,29 @@ export interface SeveranceOutput {
 
 ---
 
-## 4. 유니버스 정적 라우트 아키텍처 (Hub-and-Spoke)
+## 4. 유니버스 정적 라우트 아키텍처 (Hub-and-Spoke), 다국어 1:1 Hreflang & 표준 도메인 규격
+
+- **공식 프로덕션 도메인 (Canonical Origin)**: `https://paytaxhub.com`
+- **공식 문의처 (Contact Email)**: `contact@paytaxhub.com`
+- **다국어 URL 아키텍처 표준 (Root Default + Subfolder)**:
+  - 한국어 기본 라우트는 애드센스 심사 봇(`Mediapartners-Google`)의 루트 직접 크롤링과 백링크 권위 보존을 위해 루트(`/`) 직하위에 배치한다 (`/kr/` 리다이렉트 사용 금지).
+  - 글로벌 다국어 라우트는 `/en/...`, `/ja/...`, `/vi/...` 등 언어별 서브폴더로 확장하되, `hreflang` 태그는 반드시 **1:1 양방향(Reciprocal) 상호 참조 페어** 또는 자기 참조(`self-referencing` + `x-default`) 규칙을 엄수하여 구글 서치콘솔 `Missing Return Links` 오류를 원천 차단한다.
 
 ```
-/mvp/index.html                        (메인 허브: 직장인 N잡 합산 세금 & 건보료 통합 시뮬레이터)
-├── /mvp/health-insurance/index.html   (건보료 보수외 소득 2,000만 원 임계점 & 직장 통보 판독기)
-├── /mvp/33-tax/index.html             (프리랜서 3.3% 원천징수 양방향 역산 & 환급 계산기)
-├── /mvp/severance/index.html          (통상임금 vs 평균임금 자동 비교 퇴직금 계산기)
-└── /mvp/en/korea-freelance-tax/index.html (글로벌 외국인용 Korea 3.3% Freelance & Side-Job Tax Calculator)
+/mvp/index.html                                         (메인 허브: 직장인 N잡 합산 세금 & 건보료 통합 시뮬레이터 <-> /en/korea-freelance-tax/ 1:1 매칭)
+├── /mvp/health-insurance/index.html                    (건보료 보수외 소득 2,000만 원 임계점 & 직장 통보 판독기)
+├── /mvp/33-tax/index.html                              (프리랜서 3.3% 원천징수 양방향 역산 & 환급 계산기)
+├── /mvp/severance/index.html                           (통상임금 vs 평균임금 자동 비교 퇴직금 계산기)
+├── /mvp/en/korea-freelance-tax/index.html              (글로벌 외국인용 Korea 3.3% Freelance & Side-Job Tax Calculator <-> 루트 / 1:1 매칭)
+├── /mvp/guides/index.html                              (YMYL 실전 세무·건보료·노무 케이스 스터디 통합 아카이브 허브)
+│   ├── /mvp/guides/company-side-job-catch/index.html   (직장인 부업·겸직 4대보험 회사 통보 메커니즘과 예외 조항)
+│   ├── /mvp/guides/simple-vs-standard-expense/index.html (단순경비율 vs 기준경비율 전환 기준수입금액과 절세 손익분기점)
+│   ├── /mvp/guides/other-income-88-tax/index.html      (기타소득 8.8% 원천징수 연 300만 원 분리과세 vs 종합과세 선택 전략)
+│   ├── /mvp/guides/freelancer-hometax-may/index.html   (5월 종합소득세 홈택스 모두채움 F·G·V 유형 판독 및 기납부세액 환급 실무)
+│   ├── /mvp/guides/nhis-dependent-disqualification/index.html (건강보험 피부양자 박탈 요건: 연 소득 2,000만 원과 재산세 과세표준)
+│   └── /mvp/guides/irp-pension-tax-credit/index.html   (연금저축·IRP 세액공제 900만 원 한도와 5월 종합소득세 절세 시뮬레이션)
+├── /mvp/robots.txt                                     (검색엔진 크롤러 수집 허용 및 사이트맵 경로 선언)
+└── /mvp/sitemap.xml                                    (12대 도구·가이드 라우트 및 3대 법적 정책 문서 총 15개 표준 XML 사이트맵)
 ```
 
 ---
@@ -170,6 +185,20 @@ export interface SeveranceOutput {
 1. **Gate 1 - Core Tax & NHIS Mathematical Probe (`scripts/probe.mjs`)**:
    - 국고금관리법 10원 미만 절사, 보수외 소득 2,000만 원 경계값(매출 vs 순소득), 합산 과세표준 세율 구간 점프, 3.3% 환급/추납 판정, 통상임금 역전 퇴직금, CSV UTF-8 BOM, 실행 궤적 대조(`Behavioral Contrast`) 10종 검증.
 2. **Gate 2 - YMYL AdSense & Semantic Anti-Slop Audit (`scripts/audit.mjs`)**:
-   - 5대 정적 도구 라우트 및 3대 법적 정책 문서(`privacy.html`, `terms.html`, `about.html`)의 세무 면책조항(Disclaimer), Schema.org JSON-LD, Canonical/Hreflang, 한국어 조판 CSS, 본문 1,800자 볼륨 자동 심사.
+   - 5대 정적 도구 라우트, 7대 실전 세무 가이드 라우트(`/guides/...`), 3대 법적 정책 문서(`privacy.html`, `terms.html`, `about.html`)의 세무 면책조항(Disclaimer), Schema.org JSON-LD(계산기는 `WebApplication` + `FAQPage`, 칼럼은 `Article` + `BreadcrumbList` + `FAQPage`), Canonical 및 1:1 Hreflang 양방향 대칭성, 전 라우트 1-Hop `.crawl-mesh-grid` 내부 링크 그물망, 한자 오타 배제, 한국어 조판 CSS, 본문 1,800자 볼륨 자동 심사.
 3. **Gate 3 - pSEO Jaccard Uniqueness Ratio (`scripts/similarity.mjs`)**:
-   - 2-gram 바이그램 기반 라우트 간 상호 유사도 $\le 40\%$ (고유 데이터 비율 $\ge 60\%$) 엄격 통과.
+   - 2-gram 바이그램 기반 전 라우트(총 12개) 간 상호 유사도 $\le 40\%$ (고유 데이터 비율 $\ge 60\%$) 엄격 통과.
+
+---
+
+## 6. UI 안티슬롭(Anti-Slop) & 브라이트 핀테크 원장 디자인 시스템 (Bright Emerald & Paper Ledger)
+
+1. **AI 슬롭(Slop) 배제 규격 (`Nutlope/hallmark` & `uiAntiSlop.mjs` 준수)**:
+   - 무의미한 파란색-보라색 그라데이션, 32px 이상 과도한 둥근 모서리, 흐릿한 대형 드롭섀도우, 상단 플로팅 파란 알약 배지를 배제한다.
+2. **컬러 토큰 & 서피스 계층**:
+   - 배경 서피스: 밝고 따뜻한 아이보리 페이퍼 (`#FAF9F5`) 및 순백색 원장 카드 (`#FFFFFF`).
+   - 보더 및 구분선: `1px solid #E4E2DD` 정밀 실선 그리드와 영수증 점선(`dashed`).
+   - 브랜드 포인트: 신뢰감과 자산 증식을 상징하는 브라이트 핀테크 에메랄드 그린 (`#0D7A5F` / `#059669`).
+3. **금융 UX 및 결과 판정(Verdict) 인터페이스**:
+   - 세전 연봉·매출 등 금액 입력 시 라벨 우측에 실시간 한국어 금액 단위(예: `5,000만 원`) 보조 독음을 자동 표시하고, 선택된 금액 프리셋 칩의 활성(`.active`) 상태를 동기화한다.
+   - 시뮬레이터 우측 결과창 최상단에는 핵심 정산 결론(5월 최종 납부·환급액, 세전 퇴직금 총액 등)을 2열 전체 폭을 차지하는 대형 **Verdict(판정) 헤더**로 배치한다.

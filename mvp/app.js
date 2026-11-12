@@ -2,6 +2,7 @@
  * [CLIENT-SIDE INTERACTIVE CONTROLLER]
  * 5대 정적 라우트(통합 시뮬레이터, 건보료 판독기, 3.3% 역산기, 퇴직금 비교기, 영문판)를
  * 외부 서버 전송 0바이트로 구동하는 브라우저 컨트롤러.
+ * Bright Swiss Tax Ledger UX: 실시간 한국어 금액 단위 독음 배지 및 프리셋 칩 활성 상태 동기화 포함.
  */
 
 import {
@@ -16,6 +17,75 @@ import {
 function formatWon(n, isEn = false) {
   const num = Math.round(Number(n) || 0);
   return isEn ? `KRW ${num.toLocaleString("en-US")}` : `${num.toLocaleString("ko-KR")}원`;
+}
+
+/**
+ * 숫자를 한국어 억·만 단위 읽기 쉬운 문자열로 변환 (예: 50000000 -> "5,000만 원")
+ */
+function formatKoreanReadableUnit(val, isEn = false) {
+  const num = Math.round(Number(val) || 0);
+  if (num <= 0) return isEn ? "KRW 0" : "0원";
+  if (isEn) {
+    if (num >= 1_000_000) {
+      return `KRW ${(num / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+    }
+    return `KRW ${num.toLocaleString("en-US")}`;
+  }
+  const eok = Math.floor(num / 100_000_000);
+  const man = Math.floor((num % 100_000_000) / 10_000);
+  const rest = num % 10_000;
+  const parts = [];
+  if (eok > 0) parts.push(`${eok.toLocaleString("ko-KR")}억`);
+  if (man > 0) parts.push(`${man.toLocaleString("ko-KR")}만`);
+  if (rest > 0 && eok === 0) parts.push(`${rest.toLocaleString("ko-KR")}`);
+  return `${parts.join(" ")}원`;
+}
+
+/**
+ * 금액 입력 필드 라벨 옆에 실시간 한글/영문 단위 독음 배지 자동 부착 및 갱신
+ */
+function bindLiveUnitBadge(inputEl, isEn = false, unitSuffix = "") {
+  if (!inputEl || inputEl.type === "hidden") return null;
+  const group = inputEl.closest(".form-group");
+  if (!group) return null;
+  const label = group.querySelector("label");
+  if (!label) return null;
+
+  let badge = group.querySelector(".kr-unit-badge");
+  if (!badge) {
+    const row = document.createElement("div");
+    row.className = "label-row";
+    label.parentNode.insertBefore(row, label);
+    row.appendChild(label);
+    badge = document.createElement("span");
+    badge.className = "kr-unit-badge tabular-nums";
+    row.appendChild(badge);
+  }
+
+  const updateBadge = () => {
+    if (unitSuffix === "days") {
+      const days = Math.max(0, Number(inputEl.value) || 0);
+      const years = (days / 365).toFixed(1).replace(/\.0$/, "");
+      badge.textContent = isEn ? `${days.toLocaleString()} days (~${years} yrs)` : `약 ${years}년 (${days.toLocaleString()}일)`;
+    } else if (unitSuffix === "persons") {
+      const cnt = Math.max(1, Number(inputEl.value) || 1);
+      badge.textContent = isEn ? `${cnt} person(s) · KRW ${(cnt * 1.5).toFixed(1)}M deduct` : `기본공제 ${(cnt * 150).toLocaleString()}만 원`;
+    } else {
+      badge.textContent = formatKoreanReadableUnit(inputEl.value, isEn);
+    }
+  };
+
+  inputEl.addEventListener("input", updateBadge);
+  updateBadge();
+  return updateBadge;
+}
+
+function syncPresetChips(attrName, currentVal) {
+  const targetStr = String(currentVal);
+  document.querySelectorAll(`[${attrName}]`).forEach((btn) => {
+    const isMatch = btn.getAttribute(attrName) === targetStr;
+    btn.classList.toggle("active", isMatch);
+  });
 }
 
 function showFeedback(msg) {
@@ -63,6 +133,10 @@ function initCombinedSimulator() {
     if (depEl && restored.dependentsCount) depEl.value = String(restored.dependentsCount);
   }
 
+  const updateSalaryBadge = bindLiveUnitBadge(salaryEl, isEn);
+  const updateSideBadge = bindLiveUnitBadge(sideEl, isEn);
+  const updateDepBadge = bindLiveUnitBadge(depEl, isEn, "persons");
+
   let latestResult = null;
 
   function render() {
@@ -70,6 +144,13 @@ function initCombinedSimulator() {
     const side = Math.min(1_000_000_000, Math.max(0, Number(sideEl.value) || 0));
     const category = catEl ? catEl.value : "it_creator";
     const dependentsCount = depEl ? Math.max(1, Number(depEl.value) || 1) : 1;
+
+    if (updateSalaryBadge) updateSalaryBadge();
+    if (updateSideBadge) updateSideBadge();
+    if (updateDepBadge) updateDepBadge();
+
+    syncPresetChips("data-preset-salary", salary);
+    syncPresetChips("data-preset-side", side);
 
     latestResult = simulateSideJobTax({
       annualSalaryGross: salary,
@@ -133,7 +214,7 @@ function initCombinedSimulator() {
     if (gaugeFill) {
       gaugeFill.style.width = `${Math.min(100, pct)}%`;
       gaugeFill.style.backgroundColor =
-        pct > 100 ? "#dc2626" : pct >= 80 ? "#d97706" : "#059669";
+        pct > 100 ? "#c81e1e" : pct >= 80 ? "#b45309" : "#0d7a5f";
     }
     if (gaugeCaptionEl) {
       if (latestResult.healthInsurance.isExceeded) {
@@ -223,9 +304,11 @@ function initWithholding33Page() {
   const dirEl = document.getElementById("w33DirectionSelect");
   if (!amountEl || !dirEl) return;
 
+  const updateAmtBadge = bindLiveUnitBadge(amountEl, false);
   let lastRes = null;
 
   function update33() {
+    if (updateAmtBadge) updateAmtBadge();
     const amount = Math.max(0, Number(amountEl.value) || 0);
     const direction = dirEl.value;
     lastRes = calculateWithholding33({ amount, direction });
@@ -269,7 +352,7 @@ function initWithholding33Page() {
         `| 공제 세액 합계 (3.3%) | ${formatWon(lastRes.totalWithheld33)} |`,
         `| 세후 실제 입금액 | ${formatWon(lastRes.netPayoutAmount)} |`,
         "",
-        "> Powered by [3.3% 원천징수 양방향 역산기](https://njob-tax.kr/33-tax/)"
+        "> Powered by [3.3% 원천징수 양방향 역산기](https://paytaxhub.com/33-tax/)"
       ].join("\n");
       copyToClipboard(md, "3.3% 정산 마크다운 표를 복사했습니다.");
     });
@@ -285,9 +368,19 @@ function initSeverancePage() {
   const ordEl = document.getElementById("sevOrdinaryWage");
   if (!daysEl || !sal3mEl || !ordEl) return;
 
+  const updateDaysBadge = bindLiveUnitBadge(daysEl, false, "days");
+  const updateSal3mBadge = bindLiveUnitBadge(sal3mEl, false);
+  const updateBonusBadge = bindLiveUnitBadge(bonusEl, false);
+  const updateOrdBadge = bindLiveUnitBadge(ordEl, false);
+
   let lastSev = null;
 
   function updateSev() {
+    if (updateDaysBadge) updateDaysBadge();
+    if (updateSal3mBadge) updateSal3mBadge();
+    if (updateBonusBadge) updateBonusBadge();
+    if (updateOrdBadge) updateOrdBadge();
+
     lastSev = calculateSeverancePay({
       serviceDays: Number(daysEl.value) || 365,
       last3MonthsSalaryTotal: Number(sal3mEl.value) || 0,
@@ -339,7 +432,7 @@ function initSeverancePage() {
         `| 채택된 법정 기준일급 | ${formatWon(lastSev.appliedDailyWage)} (${lastSev.isOrdinaryWageApplied ? "근로기준법 제2조 제2항 통상임금 적용" : "평균임금 적용"}) |`,
         `| 세전 예상 퇴직금 총액 | ${formatWon(lastSev.grossSeverancePay)} |`,
         "",
-        "> Powered by [통상임금·평균임금 자동 비교 퇴직금 계산기](https://njob-tax.kr/severance/)"
+        "> Powered by [통상임금·평균임금 자동 비교 퇴직금 계산기](https://paytaxhub.com/severance/)"
       ].join("\n");
       copyToClipboard(md, "퇴직금 비교 마크다운 리포트를 복사했습니다.");
     });
@@ -348,8 +441,43 @@ function initSeverancePage() {
   updateSev();
 }
 
+function initGuideGenericViralLoop() {
+  const shareBtn = document.getElementById("copyShareBtn");
+  const mdBtn = document.getElementById("copyMarkdownBtn");
+  const salaryEl = document.getElementById("annualSalaryInput");
+  const w33El = document.getElementById("w33AmountInput");
+  const sevEl = document.getElementById("sevServiceDays");
+
+  // 전용 계산기 입력 폼이 없는 순수 가이드/허브 라우트에서 바이럴 버튼 작동 보장
+  if (salaryEl || w33El || sevEl) return;
+
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const url = `${window.location.origin}${window.location.pathname}`;
+      copyToClipboard(url, "이 세무 가이드의 고유 퍼머링크를 클립보드에 복사했습니다.");
+    });
+  }
+
+  if (mdBtn) {
+    mdBtn.addEventListener("click", () => {
+      const h1 = document.querySelector("h1")?.textContent?.trim() || document.title;
+      const summary = document.querySelector(".aeo-summary-box p")?.textContent?.trim() || "";
+      const url = `https://paytaxhub.com${window.location.pathname}`;
+      const md = [
+        `### 📋 ${h1}`,
+        "",
+        summary,
+        "",
+        `> Powered by [N잡 세금·건보료 시뮬레이터](${url})`
+      ].join("\n");
+      copyToClipboard(md, "노션·슬랙 공유용 마크다운 요약 리포트와 출처 링크를 복사했습니다.");
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initCombinedSimulator();
   initWithholding33Page();
   initSeverancePage();
+  initGuideGenericViralLoop();
 });

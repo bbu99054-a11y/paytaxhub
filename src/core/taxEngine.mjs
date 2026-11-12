@@ -242,7 +242,7 @@ export function simulateSideJobTax(rawInput = {}) {
     `| 건보료 연 2,000만 원 임계점 | 도달률 ${healthInsurance.gaugePercentage}% (월 추가 건보료 ${healthInsurance.additionalMonthlyTotal.toLocaleString("ko-KR")}원) |`,
     `| 세후·건보료 차감 부업 실수령액 | ${realNetSideTakeHome.toLocaleString("ko-KR")}원 (실효 부담률 ${effectiveBurdenRate}%) |`,
     "",
-    "> Powered by [직장인 N잡·부업 합산 세금 & 건보료 시뮬레이터](https://njob-tax.kr/?" + shareUrlQuery + ")"
+    "> Powered by [직장인 N잡·부업 합산 세금 & 건보료 시뮬레이터](https://paytaxhub.com/?" + shareUrlQuery + ")"
   ].join("\n");
 
   return {

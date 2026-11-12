@@ -15,7 +15,14 @@ const toolPages = [
   path.join(rootDir, "mvp", "health-insurance", "index.html"),
   path.join(rootDir, "mvp", "33-tax", "index.html"),
   path.join(rootDir, "mvp", "severance", "index.html"),
-  path.join(rootDir, "mvp", "en", "korea-freelance-tax", "index.html")
+  path.join(rootDir, "mvp", "en", "korea-freelance-tax", "index.html"),
+  path.join(rootDir, "mvp", "guides", "index.html"),
+  path.join(rootDir, "mvp", "guides", "company-side-job-catch", "index.html"),
+  path.join(rootDir, "mvp", "guides", "simple-vs-standard-expense", "index.html"),
+  path.join(rootDir, "mvp", "guides", "other-income-88-tax", "index.html"),
+  path.join(rootDir, "mvp", "guides", "freelancer-hometax-may", "index.html"),
+  path.join(rootDir, "mvp", "guides", "nhis-dependent-disqualification", "index.html"),
+  path.join(rootDir, "mvp", "guides", "irp-pension-tax-credit", "index.html")
 ];
 
 const policyPages = [
@@ -86,7 +93,7 @@ for (const filePath of toolPages) {
 
   console.log(`\n\x1b[34m[Inspecting Tax Route: ${relativePath}]\x1b[0m`);
   const content = fs.readFileSync(filePath, "utf-8");
-  const isEnglish = relativePath.includes("en");
+  const isEnglish = relativePath.includes(`${path.sep}en${path.sep}`) || relativePath.startsWith(`mvp${path.sep}en`);
 
   // Title & Meta Description
   const titleMatch = content.match(/<title>([^<]+)<\/title>/i);
@@ -98,17 +105,29 @@ for (const filePath of toolPages) {
   const metaDesc = metaDescMatch ? metaDescMatch[1].trim() : "";
   check(`AUDIT-DESC-${pageTag}`, `[${pageTag}] 메타 디스크립션 존재`, metaDesc.length > 0, "메타 설명이 없습니다.", true, "Non-empty string", metaDesc);
 
-  // Canonical & Hreflang
-  const hasCanonical = content.includes('rel="canonical"');
+  // Canonical & Hreflang (paytaxhub.com 프로덕션 도메인 정합성 포함)
+  const hasCanonical = content.includes('rel="canonical"') && content.includes("https://paytaxhub.com") && !content.includes("njob-tax.kr");
   const hasHreflang = content.includes('rel="alternate"') && content.includes("hreflang=");
-  check(`AUDIT-CANON-${pageTag}`, `[${pageTag}] Canonical URL 명시`, hasCanonical, "Canonical 링크가 누락되었습니다.", true);
+  check(`AUDIT-CANON-${pageTag}`, `[${pageTag}] Canonical URL 명시 (https://paytaxhub.com)`, hasCanonical, "Canonical 링크가 누락되었거나 구형 도메인이 남아 있습니다.", true);
   check(`AUDIT-HREF-${pageTag}`, `[${pageTag}] 다국어 Hreflang 상호 교차 태그 명시`, hasHreflang, "Hreflang 태그가 누락되었습니다.", true);
 
-  // Schema.org JSON-LD (WebApplication + FAQPage)
+  // Schema.org JSON-LD (WebApplication + FAQPage, 가이드 라우트는 Article/CollectionPage + BreadcrumbList 추가 검증)
+  const isGuideRoute = relativePath.includes(`${path.sep}guides${path.sep}`);
+  const isGuideHub = relativePath.endsWith(`guides${path.sep}index.html`);
   const hasJsonLd = content.includes("application/ld+json");
   const hasWebAppSchema = content.includes('"@type": "WebApplication"') || content.includes('"@type":"WebApplication"');
   const hasFaqSchema = content.includes('"@type": "FAQPage"') || content.includes('"@type":"FAQPage"');
-  check(`AUDIT-SCHEMA-${pageTag}`, `[${pageTag}] Schema.org WebApplication & FAQPage 탑재`, hasJsonLd && hasWebAppSchema && hasFaqSchema, "JSON-LD 구조화 데이터가 누락되었습니다.", true);
+  const hasGuideSchema = !isGuideRoute
+    ? true
+    : (isGuideHub ? content.includes('"@type": "CollectionPage"') : content.includes('"@type": "Article"')) &&
+      content.includes('"@type": "BreadcrumbList"');
+  check(
+    `AUDIT-SCHEMA-${pageTag}`,
+    `[${pageTag}] Schema.org 구조화 데이터 (WebApp/FAQ${isGuideRoute ? "/Article/Breadcrumb" : ""}) 탑재`,
+    hasJsonLd && hasWebAppSchema && hasFaqSchema && hasGuideSchema,
+    "JSON-LD 구조화 데이터가 누락되었습니다.",
+    true
+  );
 
   // 정량 텍스트 규격 (Thin Content 원천 방지)
   const cleanText = content
@@ -167,16 +186,30 @@ for (const filePath of toolPages) {
   const h1Matches = content.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi) || [];
   check(`AUDIT-H1-${pageTag}`, `[${pageTag}] 단일 H1 메인 제목 규격`, h1Matches.length === 1, `H1 태그가 ${h1Matches.length}개 발견되었습니다.`, true, "1개", `${h1Matches.length}개`);
 
-  // 미완성 슬롭(Lazy Stubs) 및 마크다운 볼드 기호(**) 노출 배제
+  // 미완성 슬롭(Lazy Stubs), 마크다운 볼드 기호(**), 한자(CJK) 오타 노출 배제
   const hasLazyStubs = /\b(TODO|FIXME|Lorem ipsum|임시 텍스트)\b/i.test(content);
   const hasRawBoldMarkdown = /\*\*[^*]+\*\*/.test(cleanText);
-  check(`AUDIT-SLOP-${pageTag}`, `[${pageTag}] 미완성 슬롭 및 본문 **볼드** 기호 노출 배제`, !hasLazyStubs && !hasRawBoldMarkdown, "미완성 텍스트 또는 ** 마크다운 기호가 노출되었습니다.", true);
+  const hasCjkTypo = /[\u4E00-\u9FFF]/.test(content);
+  check(
+    `AUDIT-SLOP-${pageTag}`,
+    `[${pageTag}] 미완성 슬롭·본문 **볼드**·한자(CJK) 오타 배제`,
+    !hasLazyStubs && !hasRawBoldMarkdown && !hasCjkTypo,
+    "미완성 텍스트, ** 마크다운 기호 또는 한자 오타가 노출되었습니다.",
+    true
+  );
 
-  // 4대 필수 섹션 (도구, 3단계 가이드, FAQ, 실측 비교 테이블)
+  // 4대 필수 섹션 (도구, 3단계 가이드, FAQ, 실측 비교 테이블) 및 1-Hop 내부 링크 그물망(.crawl-mesh-grid)
   const hasGuide = content.includes("step-guide") || content.includes("Step 1") || content.includes("3단계");
   const hasFaq = content.includes("faq-accordion") || content.includes("<details");
   const hasTable = content.includes("<table");
-  check(`AUDIT-4SECT-${pageTag}`, `[${pageTag}] 4대 필수 섹션 (가이드/FAQ/실측 테이블) 탑재`, hasGuide && hasFaq && hasTable, "필수 콘텐츠 섹션이 누락되었습니다.", true);
+  const hasCrawlMesh = content.includes("crawl-mesh-grid");
+  check(
+    `AUDIT-4SECT-${pageTag}`,
+    `[${pageTag}] 4대 필수 섹션 (가이드/FAQ/실측 테이블) 및 1-Hop 크롤 메쉬 탑재`,
+    hasGuide && hasFaq && hasTable && hasCrawlMesh,
+    "필수 콘텐츠 섹션 또는 .crawl-mesh-grid 내부 링크 그물망이 누락되었습니다.",
+    true
+  );
 
   // 2대 바이럴 백링크 루프 버튼 확인
   const hasShareBtn = content.includes("copyShareBtn");
@@ -219,6 +252,45 @@ if (!fs.existsSync(cssPath)) {
   const hasClsSlot = cssContent.includes("contain: layout") && cssContent.includes("min-height:");
   check("AUDIT-CSS-CLS", "애드센스 CLS 0 방어 CSS 규격 준비 (min-height & contain)", hasClsSlot, "광고 슬롯 CLS 방어 CSS가 누락되었습니다.", true);
 }
+
+// 4. 검색엔진 색인용 robots.txt, sitemap.xml 및 1:1 Hreflang 양방향 대칭 검증
+console.log(`\n\x1b[34m[Inspecting Search Console Indexing Assets: robots.txt & sitemap.xml]\x1b[0m`);
+const robotsPath = path.join(rootDir, "mvp", "robots.txt");
+const sitemapPath = path.join(rootDir, "mvp", "sitemap.xml");
+const hasRobots = fs.existsSync(robotsPath) && fs.readFileSync(robotsPath, "utf-8").includes("https://paytaxhub.com/sitemap.xml");
+const sitemapRaw = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf-8") : "";
+const sitemapLocMatches = sitemapRaw.match(/<loc>https:\/\/paytaxhub\.com[^<]*<\/loc>/g) || [];
+const hasSitemap = sitemapLocMatches.length >= 15 && sitemapRaw.includes("https://paytaxhub.com/guides/");
+check("AUDIT-SEO-ROBOTS", "검색엔진 크롤러 허용 규칙(mvp/robots.txt) 및 사이트맵 선언", hasRobots, "mvp/robots.txt 파일이 없거나 도메인이 일치하지 않습니다.", true);
+check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 15개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 15개 미만이거나 가이드 허브가 누락되었습니다.", true, ">= 15 URLs", `${sitemapLocMatches.length} URLs`);
+
+const vercelJsonPath = path.join(rootDir, "vercel.json");
+const vercelConfig = fs.existsSync(vercelJsonPath) ? JSON.parse(fs.readFileSync(vercelJsonPath, "utf-8")) : {};
+const hasTrailingSlashMatch = vercelConfig.trailingSlash === true && vercelConfig.cleanUrls === false;
+check(
+  "AUDIT-VERCEL-ROUTING",
+  "Vercel 라우팅(trailingSlash: true, cleanUrls: false)과 Canonical·Sitemap 308 리다이렉트 충돌 방지",
+  hasTrailingSlashMatch,
+  "vercel.json의 trailingSlash 또는 cleanUrls 설정이 Canonical/Sitemap URL 규격과 충돌합니다.",
+  true
+);
+
+// Hreflang 1:1 Reciprocal Symmetry 검증 (일방적 /en/ 링크로 인한 Missing Return Links 방지)
+const subKoRoutes = [
+  path.join(rootDir, "mvp", "health-insurance", "index.html"),
+  path.join(rootDir, "mvp", "33-tax", "index.html"),
+  path.join(rootDir, "mvp", "severance", "index.html")
+];
+const hasUnreciprocatedEnLink = subKoRoutes.some(
+  (p) => fs.existsSync(p) && fs.readFileSync(p, "utf-8").includes('hreflang="en" href="https://paytaxhub.com/en/korea-freelance-tax/"')
+);
+check(
+  "AUDIT-HREFLANG-RECIPROCAL",
+  "다국어 Hreflang 1:1 양방향 대칭 무결성 (Missing Return Links 오류 방지)",
+  !hasUnreciprocatedEnLink,
+  "비대칭 hreflang='en' 링크가 서브 라우트에 남아 있습니다.",
+  true
+);
 
 const contrast = saveGateResult("AUDIT", failures, passedIds);
 
