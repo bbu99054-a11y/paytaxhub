@@ -1,0 +1,26 @@
+{
+  "name": "njob-tax-harness",
+  "version": "2.0.0",
+  "description": "Korea Side-Job & Freelance (3.3%) Combined Income Tax & NHIS Simulator with Google Research Harness² (Propose-Probe-Compose) Quality Gate",
+  "main": "mvp/app.js",
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/probe.mjs && node scripts/audit.mjs && node scripts/similarity.mjs",
+    "verify": "npm test",
+    "probe": "node scripts/probe.mjs",
+    "audit": "node scripts/audit.mjs",
+    "similarity": "node scripts/similarity.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "keywords": [
+    "agent-harness",
+    "harness2",
+    "propose-probe-compose",
+    "korea-tax-simulator",
+    "health-insurance-threshold",
+    "adsense-ymyl-ready",
+    "client-side"
+  ],
+  "author": "Antigravity & User",
+  "license": "Apache-2.0"
+}

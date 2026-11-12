@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>통상임금 vs 평균임금 자동 교차 비교 퇴직금 계산기 (근로기준법 제2조)</title>
+  <meta name="description" content="근로기준법 제2조 제2항에 따라 퇴직 전 3개월 평균임금이 통상임금보다 적을 때 통상임금으로 퇴직금을 자동 상향 보정하여 계산하는 정밀 퇴직금 시뮬레이터입니다.">
+  <link rel="canonical" href="https://njob-tax.kr/severance/">
+  <link rel="alternate" hreflang="ko" href="https://njob-tax.kr/severance/">
+  <link rel="alternate" hreflang="en" href="https://njob-tax.kr/en/korea-freelance-tax/">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "통상임금 vs 평균임금 자동 비교 퇴직금 계산기",
+        "url": "https://njob-tax.kr/severance/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "퇴직 직전 3개월 동안 급여가 줄어들어 평균임금이 낮아지면 퇴직금도 깎이나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "근로기준법 제2조 제2항에 의해 산출된 1일 평균임금이 근로자의 1일 통상임금보다 적으면 통상임금액을 평균임금으로 간주하도록 법제화되어 있어 통상임금 하한선이 보장됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "연간 상여금과 미사용 연차유급휴가수당은 퇴직금에 어떻게 반영되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "퇴직일 이전 1년간 지급된 정기 상여금 총액과 전년도 출근율에 의해 발생한 미사용 연차수당의 12분의 3(3개월분)을 퇴직 전 3개월 임금 총액에 합산하여 1일 평균임금을 산정합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "주 40시간 근무자의 월 소정근로시간이 왜 209시간으로 계산되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "주 40시간의 기본 근로시간에 유급 주휴시간 8시간을 더한 주 48시간에 연평균 주수(365일 ÷ 7일 ÷ 12개월 = 4.345주)를 곱하면 약 208.57시간이 나오며 실무와 판례에서 이를 반올림한 209시간을 사용합니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand-logo">N잡 세금·건보료 시뮬레이터</a>
+      <nav class="route-nav" aria-label="주요 계산기 이동">
+        <a href="/">통합 시뮬레이터</a>
+        <a href="/health-insurance/">건보료 2,000만 판독기</a>
+        <a href="/33-tax/">3.3% 환급 역산기</a>
+        <a href="/severance/" aria-current="page">퇴직금 통상임금 비교</a>
+        <a href="/en/korea-freelance-tax/">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="hero-section">
+      <span class="badge-pill">근로기준법 제2조 제2항 · 통상임금 역전 특례 자동 적용</span>
+      <h1>통상임금 vs 평균임금 자동 교차 비교 퇴직금 계산기</h1>
+    </section>
+
+    <section class="aeo-summary-box" aria-label="핵심 요약">
+      <p>근로자퇴직급여 보장법 제8조에 따른 법정 퇴직금은 계속근로기간 1년에 대하여 30일분 이상의 평균임금으로 산정하되, 근로기준법 제2조 제2항에 따라 퇴직 전 3개월 기준 1일 평균임금이 1일 통상임금(월 통상임금을 209시간으로 나누고 8시간을 곱한 금액)보다 적을 경우에는 반드시 더 큰 통상임금을 기준으로 퇴직금을 지급해야 합니다.</p>
+    </section>
+
+    <section class="simulator-grid" aria-label="퇴직금 교차 비교 시뮬레이터">
+      <div class="panel-card">
+        <h2 class="panel-title">1. 재직일수 및 평균·통상임금 입력</h2>
+
+        <div class="form-group">
+          <label for="sevServiceDays">총 재직일수 (일, 1년 = 365일)</label>
+          <input type="number" id="sevServiceDays" class="input-control tabular-nums" value="730" min="365" max="18250" step="30" placeholder="재직일수 730일 형식으로 입력하세요">
+        </div>
+
+        <div class="form-group">
+          <label for="sevLast3MonthsSalary">퇴직 전 3개월 세전 급여 합계 (원, 90일 기준)</label>
+          <input type="number" id="sevLast3MonthsSalary" class="input-control tabular-nums" value="6000000" min="0" max="500000000" step="500000">
+        </div>
+
+        <div class="form-group">
+          <label for="sevAnnualBonus">최근 1년간 지급받은 상여금 총액 (원, 3/12 자동 산입)</label>
+          <input type="number" id="sevAnnualBonus" class="input-control tabular-nums" value="0" min="0" max="500000000" step="500000">
+        </div>
+
+        <div class="form-group">
+          <label for="sevOrdinaryWage">월 통상임금 (기본급 + 고정 직무·식대수당, 원)</label>
+          <input type="number" id="sevOrdinaryWage" class="input-control tabular-nums" value="3135000" min="0" max="100000000" step="100000">
+        </div>
+
+        <div class="viral-loop-bar">
+          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 공유 링크 복사</button>
+          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 마크다운 리포트 복사</button>
+        </div>
+        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-title">2. 평균임금 vs 통상임금 교차 판정 결과</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">산출된 1일 평균임금</div>
+            <div id="sevAvgDailyOut" class="kpi-value tabular-nums">66,666원</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">산출된 1일 통상임금 (209h)</div>
+            <div id="sevOrdDailyOut" class="kpi-value tabular-nums">120,000원</div>
+          </div>
+        </div>
+
+        <div class="kpi-box highlight-refund" style="margin-bottom: 1rem;">
+          <div class="kpi-label">근로기준법 제2조 제2항 적용 세전 퇴직금 총액</div>
+          <div id="sevGrossTotalOut" class="kpi-value tabular-nums">7,200,000원</div>
+        </div>
+
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <th>법정 채택 기준 판정</th>
+                <td id="sevRuleBadgeOut" class="tabular-nums">통상임금 특례 자동 적용</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <article class="content-article">
+      <section class="content-section step-guide">
+        <h2>초보자 3단계 사용 가이드 · 손해 보지 않는 퇴직금 검산 절차</h2>
+        <p>일반적인 포털 퇴직금 계산기는 최근 3개월 동안 받은 월급만 단순 합산해서 나누기 때문에, 퇴사 직전에 잔업이 줄었거나 개인 사정으로 결근·감급이 있었던 근로자가 법정 기준보다 수백만 원 적은 퇴직금을 안내받는 맹점이 있더라고요. 정확한 법정 수령액은 아래 3단계로 대조해야 합니다.</p>
+        <p>Step 1 · 입사일부터 마지막 근무일 다음 날(퇴직일)까지의 총 재직일수와 퇴직 직전 3개월간 받은 세전 급여 총액을 입력합니다.</p>
+        <p>Step 2 · 근로계약서에 명시된 기본급과 매월 정기적·일률적으로 지급되는 고정수당을 합친 월 통상임금을 기입합니다.</p>
+        <p>Step 3 · 우측 결과창에서 1일 평균임금과 1일 통상임금 중 어느 쪽이 더 높은지 확인하고, 통상임금 역전 특례가 적용되었을 때 늘어나는 퇴직금 차액을 정산 내역서와 대조해 보세요.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>1일 평균임금 vs 1일 통상임금 산입 수당 및 산출 공식 비교표</h2>
+        <p>대법원 전원합의체 판례 및 고용노동부 행정해석에 따라 평균임금과 통상임금에 포함되는 급여 항목과 계산 분모가 어떻게 다른지 정리한 기준표입니다.</p>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>비교 기준</th>
+                <th>1일 평균임금 (근로기준법 제2조 제1항 제6호)</th>
+                <th>1일 통상임금 (근로기준법 시행령 제6조)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>산정 기초 개념</td>
+                <td>퇴직 전 3개월간 실제 지급된 사후적 임금 총액</td>
+                <td>소정근로에 대해 사전 약정한 정기적·일률적 임금</td>
+              </tr>
+              <tr>
+                <td>연장·야간·휴일근로수당</td>
+                <td>실제 발생한 금액 전액 산입</td>
+                <td>소정근로 외 수당이므로 제외 (고정OT 일부 예외)</td>
+              </tr>
+              <tr>
+                <td>정기 상여금 및 연차수당</td>
+                <td>퇴직 전 1년 총액의 3/12(25%) 산입</td>
+                <td>정기성·일률성 충족 정기상여금은 통상임금 산입</td>
+              </tr>
+              <tr>
+                <td>1일 환산 공식</td>
+                <td>3개월 임금 총액 ÷ 3개월 달력 일수(89~92일)</td>
+                <td>(월 통상임금 ÷ 209시간) × 1일 소정근로(8시간)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>여기서 핵심은 분모의 차이입니다. 평균임금은 휴일을 포함한 달력상의 총일수(90일 내외, 월 30일꼴)로 나누지만, 통상임금은 주 40시간 근로자의 유급환산 시간인 209시간으로 나눈 뒤 8시간을 곱하기 때문에 월급을 약 26.125일로 나누는 효과가 발생하거든요. 따라서 연장근로수당이 거의 없는 사무직 근로자는 똑같은 기본급을 받아도 1일 통상임금이 1일 평균임금보다 약 14.8% 더 높게 산출되는 현상이 나타납니다.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>평균임금 산정 기간에서 제외되는 법정 특수 기간 (시행령 제2조)</h2>
+        <p>퇴직 전 3개월 사이에 아래 표에 해당하는 휴직이나 휴업 기간이 끼어 있다면, 해당 일수와 그 기간에 받은 급여를 분모와 분자에서 모두 빼고 나머지 정상 근무 기간만으로 평균임금을 계산해야 근로자가 불이익을 받지 않습니다.</p>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>법정 제외 사유</th>
+                <th>근거 법령</th>
+                <th>평균임금 산정 시 처리 원칙</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>출산전후휴가 및 육아휴직 기간</td>
+                <td>남녀고용평등법 제19조</td>
+                <td>휴직 기간 일수와 휴직 급여를 모두 제외하고 직전 정상 근무일 기준 산정</td>
+              </tr>
+              <tr>
+                <td>업무상 부상·질병 요양 휴업 기간</td>
+                <td>근로기준법 제78조</td>
+                <td>산재 요양 기간과 휴업급여를 분모·분자에서 전액 공제</td>
+              </tr>
+              <tr>
+                <td>사용자 귀책사유로 인한 휴업 기간</td>
+                <td>근로기준법 제46조</td>
+                <td>회사 사정으로 인한 단축·휴업 일수 및 휴업수당(70%) 제외</td>
+              </tr>
+              <tr>
+                <td>수습 사용 중인 기간 (3개월 이내)</td>
+                <td>근로기준법 시행령 제2조</td>
+                <td>수습 기간 일수와 감액된 수습 급여를 제외하고 본채용 급여 기준 산정</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>만약 개인 질병 병가나 근로자 본인의 귀책사유로 무급 결근을 한 경우에는 위 법정 제외 기간에 해당하지 않아 평균임금이 급격히 낮아지는데, 바로 그때 근로기준법 제2조 제2항의 통상임금 하한선 보장 조항이 작동하여 근로자의 퇴직금을 지켜주는 셈이죠.</p>
+      </section>
+
+      <section class="content-section faq-accordion-section">
+        <h2>퇴직금 및 통상임금 자주 묻는 질문 (FAQ)</h2>
+        <details open>
+          <summary>Q1. 퇴직금은 퇴사 후 며칠 이내에 지급받아야 법 위반이 아닌가요?</summary>
+          <p>근로자퇴직급여 보장법 제9조에 따라 사용자는 근로자가 퇴직한 날부터 14일 이내에 퇴직금을 지급해야 합니다. 당사자 간의 특별한 기일 연장 합의 없이 14일을 넘기면 지연일수에 대해 연 20%의 지연이자가 가산됩니다.</p>
+        </details>
+        <details>
+          <summary>Q2. 퇴직금을 현금 계좌가 아닌 IRP(개인형 퇴직연금) 계좌로 의무 수령해야 하나요?</summary>
+          <p>만 55세 미만 근로자가 세전 300만 원을 초과하는 퇴직급여를 수령할 때는 법적으로 본인 명의의 IRP 계좌로 이전받아야 합니다. IRP 계좌를 해지하여 일시금으로 인출하면 퇴직소득세가 원천징수되며, 연금으로 수령하면 퇴직소득세의 30%~40%를 감면받습니다.</p>
+        </details>
+        <details>
+          <summary>Q3. 3.3% 프리랜서 계약서를 썼지만 실제로는 출퇴근 시간을 통제받았다면 퇴직금을 받을 수 있나요?</summary>
+          <p>대법원 판례상 계약의 형식이 위임이나 도급(3.3%)이라도 실질적으로 사용자의 지휘·감독 아래 정해진 근무시간과 장소에서 종속적인 노무를 제공했다면 근로기준법상 근로자로 인정되어 1년 이상 근속 시 퇴직금 청구권이 발생합니다.</p>
+        </details>
+      </section>
+
+      <aside class="disclaimer-box">
+        본 퇴직금 계산기는 근로기준법 제2조 및 근로자퇴직급여 보장법 제8조에 근거한 모의계산 도구이며 법적 효력이 없습니다. DC형·DB형 퇴직연금 규약 및 근속연수별 퇴직소득세 공제율에 따라 실지급액이 달라질 수 있으므로 노무사 또는 고용노동부 상담을 권장합니다.
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 N-Job Tax & NHIS Simulator · 문의 <a href="mailto:contact@njob-tax.kr">contact@njob-tax.kr</a></div>
+      <div class="footer-links">
+        <a href="/privacy.html">개인정보처리방침</a>
+        <a href="/terms.html">이용약관</a>
+        <a href="/about.html">서비스 소개 및 문의</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
