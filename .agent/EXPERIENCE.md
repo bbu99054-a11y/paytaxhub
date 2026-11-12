@@ -94,3 +94,13 @@
 - 해결책:
   1. `scripts/harnessHelper.mjs`에 오픈소스 `Harness²(arXiv:2610.14224)`의 실행 궤적 기록(`.agent/trace_history.json`) 및 구조화된 오답 페이로드(`.agent/failures.json`) 발급 루프를 탑재.
   2. Gate 1(세법·건보료 수학 코어 프로브) -> Gate 2(YMYL 시맨틱 DOM & 한국어 조판 오딧) -> Gate 3(2-gram 자카드 유사도 고유율 >= 60% 게이트)의 3단계 완전 자동화 유지.
+
+---
+
+## Lesson 09. Vercel + Cloudflare 연동 시 CNAME Flattening 및 정적 모듈 라우팅
+- 증상: Cloudflare를 사용하는 도메인에서 Vercel의 범용 IP(`76.76.21.21`)로 A 레코드를 걸면 Vercel 대시보드에 `DNS Change Recommended` 경고가 뜨며, 프록시(주황색 구름)를 켜두면 SSL 인증서 발급이 실패함. 또한 `mvp` 폴더에 정적 HTML이 있고 `src/core`에 ES 모듈이 위치한 구조에서 별도 라우팅 설정이 없으면 404가 발생함.
+- 해결책:
+  1. Cloudflare DNS 설정 시 Proxy status는 반드시 `DNS only`(회색 구름)로 설정하여 Vercel의 Let's Encrypt 챌린지가 막히지 않도록 함.
+  2. 루트(`@`)와 `www` 모두 Vercel이 부여한 프로젝트 전용 CNAME 주소(`[hash].vercel-dns-[xxx].com`)로 설정 (Cloudflare의 CNAME Flattening 활용).
+  3. 프로젝트 루트에 `vercel.json`을 두고 `{"source": "/src/(.*)", "destination": "/src/$1"}, {"source": "/(.*)", "destination": "/mvp/$1"}` 규칙으로 정적 페이지와 ES 모듈을 무손실 서빙.
+
