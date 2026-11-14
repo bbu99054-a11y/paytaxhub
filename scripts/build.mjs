@@ -1,0 +1,271 @@
+#!/usr/bin/env node
+/**
+ * [ZERO-DEPENDENCY STATIC UNIVERSE ASSEMBLER]
+ * Generates localized ISO routes under mvp/:
+ * - / (Global EN Hub + EN legal pages)
+ * - /en-us/ (US 1099+W2, Hourly Converter, US Guides)
+ * - /en-kr/ (Korea Freelance & Expat 3.3% / 19% Flat Tax)
+ * - /ko-kr/ (Korean N-Job, NHIS, 3.3%, Severance, Guides, KO legal pages)
+ * Also regenerates mvp/sitemap.xml automatically.
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { globalRootPage } from "../src/site/en/globalRoot.mjs";
+import { enLegalPages } from "../src/site/en/legalPages.mjs";
+import { usPages } from "../src/site/en/usPages.mjs";
+import { enKrPage } from "../src/site/en/enKrPage.mjs";
+
+const rootDir = process.cwd();
+const mvpDir = path.join(rootDir, "mvp");
+const koPagesPath = path.join(rootDir, "src", "site", "ko", "koPages.json");
+const koPagesRaw = JSON.parse(fs.readFileSync(koPagesPath, "utf-8"));
+
+const ORIGIN = "https://paytaxhub.com";
+const TODAY = "2026-11-14";
+
+const NAV_CONFIG = {
+  global: {
+    brandLabel: "PayTaxHub",
+    brandHref: "/",
+    navAria: "Global Navigation",
+    links: [
+      { label: "Global Rate Hub", href: "/" },
+      { label: "US 1099 Tax", href: "/en-us/" },
+      { label: "US Hourly Rate", href: "/en-us/1099-hourly-rate/" },
+      { label: "US Guides", href: "/en-us/guides/" },
+      { label: "Korea 3.3% (EN)", href: "/en-kr/korea-freelance-tax/" }
+    ]
+  },
+  "en-us": {
+    brandLabel: "PayTaxHub · US",
+    brandHref: "/en-us/",
+    navAria: "US Tax Navigation",
+    links: [
+      { label: "W-2 + 1099 Tax", href: "/en-us/" },
+      { label: "1099 Hourly Rate", href: "/en-us/1099-hourly-rate/" },
+      { label: "US Tax Guides", href: "/en-us/guides/" },
+      { label: "Global Hub", href: "/" }
+    ]
+  },
+  "en-kr": {
+    brandLabel: "PayTaxHub · Korea (EN)",
+    brandHref: "/en-kr/korea-freelance-tax/",
+    navAria: "Korea Expat Tax Navigation",
+    links: [
+      { label: "Korea 3.3% & 19% Flat", href: "/en-kr/korea-freelance-tax/" },
+      { label: "Global Rate Hub", href: "/" },
+      { label: "US 1099 Tax", href: "/en-us/" },
+      { label: "US Guides", href: "/en-us/guides/" }
+    ]
+  },
+  "ko-kr": {
+    brandLabel: "PayTaxHub 한국",
+    brandHref: "/ko-kr/",
+    navAria: "주요 계산기 이동",
+    links: [
+      { label: "통합 시뮬레이터", href: "/ko-kr/" },
+      { label: "건보료 2,000만 판독기", href: "/ko-kr/health-insurance/" },
+      { label: "3.3% 환급 역산기", href: "/ko-kr/33-tax/" },
+      { label: "퇴직금 통상임금 비교", href: "/ko-kr/severance/" },
+      { label: "실전 세무 가이드", href: "/ko-kr/guides/" }
+    ]
+  }
+};
+
+const REGIONS = [
+  { label: "Global (EN)", href: "/", silo: "global" },
+  { label: "United States (EN-US)", href: "/en-us/", silo: "en-us" },
+  { label: "Korea Expat (EN-KR)", href: "/en-kr/korea-freelance-tax/", silo: "en-kr" },
+  { label: "대한민국 (KO-KR)", href: "/ko-kr/", silo: "ko-kr" }
+];
+
+function escapeAttr(str) {
+  return String(str).replace(/"/g, "&quot;");
+}
+
+function buildHreflangTags(page) {
+  const url = `${ORIGIN}${page.route}`;
+  const hreflang = page.lang === "ko-KR" ? "ko-KR" : page.lang;
+  const lines = [`  <link rel="alternate" hreflang="${hreflang}" href="${url}">`];
+  if (page.route === "/") {
+    lines.push(`  <link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`);
+  }
+  return lines.join("\n");
+}
+
+function buildHeader(page) {
+  const cfg = NAV_CONFIG[page.silo];
+  const navLinksHtml = cfg.links
+    .map((item) => {
+      const current = item.href === page.route ? ' aria-current="page"' : "";
+      return `        <a href="${item.href}"${current}>${item.label}</a>`;
+    })
+    .join("\n");
+
+  const regionItemsHtml = REGIONS.map((r) => {
+    const active = r.silo === page.silo ? ' aria-current="true"' : "";
+    return `          <li><a href="${r.href}"${active}>${r.label}</a></li>`;
+  }).join("\n");
+
+  const regionBtnLabel = page.silo === "ko-kr" ? "국가·언어" : "Region";
+
+  return `  <header class="site-header">
+    <div class="header-inner">
+      <a href="${cfg.brandHref}" class="brand-logo">${cfg.brandLabel}</a>
+      <nav class="route-nav" aria-label="${cfg.navAria}">
+${navLinksHtml}
+      </nav>
+      <div class="region-switcher">
+        <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">${regionBtnLabel} ▾</button>
+        <ul id="region-menu" class="region-popover" popover="auto">
+${regionItemsHtml}
+        </ul>
+      </div>
+    </div>
+  </header>`;
+}
+
+function buildFooter(page) {
+  const isKo = page.silo === "ko-kr";
+  if (isKo) {
+    return `  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 PayTaxHub 한국 세무·건보료 시뮬레이터 · 문의 <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div class="footer-links">
+        <a href="/ko-kr/privacy.html"${page.route === "/ko-kr/privacy.html" ? ' aria-current="page"' : ""}>개인정보처리방침</a>
+        <a href="/ko-kr/terms.html"${page.route === "/ko-kr/terms.html" ? ' aria-current="page"' : ""}>이용약관</a>
+        <a href="/ko-kr/about.html"${page.route === "/ko-kr/about.html" ? ' aria-current="page"' : ""}>서비스 소개</a>
+        <a href="/ko-kr/contact.html"${page.route === "/ko-kr/contact.html" ? ' aria-current="page"' : ""}>문의하기</a>
+      </div>
+    </div>
+  </footer>`;
+  }
+
+  return `  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div class="footer-links">
+        <a href="/privacy.html"${page.route === "/privacy.html" ? ' aria-current="page"' : ""}>Privacy Policy</a>
+        <a href="/terms.html"${page.route === "/terms.html" ? ' aria-current="page"' : ""}>Terms of Service</a>
+        <a href="/about.html"${page.route === "/about.html" ? ' aria-current="page"' : ""}>About</a>
+        <a href="/contact.html"${page.route === "/contact.html" ? ' aria-current="page"' : ""}>Contact</a>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function renderHtml(page) {
+  const canonical = `${ORIGIN}${page.route}`;
+  const mainClass = page.mainClass || "main-container";
+  const extraMeta = page.extraMeta ? `\n  ${page.extraMeta}` : "";
+  const jsonLdBlock = page.jsonLd
+    ? `\n  <script type="application/ld+json">\n${page.jsonLd
+        .split("\n")
+        .map((l) => "  " + l)
+        .join("\n")}\n  </script>`
+    : "";
+  const scriptBlock =
+    page.kind === "policy" ? "" : '\n  <script type="module" src="/app.js"></script>';
+
+  return `<!DOCTYPE html>
+<html lang="${page.lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">${extraMeta}
+  <title>${page.title}</title>
+  <meta name="description" content="${escapeAttr(page.description)}">
+  <link rel="canonical" href="${canonical}">
+${buildHreflangTags(page)}
+  <link rel="stylesheet" href="/styles.css">${jsonLdBlock}
+</head>
+<body>
+${buildHeader(page)}
+
+  <main class="${mainClass}">
+${page.mainInner}
+  </main>
+
+${buildFooter(page)}${scriptBlock}
+</body>
+</html>
+`;
+}
+
+function writePageFile(page) {
+  const rel = page.route.replace(/^\//, "");
+  const outPath = rel.endsWith(".html")
+    ? path.join(mvpDir, rel)
+    : path.join(mvpDir, rel, "index.html");
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, renderHtml(page), "utf-8");
+  return outPath;
+}
+
+// Convert extracted Korean pages into build format
+const koPages = koPagesRaw.map((p) => ({
+  ...p,
+  lang: "ko-KR",
+  silo: "ko-kr",
+  extraMeta:
+    p.route === "/ko-kr/"
+      ? '<meta name="naver-site-verification" content="aacc8631b7926c86037db5bebb57e091bb89a065" />'
+      : ""
+}));
+
+// Remove legacy Korean & old /en/ directories in mvp/ before rebuilding cleanly
+const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr"];
+for (const dirName of obsoleteDirs) {
+  const target = path.join(mvpDir, dirName);
+  if (fs.existsSync(target)) {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+}
+
+const allPages = [globalRootPage, ...enLegalPages, ...usPages, enKrPage, ...koPages];
+
+for (const page of allPages) {
+  writePageFile(page);
+}
+
+// Generate sitemap.xml
+const sitemapEntries = allPages
+  .map((p) => {
+    const loc = `${ORIGIN}${p.route}`;
+    const priority =
+      p.route === "/"
+        ? "1.0"
+        : p.route === "/en-us/" || p.route === "/ko-kr/" || p.route === "/en-kr/korea-freelance-tax/"
+        ? "0.95"
+        : p.kind === "policy"
+        ? "0.4"
+        : p.kind === "tool"
+        ? "0.9"
+        : "0.8";
+    const changefreq = p.kind === "policy" ? "monthly" : p.kind === "guide" ? "monthly" : "weekly";
+    const hreflang = p.lang === "ko-KR" ? "ko-KR" : p.lang;
+    const altLines =
+      p.kind === "policy"
+        ? ""
+        : `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${loc}" />` +
+          (p.route === "/" ? `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/" />` : "");
+
+    return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>${altLines}
+  </url>`;
+  })
+  .join("\n");
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sitemapEntries}
+</urlset>
+`;
+
+fs.writeFileSync(path.join(mvpDir, "sitemap.xml"), sitemapXml, "utf-8");
+
+console.log(`Built ${allPages.length} static pages and updated mvp/sitemap.xml`);

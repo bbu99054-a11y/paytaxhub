@@ -29,6 +29,19 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/health-insurance/", "destination": "/ko-kr/health-insurance/", "permanent": true },
+    { "source": "/health-insurance", "destination": "/ko-kr/health-insurance/", "permanent": true },
+    { "source": "/33-tax/", "destination": "/ko-kr/33-tax/", "permanent": true },
+    { "source": "/33-tax", "destination": "/ko-kr/33-tax/", "permanent": true },
+    { "source": "/severance/", "destination": "/ko-kr/severance/", "permanent": true },
+    { "source": "/severance", "destination": "/ko-kr/severance/", "permanent": true },
+    { "source": "/guides/", "destination": "/ko-kr/guides/", "permanent": true },
+    { "source": "/guides", "destination": "/ko-kr/guides/", "permanent": true },
+    { "source": "/guides/:path*", "destination": "/ko-kr/guides/:path*", "permanent": true },
+    { "source": "/en/korea-freelance-tax/", "destination": "/en-kr/korea-freelance-tax/", "permanent": true },
+    { "source": "/en/korea-freelance-tax", "destination": "/en-kr/korea-freelance-tax/", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/src/(.*)",

@@ -153,34 +153,87 @@ export interface SeveranceOutput {
 
 ---
 
-## 4. 유니버스 정적 라우트 아키텍처 (Hub-and-Spoke), 다국어 1:1 Hreflang & 표준 도메인 규격
+## 4. 유니버스 정적 라우트 아키텍처 (ISO 로케일 Hub-and-Spoke), 다국어 Hreflang & 표준 도메인 규격
 
 - **공식 프로덕션 도메인 (Canonical Origin)**: `https://paytaxhub.com`
 - **공식 문의처 (Contact Email)**: `contact@paytaxhub.com`
-- **다국어 URL 아키텍처 표준 (Root Default + Subfolder)**:
-  - 한국어 기본 라우트는 애드센스 심사 봇(`Mediapartners-Google`)의 루트 직접 크롤링과 백링크 권위 보존을 위해 루트(`/`) 직하위에 배치한다 (`/kr/` 리다이렉트 사용 금지).
-  - 글로벌 다국어 라우트는 `/en/...`, `/ja/...`, `/vi/...` 등 언어별 서브폴더로 확장하되, `hreflang` 태그는 반드시 **1:1 양방향(Reciprocal) 상호 참조 페어** 또는 자기 참조(`self-referencing` + `x-default`) 규칙을 엄수하여 구글 서치콘솔 `Missing Return Links` 오류를 원천 차단한다.
+- **글로벌 ISO 로케일 URL 아키텍처 표준 (Global EN Root + Country/Lang Silos)**:
+  - 루트(`/`)는 글로벌 영문 허브(`lang="en"`, 글로벌 프리랜서 시급·계약금 역산기 + US/UK/KR 실효세율 비교)로 배치하여 `Mediapartners-Google` 및 글로벌 검색 크롤러가 빈 리다이렉트 없이 즉시 완결된 영문 도구와 콘텐츠를 수집하도록 한다.
+  - 영문 공통 법적 신뢰 문서 4종(`/about.html`, `/privacy.html`, `/terms.html`, `/contact.html`)은 루트에 배치해 `/`, `/en-us/`, `/en-kr/` 등 모든 영문 실로가 공통 참조한다.
+  - 한국어 내국인 실로(`/ko-kr/...`)는 기존 한국어 11개 도구·가이드와 한국어 법적 신뢰 문서 4종(`/ko-kr/about.html`, `privacy.html`, `terms.html`, `contact.html`)을 격리 수납하며, 구형 경로(`/health-insurance/`, `/33-tax/`, `/severance/`, `/guides/...`)는 `vercel.json`에서 301 영구 리다이렉트한다.
+  - 한국 크로스보더 영문 실로(`/en-kr/korea-freelance-tax/`)는 구형 `/en/korea-freelance-tax/`에서 301 리다이렉트하며, 외국인·원어민 강사용 풀타임 3.3%·19% 단일세율 비교 및 영문 리포트 전용으로 격리한다.
+  - 미국 현지 실로(`/en-us/...`)는 `lang="en-US"`, `$ USD` 기준으로 W-2+1099-NEC 합산 시뮬레이터(`/en-us/`)와 1099 시급·분기예납 역산기(`/en-us/1099-hourly-rate/`), IRS 기반 가이드(`/en-us/guides/...`)를 격리 운영한다.
+  - 각 로케일 페이지는 번역 관계가 아닌 독립 국가 도구이므로 `hreflang`은 자기 참조(`en`, `en-US`, `ko-KR`)를 원칙으로 하여 `Missing Return Links` 오류를 원천 차단한다.
 
 ```
-/mvp/index.html                                         (메인 허브: 직장인 N잡 합산 세금 & 건보료 통합 시뮬레이터 <-> /en/korea-freelance-tax/ 1:1 매칭)
-├── /mvp/health-insurance/index.html                    (건보료 보수외 소득 2,000만 원 임계점 & 직장 통보 판독기)
-├── /mvp/33-tax/index.html                              (프리랜서 3.3% 원천징수 양방향 역산 & 환급 계산기)
-├── /mvp/severance/index.html                           (통상임금 vs 평균임금 자동 비교 퇴직금 계산기)
-├── /mvp/en/korea-freelance-tax/index.html              (글로벌 외국인용 Korea 3.3% Freelance & Side-Job Tax Calculator <-> 루트 / 1:1 매칭)
-├── /mvp/guides/index.html                              (YMYL 실전 세무·건보료·노무 케이스 스터디 통합 아카이브 허브)
-│   ├── /mvp/guides/company-side-job-catch/index.html   (직장인 부업·겸직 4대보험 회사 통보 메커니즘과 예외 조항)
-│   ├── /mvp/guides/simple-vs-standard-expense/index.html (단순경비율 vs 기준경비율 전환 기준수입금액과 절세 손익분기점)
-│   ├── /mvp/guides/other-income-88-tax/index.html      (기타소득 8.8% 원천징수 연 300만 원 분리과세 vs 종합과세 선택 전략)
-│   ├── /mvp/guides/freelancer-hometax-may/index.html   (5월 종합소득세 홈택스 모두채움 F·G·V 유형 판독 및 기납부세액 환급 실무)
-│   ├── /mvp/guides/nhis-dependent-disqualification/index.html (건강보험 피부양자 박탈 요건: 연 소득 2,000만 원과 재산세 과세표준)
-│   └── /mvp/guides/irp-pension-tax-credit/index.html   (연금저축·IRP 세액공제 900만 원 한도와 5월 종합소득세 절세 시뮬레이션)
-├── /mvp/robots.txt                                     (검색엔진·AI 검색 크롤러 허용, 모델 학습 봇 분리 및 사이트맵 선언)
-├── /mvp/sitemap.xml                                    (12대 도구·가이드 라우트 및 4대 법적 신뢰 문서 총 16개 표준 XML 사이트맵)
-├── /mvp/about.html                                     (서비스 소개, 2026 법령 검수 기준 및 산식 원칙)
-├── /mvp/privacy.html                                   (개인정보처리방침: 제로 서버 로컬 연산 및 AdSense/CMP 쿠키 안내)
-├── /mvp/terms.html                                     (이용약관 및 세무사법 비자문 면책조항)
-└── /mvp/contact.html                                   (공식 문의처, 수식 오류 제보 및 정정 절차 안내)
+/mvp/index.html                                         (글로벌 영문 루트: Global Freelance Rate & Tax Comparison Hub)
+├── /mvp/about.html, privacy.html, terms.html, contact.html (영문 공통 법적 신뢰 문서 4종)
+├── /mvp/en-us/
+│   ├── index.html                                      (미국 W-2 + 1099-NEC 합산 세금·OASDI 상한·QBI·1040-ES 시뮬레이터)
+│   ├── 1099-hourly-rate/index.html                     (미국 1099 vs W-2 시급 역산 및 분기예납 계산기)
+│   └── guides/
+│       ├── index.html                                  (US Tax Guides Hub)
+│       ├── w2-1099-social-security-cap/index.html      (2026 SSA $184,500 OASDI 상한과 W-2+1099 이중과세 방지 가이드)
+│       └── quarterly-1040es-safe-harbor/index.html     (IRS Form 1040-ES 분기예납 및 Safe Harbor 가이드)
+├── /mvp/en-kr/
+│   └── korea-freelance-tax/index.html                  (한국 체류 외국인·원어민 강사용 3.3%·19% 단일세율 비교기)
+├── /mvp/ko-kr/
+│   ├── index.html                                      (한국어 메인 허브: 직장인 N잡 합산 세금 & 건보료 시뮬레이터)
+│   ├── health-insurance/index.html                     (건보료 보수외 소득 2,000만 원 임계점 & 직장 통보 판독기)
+│   ├── 33-tax/index.html                               (프리랜서 3.3% 원천징수 양방향 역산 & 환급 계산기)
+│   ├── severance/index.html                            (통상임금 vs 평균임금 자동 비교 퇴직금 계산기)
+│   ├── guides/...                                      (한국 세무·건보료·노무 실전 가이드 7종)
+│   └── about.html, privacy.html, terms.html, contact.html (한국어 법적 신뢰 문서 4종)
+├── /mvp/robots.txt
+└── /mvp/sitemap.xml
 ```
+
+---
+
+## 4A. 2026 미국(IRS Rev. Proc. 2025-32) 및 글로벌 수식 계약
+
+### 4A.1 Global Freelance Rate & Cross-Country Benchmark (`src/core/global/globalRateEngine.mjs`)
+- 입력: `hourlyRate` (USD, 0 ~ 2,000), `billableHoursPerWeek` (1 ~ 80), `billableWeeksPerYear` (1 ~ 52), `expenseRatio` (0 ~ 0.8), `benchmarkCountry` (`'us' | 'uk' | 'kr' | 'custom'`), `customTaxRate` (0 ~ 0.6).
+- 수식:
+  - `annualGross = Math.round(hourlyRate * billableHoursPerWeek * billableWeeksPerYear)`
+  - `businessExpenses = Math.round(annualGross * expenseRatio)`
+  - `netTaxableProfit = Math.max(0, annualGross - businessExpenses)`
+  - 국가별 2026 실효세+사회보장 참고 벤치마크:
+    - US (Single 1099-NEC 기준: SE Tax + 2026 Federal Brackets + QBI 20% + avg 5% State reference)
+    - UK (2026/27 참고: £12,570 Personal Allowance, 20%/40%/45% Income Tax + Class 4 NIC 6%/2%)
+    - KR (2026 참고: 1 USD = 1,400 KRW 기준 환산 후 한국 8단계 누진세율 + 지방소득세 10% + 지역건보 추정)
+  - `netAnnualTakeHome = Math.max(0, annualGross - businessExpenses - estimatedTotalTax)`
+  - `effectiveNetHourly = totalHours > 0 ? Number((netAnnualTakeHome / totalHours).toFixed(2)) : 0`
+
+### 4A.2 US W-2 + 1099-NEC Combined Tax Simulator (`src/core/us/usTaxEngine.mjs`)
+- **2026 IRS Rev. Proc. 2025-32 표준공제**:
+  - `single`: `$16,100`, `mfj`: `$32,200`, `hoh`: `$24,150`
+- **2026 IRS 연방 소득세 7단계 과세표준 구간**:
+  - `single`: `10% <= 12,400`, `12% <= 50,400`, `22% <= 105,700`, `24% <= 201,775`, `32% <= 256,225`, `35% <= 640,600`, `37% > 640,600`
+  - `mfj`: `10% <= 24,800`, `12% <= 100,800`, `22% <= 211,400`, `24% <= 403,550`, `32% <= 512,450`, `35% <= 768,700`, `37% > 768,700`
+  - `hoh`: `10% <= 17,700`, `12% <= 67,450`, `22% <= 105,700`, `24% <= 201,750`, `32% <= 256,200`, `35% <= 640,600`, `37% > 640,600`
+- **2026 SSA OASDI 임금 상한**: `$184,500`
+  - `net1099Profit = Math.max(0, gross1099Revenue - businessExpenses1099)`
+  - `nese = net1099Profit * 0.9235`
+  - `remainingOasdiCap = Math.max(0, 184_500 - w2Gross)`
+  - `oasdiTaxableSe = Math.min(nese, remainingOasdiCap)` -> `oasdiTax = Math.round(oasdiTaxableSe * 0.124 * 100) / 100`
+  - `medicareBaseTax = Math.round(nese * 0.029 * 100) / 100`
+  - `additionalMedicareThreshold`: `mfj ? 250_000 : 200_000`
+  - `w2OverThresh = Math.max(0, w2Gross - additionalMedicareThreshold)`
+  - `combinedOverThresh = Math.max(0, w2Gross + nese - additionalMedicareThreshold)`
+  - `additionalMedicareTax = Math.round(Math.max(0, combinedOverThresh - w2OverThresh) * 0.009 * 100) / 100`
+  - `deductibleHalfSeTax = (oasdiTax + medicareBaseTax) * 0.5`
+- **IRC §199A QBI 20% 공제 (2026 기준)**:
+  - `qbiThreshold`: `mfj ? 403_500 : 201_750`, `phaseoutSpan`: `mfj ? 150_000 : 75_000`
+  - `qbiIncome = Math.max(0, net1099Profit - deductibleHalfSeTax)`
+  - 과세표준(QBI 공제 전)이 임계점 이하이면 `0.20 * qbiIncome`, 구간 내(SSTB 기본)이면 비례 감액, 초과 시 `0` (항상 `0.20 * taxableIncomeBeforeQbi` 상한 적용).
+- **주 소득세(State Tax) & Form 1040-ES 분기예납**:
+  - `stateTax = Math.round(Math.max(0, net1099Profit - deductibleHalfSeTax) * stateEffectiveRate)` (프리셋: 0% TX/FL/WA, 4.95% IL, 5.0% MA, 6.5% NY, 9.3% CA 또는 사용자 직접 입력 0%~15%)
+  - `incremental1099TotalTax = incrementalFederalIncomeTax + totalSeTax + stateTax`
+  - `quarterlyEstimatedPayment = Math.round(incremental1099TotalTax / 4)`
+
+### 4A.3 한국 영문 크로스보더(`/en-kr/`) 외국인 19% 단일세율 비교 (`calculateForeignerFlatTax19`)
+- 조세특례제한법 제18조의2 외국인 근로자 19% 단일세율(지방소득세 포함 20.9%, 비과세·공제 미적용 총급여 기준)과 내국인 동일 누진세율 체계 간 예상 결정세액 차이를 산출하여 한국 체류 외국인 근로자·프리랜서에게 비교 지표를 제공한다.
 
 ---
 

@@ -1,36 +1,69 @@
 /**
  * [CLIENT-SIDE INTERACTIVE CONTROLLER]
- * 5대 정적 라우트(통합 시뮬레이터, 건보료 판독기, 3.3% 역산기, 퇴직금 비교기, 영문판)를
+ * PayTaxHub 글로벌 ISO 로케일(/, /en-us/, /en-kr/, /ko-kr/) 전 라우트를
  * 외부 서버 전송 0바이트로 구동하는 브라우저 컨트롤러.
- * Bright Swiss Tax Ledger UX: 실시간 한국어 금액 단위 독음 배지 및 프리셋 칩 활성 상태 동기화 포함.
+ * DOM XSS 방어 준수 (textContent 및 createElement 안전 API만 사용).
  */
 
 import {
   simulateSideJobTax,
-  calculateHealthInsuranceAlert,
   calculateWithholding33,
   calculateSeverancePay,
   buildCsvWithBom,
-  deserializeShareQuery
-} from "../src/core/taxEngine.mjs";
+  deserializeShareQuery,
+  KRW_PER_USD_REFERENCE
+} from "../src/core/kr/taxEngine.mjs";
+
+import {
+  simulateUsSideHustleTax,
+  calculateUsHourlyEquivalent,
+  buildUsCsv,
+  deserializeUsShareQuery,
+  US_TAX_2026
+} from "../src/core/us/usTaxEngine.mjs";
+
+import {
+  simulateGlobalFreelanceRate,
+  buildGlobalCsv,
+  deserializeGlobalShareQuery
+} from "../src/core/global/globalRateEngine.mjs";
+
+function isEnglishPage() {
+  return document.documentElement.lang.toLowerCase().startsWith("en");
+}
 
 function formatWon(n, isEn = false) {
   const num = Math.round(Number(n) || 0);
   return isEn ? `KRW ${num.toLocaleString("en-US")}` : `${num.toLocaleString("ko-KR")}원`;
 }
 
-/**
- * 숫자를 한국어 억·만 단위 읽기 쉬운 문자열로 변환 (예: 50000000 -> "5,000만 원")
- */
-function formatKoreanReadableUnit(val, isEn = false) {
+function formatUsd(n, decimals = 0) {
+  const num = Number(n) || 0;
+  return (
+    "$" +
+    num.toLocaleString("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    })
+  );
+}
+
+function formatReadableUnit(val, mode = "krw_ko") {
   const num = Math.round(Number(val) || 0);
-  if (num <= 0) return isEn ? "KRW 0" : "0원";
-  if (isEn) {
-    if (num >= 1_000_000) {
-      return `KRW ${(num / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-    }
-    return `KRW ${num.toLocaleString("en-US")}`;
+  if (mode === "usd") {
+    if (num <= 0) return "$0";
+    if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`;
+    if (num >= 1_000) return `$${(num / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+    return formatUsd(num);
   }
+  if (mode === "krw_en") {
+    if (num <= 0) return "KRW 0 (~$0)";
+    const usdApprox = Math.round(num / KRW_PER_USD_REFERENCE);
+    const krwShort =
+      num >= 1_000_000 ? `KRW ${(num / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : `KRW ${num.toLocaleString("en-US")}`;
+    return `${krwShort} (~${formatUsd(usdApprox)})`;
+  }
+  if (num <= 0) return "0원";
   const eok = Math.floor(num / 100_000_000);
   const man = Math.floor((num % 100_000_000) / 10_000);
   const rest = num % 10_000;
@@ -41,10 +74,7 @@ function formatKoreanReadableUnit(val, isEn = false) {
   return `${parts.join(" ")}원`;
 }
 
-/**
- * 금액 입력 필드 라벨 옆에 실시간 한글/영문 단위 독음 배지 자동 부착 및 갱신
- */
-function bindLiveUnitBadge(inputEl, isEn = false, unitSuffix = "") {
+function bindLiveUnitBadge(inputEl, mode = "krw_ko") {
   if (!inputEl || inputEl.type === "hidden") return null;
   const group = inputEl.closest(".form-group");
   if (!group) return null;
@@ -63,15 +93,18 @@ function bindLiveUnitBadge(inputEl, isEn = false, unitSuffix = "") {
   }
 
   const updateBadge = () => {
-    if (unitSuffix === "days") {
+    if (mode === "days") {
       const days = Math.max(0, Number(inputEl.value) || 0);
       const years = (days / 365).toFixed(1).replace(/\.0$/, "");
-      badge.textContent = isEn ? `${days.toLocaleString()} days (~${years} yrs)` : `약 ${years}년 (${days.toLocaleString()}일)`;
-    } else if (unitSuffix === "persons") {
+      badge.textContent = `약 ${years}년 (${days.toLocaleString()}일)`;
+    } else if (mode === "persons_ko") {
       const cnt = Math.max(1, Number(inputEl.value) || 1);
-      badge.textContent = isEn ? `${cnt} person(s) · KRW ${(cnt * 1.5).toFixed(1)}M deduct` : `기본공제 ${(cnt * 150).toLocaleString()}만 원`;
+      badge.textContent = `기본공제 ${(cnt * 150).toLocaleString()}만 원`;
+    } else if (mode === "persons_en") {
+      const cnt = Math.max(1, Number(inputEl.value) || 1);
+      badge.textContent = `${cnt} person(s) · KRW ${(cnt * 1.5).toFixed(1)}M deduct`;
     } else {
-      badge.textContent = formatKoreanReadableUnit(inputEl.value, isEn);
+      badge.textContent = formatReadableUnit(inputEl.value, mode);
     }
   };
 
@@ -83,8 +116,7 @@ function bindLiveUnitBadge(inputEl, isEn = false, unitSuffix = "") {
 function syncPresetChips(attrName, currentVal) {
   const targetStr = String(currentVal);
   document.querySelectorAll(`[${attrName}]`).forEach((btn) => {
-    const isMatch = btn.getAttribute(attrName) === targetStr;
-    btn.classList.toggle("active", isMatch);
+    btn.classList.toggle("active", btn.getAttribute(attrName) === targetStr);
   });
 }
 
@@ -98,6 +130,7 @@ function showFeedback(msg) {
 }
 
 async function copyToClipboard(text, successMsg) {
+  const isEn = isEnglishPage();
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
@@ -111,10 +144,449 @@ async function copyToClipboard(text, successMsg) {
     }
     showFeedback(successMsg);
   } catch {
-    showFeedback("클립보드 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.");
+    showFeedback(
+      isEn
+        ? "Clipboard copy failed. Please check browser permissions."
+        : "클립보드 복사에 실패했습니다. 브라우저 권한을 확인해 주세요."
+    );
   }
 }
 
+function triggerCsvDownload(csvText, filename) {
+  const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+/**
+ * Region Switcher Popover (native Popover + Anchor Positioning fallback)
+ */
+function initRegionSwitcher() {
+  const trigger = document.querySelector(".region-trigger");
+  const menu = document.getElementById("region-menu");
+  if (!trigger || !menu) return;
+
+  const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
+  if (!hasNativePopover) {
+    menu.removeAttribute("popover");
+    trigger.addEventListener("click", () => {
+      const next = !menu.classList.contains("is-open");
+      menu.classList.toggle("is-open", next);
+      trigger.setAttribute("aria-expanded", String(next));
+    });
+    document.addEventListener("click", (e) => {
+      if (!trigger.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    });
+    return;
+  }
+
+  menu.addEventListener("toggle", (event) => {
+    const isOpen = event.newState === "open";
+    trigger.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen && !CSS.supports("position-area", "block-end")) {
+      const rect = trigger.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const left = Math.max(12, Math.min(window.innerWidth - menuRect.width - 12, rect.right - menuRect.width));
+      menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+      menu.style.left = `${Math.round(left)}px`;
+      menu.style.right = "auto";
+    }
+  });
+}
+
+/**
+ * 1. Global Root (/) Controller
+ */
+function initGlobalRatePage() {
+  const rateEl = document.getElementById("glHourlyRateInput");
+  const hrsEl = document.getElementById("glHoursWeekInput");
+  const wksEl = document.getElementById("glWeeksYearInput");
+  const expEl = document.getElementById("glExpenseRatioInput");
+  const ccEl = document.getElementById("glCountrySelect");
+  const customGroup = document.getElementById("glCustomRateGroup");
+  const customInput = document.getElementById("glCustomTaxInput");
+  if (!rateEl || !hrsEl || !wksEl) return;
+
+  if (window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    const r = deserializeGlobalShareQuery(window.location.search);
+    if (sp.has("rate") && Number.isFinite(r.hourlyRate)) rateEl.value = String(Math.min(2500, Math.max(0, r.hourlyRate)));
+    if (sp.has("hrs") && Number.isFinite(r.hoursPerWeek)) hrsEl.value = String(Math.min(80, Math.max(1, r.hoursPerWeek)));
+    if (sp.has("wks") && Number.isFinite(r.weeksPerYear)) wksEl.value = String(Math.min(52, Math.max(1, r.weeksPerYear)));
+    if (sp.has("exp") && Number.isFinite(r.expenseRatio) && expEl) {
+      expEl.value = String(Math.min(80, Math.max(0, Math.round(r.expenseRatio * 100))));
+    }
+    if (sp.has("cc") && ccEl) {
+      const hasOpt = Array.from(ccEl.options).some((o) => o.value === r.benchmarkCountry);
+      if (hasOpt) ccEl.value = r.benchmarkCountry;
+    }
+  }
+
+  let latest = null;
+
+  function renderGlobal() {
+    const cc = ccEl ? ccEl.value : "us";
+    if (customGroup) customGroup.hidden = cc !== "custom";
+
+    const hourlyRate = Math.min(2500, Math.max(0, Number(rateEl.value) || 0));
+    syncPresetChips("data-gl-rate", hourlyRate);
+
+    latest = simulateGlobalFreelanceRate({
+      hourlyRate,
+      hoursPerWeek: Number(hrsEl.value) || 35,
+      weeksPerYear: Number(wksEl.value) || 48,
+      expenseRatio: Math.min(80, Math.max(0, Number(expEl?.value) || 0)) / 100,
+      benchmarkCountry: cc,
+      customTaxRate: Math.min(60, Math.max(0, Number(customInput?.value) || 25)) / 100
+    });
+
+    const netOut = document.getElementById("glNetAnnualOut");
+    const netHrOut = document.getElementById("glNetHourlyOut");
+    const grossOut = document.getElementById("glGrossAnnualOut");
+    const taxOut = document.getElementById("glActiveTaxOut");
+
+    if (netOut) netOut.textContent = formatUsd(latest.netAnnualTakeHomeUsd);
+    if (netHrOut) netHrOut.textContent = `${formatUsd(latest.effectiveNetHourlyUsd, 2)} / hr`;
+    if (grossOut) grossOut.textContent = formatUsd(latest.annualGrossUsd);
+    if (taxOut) taxOut.textContent = `${formatUsd(latest.activeTaxUsd)} (${latest.effectiveBurdenOnGrossPct}%)`;
+
+    const setRow = (prefix, b) => {
+      const t = document.getElementById(`${prefix}Tax`);
+      const p = document.getElementById(`${prefix}Pct`);
+      const n = document.getElementById(`${prefix}Net`);
+      if (t) t.textContent = formatUsd(b.totalTaxUsd);
+      if (p) p.textContent = `${b.effectiveTaxOnProfitPct}%`;
+      if (n) n.textContent = formatUsd(b.netTakeHomeUsd);
+    };
+    setRow("glBenchUs", latest.benchmarks.us);
+    setRow("glBenchUk", latest.benchmarks.uk);
+    setRow("glBenchKr", latest.benchmarks.kr);
+  }
+
+  [rateEl, hrsEl, wksEl, expEl, customInput].forEach((el) => el && el.addEventListener("input", renderGlobal));
+  if (ccEl) ccEl.addEventListener("change", renderGlobal);
+  document.querySelectorAll("[data-gl-rate]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      rateEl.value = btn.getAttribute("data-gl-rate");
+      renderGlobal();
+    });
+  });
+
+  const calcBtn = document.getElementById("glCalcBtn");
+  if (calcBtn) calcBtn.addEventListener("click", renderGlobal);
+
+  const resetBtn = document.getElementById("glResetBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      rateEl.value = "75";
+      hrsEl.value = "35";
+      wksEl.value = "48";
+      if (expEl) expEl.value = "15";
+      if (ccEl) ccEl.value = "us";
+      renderGlobal();
+      showFeedback("Reset to default freelance benchmark values.");
+    });
+  }
+
+  const csvBtn = document.getElementById("glCsvBtn");
+  if (csvBtn) {
+    csvBtn.addEventListener("click", () => {
+      if (!latest) renderGlobal();
+      triggerCsvDownload(buildGlobalCsv(latest), "paytaxhub-global-freelance-benchmark-2026.csv");
+      showFeedback("CSV report downloaded.");
+    });
+  }
+
+  const shareBtn = document.getElementById("copyShareBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      if (!latest) renderGlobal();
+      copyToClipboard(`${window.location.origin}/?${latest.shareUrlQuery}`, "Share link copied to clipboard.");
+    });
+  }
+
+  const mdBtn = document.getElementById("copyMarkdownBtn");
+  if (mdBtn) {
+    mdBtn.addEventListener("click", () => {
+      if (!latest) renderGlobal();
+      copyToClipboard(latest.markdownReport, "Markdown benchmark report copied.");
+    });
+  }
+
+  renderGlobal();
+}
+
+/**
+ * 2. US W-2 + 1099-NEC Side-Hustle Simulator (/en-us/)
+ */
+function initUsSideHustlePage() {
+  const w2El = document.getElementById("usW2Input");
+  const g1099El = document.getElementById("us1099GrossInput");
+  const expEl = document.getElementById("us1099ExpInput");
+  const statusEl = document.getElementById("usFilingStatusSelect");
+  const stateEl = document.getElementById("usStateSelect");
+  const customStateGroup = document.getElementById("usCustomStateGroup");
+  const customStateInput = document.getElementById("usCustomStateInput");
+  if (!w2El || !g1099El) return;
+
+  if (window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    const r = deserializeUsShareQuery(window.location.search);
+    if (sp.has("w2") && Number.isFinite(r.w2Gross)) w2El.value = String(Math.max(0, Math.floor(r.w2Gross)));
+    if (sp.has("g1099") && Number.isFinite(r.gross1099)) g1099El.value = String(Math.max(0, Math.floor(r.gross1099)));
+    if (sp.has("exp") && Number.isFinite(r.expenses1099) && expEl) expEl.value = String(Math.max(0, Math.floor(r.expenses1099)));
+    if (sp.has("status") && statusEl && US_TAX_2026.brackets[r.filingStatus]) statusEl.value = r.filingStatus;
+    if (sp.has("st") && stateEl && Number.isFinite(r.stateTaxRate)) {
+      const matched = Array.from(stateEl.options).find((o) => o.value !== "custom" && Math.abs(Number(o.value) - r.stateTaxRate) < 0.0001);
+      if (matched) {
+        stateEl.value = matched.value;
+      } else {
+        stateEl.value = "custom";
+        if (customStateInput) customStateInput.value = String((r.stateTaxRate * 100).toFixed(2));
+      }
+    }
+  }
+
+  const upW2 = bindLiveUnitBadge(w2El, "usd");
+  const up1099 = bindLiveUnitBadge(g1099El, "usd");
+  const upExp = bindLiveUnitBadge(expEl, "usd");
+  let latest = null;
+
+  function renderUs() {
+    if (upW2) upW2();
+    if (up1099) up1099();
+    if (upExp) upExp();
+
+    const w2Val = Math.max(0, Number(w2El.value) || 0);
+    const g1099Val = Math.max(0, Number(g1099El.value) || 0);
+    syncPresetChips("data-us-w2", w2Val);
+    syncPresetChips("data-us-g1099", g1099Val);
+
+    const isCustomState = stateEl && stateEl.value === "custom";
+    if (customStateGroup) customStateGroup.hidden = !isCustomState;
+    const stateTaxRate = isCustomState
+      ? Math.min(15, Math.max(0, Number(customStateInput?.value) || 0)) / 100
+      : Number(stateEl?.value || 0.05);
+
+    latest = simulateUsSideHustleTax({
+      w2Gross: w2Val,
+      gross1099: g1099Val,
+      expenses1099: Number(expEl?.value) || 0,
+      filingStatus: statusEl?.value || "single",
+      stateTaxRate
+    });
+
+    const totalOut = document.getElementById("usTotalTaxOut");
+    const qtrOut = document.getElementById("usQuarterlyOut");
+    const seOut = document.getElementById("usSeTaxOut");
+    const takeOut = document.getElementById("usTakeHomeOut");
+    const bracketOut = document.getElementById("usBracketOut");
+    const fedOut = document.getElementById("usFedTaxOut");
+    const qbiOut = document.getElementById("usQbiOut");
+    const stOut = document.getElementById("usStateTaxOut");
+    const capPctOut = document.getElementById("usCapPercentOut");
+    const capFill = document.getElementById("usCapFill");
+    const capCaption = document.getElementById("usCapCaption");
+
+    if (totalOut) totalOut.textContent = formatUsd(latest.total1099TaxLiability);
+    if (qtrOut) qtrOut.textContent = `${formatUsd(latest.quarterlyEstimated1040Es)} / qtr`;
+    if (seOut) seOut.textContent = formatUsd(latest.totalSeTax);
+    if (takeOut) takeOut.textContent = formatUsd(latest.net1099TakeHome);
+    if (bracketOut) {
+      const wRate = Math.round(latest.w2MarginalRate * 100);
+      const cRate = Math.round(latest.combinedMarginalRate * 100);
+      bracketOut.textContent = `${wRate}% -> ${cRate}% (${latest.isBracketJumped ? "Bracket Jump" : "Unchanged"})`;
+    }
+    if (fedOut) fedOut.textContent = formatUsd(latest.incrementalFederalTax);
+    if (qbiOut) qbiOut.textContent = formatUsd(latest.qbiDeduction);
+    if (stOut) stOut.textContent = formatUsd(latest.stateTaxOn1099);
+
+    const combinedCapUsed = Math.min(US_TAX_2026.oasdiWageCap, latest.input.w2Gross + latest.nese);
+    const capPct = Number(((combinedCapUsed / US_TAX_2026.oasdiWageCap) * 100).toFixed(1));
+    if (capPctOut) capPctOut.textContent = `${capPct}%`;
+    if (capFill) {
+      capFill.style.width = `${Math.min(100, capPct)}%`;
+      capFill.style.backgroundColor = capPct >= 100 ? "#057a55" : "#0d7a5f";
+    }
+    if (capCaption) {
+      if (latest.oasdiSavedByW2Cap > 0) {
+        capCaption.textContent = `OASDI cap reached! W-2 wages shielded ${formatUsd(latest.oasdiSavedByW2Cap)} in 12.4% Social Security tax.`;
+      } else {
+        const roomLeft = Math.max(0, US_TAX_2026.oasdiWageCap - combinedCapUsed);
+        capCaption.textContent = `${formatUsd(roomLeft)} remaining below the $184,500 2026 OASDI wage base limit.`;
+      }
+    }
+  }
+
+  [w2El, g1099El, expEl, customStateInput].forEach((el) => el && el.addEventListener("input", renderUs));
+  [statusEl, stateEl].forEach((el) => el && el.addEventListener("change", renderUs));
+
+  document.querySelectorAll("[data-us-w2]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      w2El.value = btn.getAttribute("data-us-w2");
+      renderUs();
+    });
+  });
+  document.querySelectorAll("[data-us-g1099]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      g1099El.value = btn.getAttribute("data-us-g1099");
+      renderUs();
+    });
+  });
+
+  const calcBtn = document.getElementById("usCalcBtn");
+  if (calcBtn) calcBtn.addEventListener("click", renderUs);
+
+  const resetBtn = document.getElementById("usResetBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      w2El.value = "95000";
+      g1099El.value = "35000";
+      if (expEl) expEl.value = "5000";
+      if (statusEl) statusEl.value = "single";
+      if (stateEl) stateEl.value = "0.05";
+      renderUs();
+      showFeedback("Reset to 2026 US W-2 + 1099 baseline.");
+    });
+  }
+
+  const csvBtn = document.getElementById("usCsvBtn");
+  if (csvBtn) {
+    csvBtn.addEventListener("click", () => {
+      if (!latest) renderUs();
+      triggerCsvDownload(buildUsCsv(latest), "paytaxhub-us-1099-tax-2026.csv");
+      showFeedback("2026 US 1099 CSV downloaded.");
+    });
+  }
+
+  const shareBtn = document.getElementById("copyShareBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      if (!latest) renderUs();
+      copyToClipboard(`${window.location.origin}/en-us/?${latest.shareUrlQuery}`, "Share link copied to clipboard.");
+    });
+  }
+
+  const mdBtn = document.getElementById("copyMarkdownBtn");
+  if (mdBtn) {
+    mdBtn.addEventListener("click", () => {
+      if (!latest) renderUs();
+      copyToClipboard(latest.markdownReport, "Markdown tax summary copied.");
+    });
+  }
+
+  renderUs();
+}
+
+/**
+ * 3. US 1099 vs W-2 Hourly Rate Converter (/en-us/1099-hourly-rate/)
+ */
+function initUsHourlyPage() {
+  const modeEl = document.getElementById("usHrModeSelect");
+  const amtEl = document.getElementById("usHrAmountInput");
+  const amtLabel = document.getElementById("usHrAmountLabel");
+  const wksEl = document.getElementById("usHrWeeksInput");
+  const hrsEl = document.getElementById("usHrHoursInput");
+  const expEl = document.getElementById("usHrExpInput");
+  const stEl = document.getElementById("usHrStateInput");
+  if (!modeEl || !amtEl) return;
+
+  if (window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("mode") === "w2_to_hourly" || sp.get("mode") === "hourly_to_w2") modeEl.value = sp.get("mode");
+    if (sp.has("amt") && Number.isFinite(Number(sp.get("amt")))) amtEl.value = String(Math.max(0, Number(sp.get("amt"))));
+    if (sp.has("wks") && wksEl && Number.isFinite(Number(sp.get("wks")))) wksEl.value = String(Math.min(52, Math.max(1, Number(sp.get("wks")))));
+    if (sp.has("hrs") && hrsEl && Number.isFinite(Number(sp.get("hrs")))) hrsEl.value = String(Math.min(80, Math.max(1, Number(sp.get("hrs")))));
+    if (sp.has("exp") && expEl && Number.isFinite(Number(sp.get("exp")))) expEl.value = String(Math.max(0, Number(sp.get("exp"))));
+    if (sp.has("st") && stEl && Number.isFinite(Number(sp.get("st")))) stEl.value = String(Math.min(15, Math.max(0, Number(sp.get("st")))));
+  }
+
+  let latest = null;
+
+  function renderHr() {
+    const mode = modeEl.value;
+    if (amtLabel) {
+      amtLabel.textContent = mode === "w2_to_hourly" ? "Target W-2 Annual Salary (USD)" : "1099 Billable Hourly Rate (USD)";
+    }
+    latest = calculateUsHourlyEquivalent({
+      mode,
+      amount: Number(amtEl.value) || 0,
+      billableWeeksPerYear: Number(wksEl?.value) || 48,
+      billableHoursPerWeek: Number(hrsEl?.value) || 35,
+      annualExpenses: Number(expEl?.value) || 0,
+      stateTaxRate: (Number(stEl?.value) || 0) / 100
+    });
+
+    const mainLabel = document.getElementById("usHrMainLabel");
+    const mainOut = document.getElementById("usHrMainOut");
+    const grossOut = document.getElementById("usHrGrossOut");
+    const netOut = document.getElementById("usHrNetOut");
+    const qtrOut = document.getElementById("usHrQtrOut");
+
+    if (mode === "w2_to_hourly") {
+      if (mainLabel) mainLabel.textContent = "Required 1099 Hourly Rate";
+      if (mainOut) mainOut.textContent = `${formatUsd(latest.hourlyRate1099, 2)} / hr`;
+    } else {
+      if (mainLabel) mainLabel.textContent = "Equivalent W-2 Package Value";
+      if (mainOut) mainOut.textContent = formatUsd(latest.equivalentW2Salary);
+    }
+    if (grossOut) grossOut.textContent = formatUsd(latest.gross1099Annual);
+    if (netOut) netOut.textContent = formatUsd(latest.net1099TakeHome);
+    if (qtrOut) qtrOut.textContent = `${formatUsd(latest.quarterlySetAside)} / qtr`;
+  }
+
+  modeEl.addEventListener("change", () => {
+    if (modeEl.value === "w2_to_hourly" && Number(amtEl.value) < 5000) amtEl.value = "100000";
+    if (modeEl.value === "hourly_to_w2" && Number(amtEl.value) > 5000) amtEl.value = "85";
+    renderHr();
+  });
+  [amtEl, wksEl, hrsEl, expEl, stEl].forEach((el) => el && el.addEventListener("input", renderHr));
+
+  const calcBtn = document.getElementById("usHrCalcBtn");
+  if (calcBtn) calcBtn.addEventListener("click", renderHr);
+
+  const shareBtn = document.getElementById("copyShareBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const q = `mode=${modeEl.value}&amt=${amtEl.value}&wks=${wksEl?.value || 48}&hrs=${hrsEl?.value || 35}&exp=${expEl?.value || 4000}&st=${stEl?.value || 5}`;
+      copyToClipboard(`${window.location.origin}${window.location.pathname}?${q}`, "Share link copied to clipboard.");
+    });
+  }
+
+  const mdBtn = document.getElementById("copyMarkdownBtn");
+  if (mdBtn) {
+    mdBtn.addEventListener("click", () => {
+      if (!latest) renderHr();
+      const md = [
+        "### 2026 US 1099 vs W-2 Hourly Rate Summary",
+        "",
+        "| Metric | Value |",
+        "| :--- | :--- |",
+        `| 1099 Hourly Rate | ${formatUsd(latest.hourlyRate1099, 2)} / hr (${latest.hoursPerYear} hrs/yr) |`,
+        `| Gross Annual 1099 Billing | ${formatUsd(latest.gross1099Annual)} |`,
+        `| Equivalent W-2 Compensation | ${formatUsd(latest.equivalentW2Salary)} |`,
+        `| Net Annual 1099 Take-Home | ${formatUsd(latest.net1099TakeHome)} |`,
+        `| Quarterly 1040-ES Reserve | ${formatUsd(latest.quarterlySetAside)} / qtr |`,
+        "",
+        "> Powered by [PayTaxHub US 1099 Hourly Converter](https://paytaxhub.com/en-us/1099-hourly-rate/)"
+      ].join("\n");
+      copyToClipboard(md, "Markdown rate summary copied.");
+    });
+  }
+
+  renderHr();
+}
+
+/**
+ * 4. Korea Tax & NHIS Combined Simulator (/ko-kr/, /ko-kr/health-insurance/, /en-kr/korea-freelance-tax/)
+ */
 function initCombinedSimulator() {
   const salaryEl = document.getElementById("annualSalaryInput");
   const sideEl = document.getElementById("sideRevenueInput");
@@ -122,9 +594,8 @@ function initCombinedSimulator() {
   const depEl = document.getElementById("dependentsInput");
   if (!salaryEl || !sideEl) return;
 
-  const isEn = document.documentElement.lang === "en";
+  const isEn = isEnglishPage();
 
-  // URL 쿼리스트링 안전 복원 (실제 전달된 키만 클램핑·화이트리스트 검증 후 적용)
   if (window.location.search) {
     const sp = new URLSearchParams(window.location.search);
     const restored = deserializeShareQuery(window.location.search);
@@ -143,9 +614,9 @@ function initCombinedSimulator() {
     }
   }
 
-  const updateSalaryBadge = bindLiveUnitBadge(salaryEl, isEn);
-  const updateSideBadge = bindLiveUnitBadge(sideEl, isEn);
-  const updateDepBadge = bindLiveUnitBadge(depEl, isEn, "persons");
+  const updateSalaryBadge = bindLiveUnitBadge(salaryEl, isEn ? "krw_en" : "krw_ko");
+  const updateSideBadge = bindLiveUnitBadge(sideEl, isEn ? "krw_en" : "krw_ko");
+  const updateDepBadge = bindLiveUnitBadge(depEl, isEn ? "persons_en" : "persons_ko");
 
   let latestResult = null;
 
@@ -167,7 +638,8 @@ function initCombinedSimulator() {
       sideAnnualRevenueGross: side,
       category,
       dependentsCount,
-      isWithheld33: true
+      isWithheld33: true,
+      locale: isEn ? "en" : "ko"
     });
 
     const netIncomeEl = document.getElementById("resNetSideIncome");
@@ -177,6 +649,7 @@ function initCombinedSimulator() {
     const realTakeHomeEl = document.getElementById("resRealTakeHome");
     const bracketInfoEl = document.getElementById("resBracketInfo");
     const withheldInfoEl = document.getElementById("resWithheldInfo");
+    const flat19El = document.getElementById("resFlat19Info");
     const gaugeFill = document.getElementById("nhisGaugeFill");
     const gaugePercentEl = document.getElementById("nhisGaugePercent");
     const gaugeCaptionEl = document.getElementById("nhisGaugeCaption");
@@ -189,25 +662,18 @@ function initCombinedSimulator() {
         settlementEl.textContent = isEn
           ? `- ${formatWon(absVal, true)} (Refund)`
           : `${formatWon(absVal)} 환급 예상`;
-        if (settlementBox) {
-          settlementBox.className = "kpi-box highlight-refund";
-        }
+        if (settlementBox) settlementBox.className = "kpi-box highlight-refund";
       } else {
         settlementEl.textContent = isEn
           ? `+ ${formatWon(absVal, true)} (Due)`
           : `${formatWon(absVal)} 추가 납부`;
-        if (settlementBox) {
-          settlementBox.className = "kpi-box highlight-pay";
-        }
+        if (settlementBox) settlementBox.className = "kpi-box highlight-pay";
       }
     }
 
-    if (nhisMonthlyEl) {
-      nhisMonthlyEl.textContent = formatWon(latestResult.healthInsurance.additionalMonthlyTotal, isEn);
-    }
-    if (realTakeHomeEl) {
-      realTakeHomeEl.textContent = formatWon(latestResult.realNetSideTakeHome, isEn);
-    }
+    if (nhisMonthlyEl) nhisMonthlyEl.textContent = formatWon(latestResult.healthInsurance.additionalMonthlyTotal, isEn);
+    if (realTakeHomeEl) realTakeHomeEl.textContent = formatWon(latestResult.realNetSideTakeHome, isEn);
+
     if (bracketInfoEl) {
       const sRate = Math.round(latestResult.salaryBracketRate * 100);
       const cRate = Math.round(latestResult.combinedBracketRate * 100);
@@ -215,16 +681,25 @@ function initCombinedSimulator() {
         ? `${sRate}% -> ${cRate}% (${latestResult.isBracketJumped ? "Bracket Jump" : "Unchanged"})`
         : `본업 ${sRate}% · 합산 ${cRate}% (${latestResult.isBracketJumped ? "세율 구간 상승" : "동일 구간 유지"})`;
     }
-    if (withheldInfoEl) {
-      withheldInfoEl.textContent = formatWon(latestResult.alreadyWithheld33Tax, isEn);
+
+    if (withheldInfoEl) withheldInfoEl.textContent = formatWon(latestResult.alreadyWithheld33Tax, isEn);
+
+    if (flat19El && latestResult.flatTax19Comparison) {
+      const f = latestResult.flatTax19Comparison;
+      if (f.annualSalaryGross <= 0) {
+        flat19El.textContent = "Enter Korean salary > 0 to compare 20.9% flat vs progressive";
+      } else if (f.recommendedOption === "flat19") {
+        flat19El.textContent = `19% Flat wins (saves ${formatWon(f.annualSavingsAmount, true)}/yr vs progressive)`;
+      } else {
+        flat19El.textContent = `Progressive wins (saves ${formatWon(f.annualSavingsAmount, true)}/yr vs 20.9% flat)`;
+      }
     }
 
     const pct = latestResult.healthInsurance.gaugePercentage;
     if (gaugePercentEl) gaugePercentEl.textContent = `${pct}%`;
     if (gaugeFill) {
       gaugeFill.style.width = `${Math.min(100, pct)}%`;
-      gaugeFill.style.backgroundColor =
-        pct > 100 ? "#c81e1e" : pct >= 80 ? "#b45309" : "#0d7a5f";
+      gaugeFill.style.backgroundColor = pct > 100 ? "#c81e1e" : pct >= 80 ? "#b45309" : "#0d7a5f";
     }
     if (gaugeCaptionEl) {
       if (latestResult.healthInsurance.isExceeded) {
@@ -250,8 +725,8 @@ function initCombinedSimulator() {
   const resetBtn = document.getElementById("resetBtn");
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
-      salaryEl.value = "50000000";
-      sideEl.value = "15000000";
+      salaryEl.value = isEn ? "0" : "50000000";
+      sideEl.value = isEn ? "36000000" : "15000000";
       if (catEl) catEl.value = "it_creator";
       if (depEl) depEl.value = "1";
       render();
@@ -294,27 +769,24 @@ function initCombinedSimulator() {
   if (csvBtn) {
     csvBtn.addEventListener("click", () => {
       if (!latestResult) render();
-      const csvContent = buildCsvWithBom(latestResult);
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "njob-tax-simulation-2026.csv";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showFeedback(isEn ? "UTF-8 BOM CSV downloaded." : "엑셀 한글 깨짐 방지(UTF-8 BOM) CSV 파일을 저장했습니다.");
+      const locale = isEn ? "en" : "ko";
+      const filename = isEn ? "korea-freelance-tax-2026.csv" : "njob-tax-simulation-2026.csv";
+      triggerCsvDownload(buildCsvWithBom(latestResult, locale), filename);
+      showFeedback(isEn ? "UTF-8 CSV downloaded." : "엑셀 한글 깨짐 방지(UTF-8 BOM) CSV 파일을 저장했습니다.");
     });
   }
 
   render();
 }
 
+/**
+ * 5. Korea 3.3% Reverse Calculator (/ko-kr/33-tax/)
+ */
 function initWithholding33Page() {
   const amountEl = document.getElementById("w33AmountInput");
   const dirEl = document.getElementById("w33DirectionSelect");
   if (!amountEl || !dirEl) return;
 
-  // URL 쿼리스트링 안전 복원 (?amt=...&dir=...)
   if (window.location.search) {
     const sp = new URLSearchParams(window.location.search);
     if (sp.has("amt")) {
@@ -325,13 +797,11 @@ function initWithholding33Page() {
     }
     if (sp.has("dir")) {
       const dirVal = sp.get("dir");
-      if (dirVal === "gross_to_net" || dirVal === "net_to_gross") {
-        dirEl.value = dirVal;
-      }
+      if (dirVal === "gross_to_net" || dirVal === "net_to_gross") dirEl.value = dirVal;
     }
   }
 
-  const updateAmtBadge = bindLiveUnitBadge(amountEl, false);
+  const updateAmtBadge = bindLiveUnitBadge(amountEl, "krw_ko");
   let lastRes = null;
 
   function update33() {
@@ -379,7 +849,7 @@ function initWithholding33Page() {
         `| 공제 세액 합계 (3.3%) | ${formatWon(lastRes.totalWithheld33)} |`,
         `| 세후 실제 입금액 | ${formatWon(lastRes.netPayoutAmount)} |`,
         "",
-        "> Powered by [3.3% 원천징수 양방향 역산기](https://paytaxhub.com/33-tax/)"
+        "> Powered by [3.3% 원천징수 양방향 역산기](https://paytaxhub.com/ko-kr/33-tax/)"
       ].join("\n");
       copyToClipboard(md, "3.3% 정산 마크다운 표를 복사했습니다.");
     });
@@ -388,6 +858,9 @@ function initWithholding33Page() {
   update33();
 }
 
+/**
+ * 6. Korea Severance Pay Comparator (/ko-kr/severance/)
+ */
 function initSeverancePage() {
   const daysEl = document.getElementById("sevServiceDays");
   const sal3mEl = document.getElementById("sevLast3MonthsSalary");
@@ -395,15 +868,12 @@ function initSeverancePage() {
   const ordEl = document.getElementById("sevOrdinaryWage");
   if (!daysEl || !sal3mEl || !ordEl) return;
 
-  // URL 쿼리스트링 안전 복원 (?days=...&sal3m=...&bonus=...&ord=...)
   if (window.location.search) {
     const sp = new URLSearchParams(window.location.search);
     const clampQuery = (key, min, max, targetEl) => {
       if (!targetEl || !sp.has(key)) return;
       const val = Number(sp.get(key));
-      if (Number.isFinite(val)) {
-        targetEl.value = String(Math.min(max, Math.max(min, Math.floor(val))));
-      }
+      if (Number.isFinite(val)) targetEl.value = String(Math.min(max, Math.max(min, Math.floor(val))));
     };
     clampQuery("days", 1, 18250, daysEl);
     clampQuery("sal3m", 0, 500_000_000, sal3mEl);
@@ -411,10 +881,10 @@ function initSeverancePage() {
     clampQuery("ord", 0, 100_000_000, ordEl);
   }
 
-  const updateDaysBadge = bindLiveUnitBadge(daysEl, false, "days");
-  const updateSal3mBadge = bindLiveUnitBadge(sal3mEl, false);
-  const updateBonusBadge = bindLiveUnitBadge(bonusEl, false);
-  const updateOrdBadge = bindLiveUnitBadge(ordEl, false);
+  const updateDaysBadge = bindLiveUnitBadge(daysEl, "days");
+  const updateSal3mBadge = bindLiveUnitBadge(sal3mEl, "krw_ko");
+  const updateBonusBadge = bindLiveUnitBadge(bonusEl, "krw_ko");
+  const updateOrdBadge = bindLiveUnitBadge(ordEl, "krw_ko");
 
   let lastSev = null;
 
@@ -449,9 +919,7 @@ function initSeverancePage() {
     }
   }
 
-  [daysEl, sal3mEl, bonusEl, ordEl].forEach((el) => {
-    if (el) el.addEventListener("input", updateSev);
-  });
+  [daysEl, sal3mEl, bonusEl, ordEl].forEach((el) => el && el.addEventListener("input", updateSev));
 
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {
@@ -476,7 +944,7 @@ function initSeverancePage() {
         `| 채택된 법정 기준일급 | ${formatWon(lastSev.appliedDailyWage)} (${lastSev.isOrdinaryWageApplied ? "근로기준법 제2조 제2항 통상임금 적용" : "평균임금 적용"}) |`,
         `| 세전 예상 퇴직금 총액 | ${formatWon(lastSev.grossSeverancePay)} |`,
         "",
-        "> Powered by [통상임금·평균임금 자동 비교 퇴직금 계산기](https://paytaxhub.com/severance/)"
+        "> Powered by [통상임금·평균임금 자동 비교 퇴직금 계산기](https://paytaxhub.com/ko-kr/severance/)"
       ].join("\n");
       copyToClipboard(md, "퇴직금 비교 마크다운 리포트를 복사했습니다.");
     });
@@ -485,20 +953,30 @@ function initSeverancePage() {
   updateSev();
 }
 
+/**
+ * 7. Guide Articles Generic Viral Loop (/ko-kr/guides/..., /en-us/guides/...)
+ */
 function initGuideGenericViralLoop() {
   const shareBtn = document.getElementById("copyShareBtn");
   const mdBtn = document.getElementById("copyMarkdownBtn");
-  const salaryEl = document.getElementById("annualSalaryInput");
-  const w33El = document.getElementById("w33AmountInput");
-  const sevEl = document.getElementById("sevServiceDays");
+  const hasCalc =
+    document.getElementById("glHourlyRateInput") ||
+    document.getElementById("usW2Input") ||
+    document.getElementById("usHrAmountInput") ||
+    document.getElementById("annualSalaryInput") ||
+    document.getElementById("w33AmountInput") ||
+    document.getElementById("sevServiceDays");
 
-  // 전용 계산기 입력 폼이 없는 순수 가이드/허브 라우트에서 바이럴 버튼 작동 보장
-  if (salaryEl || w33El || sevEl) return;
+  if (hasCalc) return;
+  const isEn = isEnglishPage();
 
   if (shareBtn) {
     shareBtn.addEventListener("click", () => {
       const url = `${window.location.origin}${window.location.pathname}`;
-      copyToClipboard(url, "이 세무 가이드의 고유 퍼머링크를 클립보드에 복사했습니다.");
+      copyToClipboard(
+        url,
+        isEn ? "Guide permalink copied to clipboard." : "이 세무 가이드의 고유 퍼머링크를 클립보드에 복사했습니다."
+      );
     });
   }
 
@@ -508,18 +986,25 @@ function initGuideGenericViralLoop() {
       const summary = document.querySelector(".aeo-summary-box p")?.textContent?.trim() || "";
       const url = `https://paytaxhub.com${window.location.pathname}`;
       const md = [
-        `### 📋 ${h1}`,
+        `### ${h1}`,
         "",
         summary,
         "",
-        `> Powered by [N잡 세금·건보료 시뮬레이터](${url})`
+        isEn ? `> Powered by [PayTaxHub Guide](${url})` : `> Powered by [PayTaxHub 한국 세무 가이드](${url})`
       ].join("\n");
-      copyToClipboard(md, "노션·슬랙 공유용 마크다운 요약 리포트와 출처 링크를 복사했습니다.");
+      copyToClipboard(
+        md,
+        isEn ? "Markdown summary copied!" : "노션·슬랙 공유용 마크다운 요약 리포트와 출처 링크를 복사했습니다."
+      );
     });
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initRegionSwitcher();
+  initGlobalRatePage();
+  initUsSideHustlePage();
+  initUsHourlyPage();
   initCombinedSimulator();
   initWithholding33Page();
   initSeverancePage();

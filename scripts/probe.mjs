@@ -65,6 +65,7 @@ if (!fs.existsSync(coreEnginePath)) {
       truncateWon,
       calculateEarnedIncomeDeduction,
       calculateHealthInsuranceAlert,
+      calculateForeignerFlatTax19,
       simulateSideJobTax,
       calculateWithholding33,
       calculateSeverancePay,
@@ -72,6 +73,20 @@ if (!fs.existsSync(coreEnginePath)) {
       serializeShareQuery,
       deserializeShareQuery
     } = await import("../src/core/taxEngine.mjs");
+    const {
+      US_TAX_2026,
+      simulateUsSideHustleTax,
+      calculateUsHourlyEquivalent,
+      buildUsCsv,
+      serializeUsShareQuery,
+      deserializeUsShareQuery
+    } = await import("../src/core/us/usTaxEngine.mjs");
+    const {
+      simulateGlobalFreelanceRate,
+      buildGlobalCsv,
+      serializeGlobalShareQuery,
+      deserializeGlobalShareQuery
+    } = await import("../src/core/global/globalRateEngine.mjs");
 
     // PROBE-01: 국고금관리법 제47조 10원 미만 원 단위 절사 검증
     const truncated = truncateWon(14589);
@@ -245,6 +260,144 @@ if (!fs.existsSync(coreEnginePath)) {
       55_000_000,
       restored.annualSalaryGross,
       "serializeShareQuery와 deserializeShareQuery 간 파라미터 키 매핑을 확인하세요."
+    );
+
+    // PROBE-11: 미국 2026 W-2 + 1099-NEC (IRS Rev. Proc. 2025-32, SSA $184,500 Cap, QBI 20%) 검증
+    const usSim = simulateUsSideHustleTax({
+      w2Gross: 160_000,
+      gross1099: 40_000,
+      expenses1099: 5_000,
+      filingStatus: "single",
+      stateTaxRate: 0.05
+    });
+    const usMfjSim = simulateUsSideHustleTax({
+      w2Gross: 160_000,
+      gross1099: 40_000,
+      expenses1099: 5_000,
+      filingStatus: "mfj",
+      stateTaxRate: 0.05
+    });
+    const usCsv = buildUsCsv(usSim);
+    const usRestored = deserializeUsShareQuery(serializeUsShareQuery(usSim.input));
+    assert(
+      "PROBE-11",
+      "미국 2026 W-2 + 1099-NEC 합산 (Single $16,100 / MFJ $32,200 / SSA $184,500 Cap / QBI 20% / CSV BOM)",
+      US_TAX_2026.oasdiWageCap === 184_500 &&
+        usSim.standardDeduction === 16_100 &&
+        usMfjSim.standardDeduction === 32_200 &&
+        usSim.remainingOasdiCap === 24_500 &&
+        usSim.oasdiSeTax === 3_038 &&
+        usSim.oasdiSavedByW2Cap > 0 &&
+        usSim.qbiDeduction > 0 &&
+        usSim.quarterlyEstimated1040Es === Math.round(usSim.total1099TaxLiability / 4) &&
+        usCsv.charCodeAt(0) === 0xfeff &&
+        usRestored.w2Gross === 160_000,
+      `remainingCap: ${usSim.remainingOasdiCap}, oasdiSeTax: ${usSim.oasdiSeTax}, qbi: ${usSim.qbiDeduction}, 1040-ES: ${usSim.quarterlyEstimated1040Es}`,
+      3_038,
+      usSim.oasdiSeTax,
+      "src/core/us/usTaxEngine.mjs의 2026 IRS 표준공제, SSA $184,500 상한 및 QBI 공제를 점검하세요."
+    );
+
+    // PROBE-12: 미국 1099 시간당 요율 <-> W-2 연봉 환산 정확도 검증
+    const hrFromW2 = calculateUsHourlyEquivalent({
+      mode: "w2_to_hourly",
+      amount: 120_000,
+      billableHoursPerWeek: 40,
+      billableWeeksPerYear: 48,
+      annualExpenses: 4_000,
+      benefitsBufferRate: 0.1
+    });
+    const w2FromHr = calculateUsHourlyEquivalent({
+      mode: "hourly_to_w2",
+      amount: 85,
+      billableHoursPerWeek: 35,
+      billableWeeksPerYear: 48,
+      annualExpenses: 4_000,
+      benefitsBufferRate: 0.1
+    });
+    assert(
+      "PROBE-12",
+      "미국 1099 시간당 요율 <-> W-2 연봉 역산 (고용주 FICA 7.65% + 복리후생 버퍼 반영)",
+      hrFromW2.hoursPerYear === 1920 &&
+        hrFromW2.gross1099Annual === 145_180 &&
+        hrFromW2.hourlyRate1099 === 75.61 &&
+        w2FromHr.gross1099Annual === 142_800 &&
+        w2FromHr.equivalentW2Salary < w2FromHr.gross1099Annual &&
+        w2FromHr.quarterlySetAside > 0,
+      `120k W-2 -> $${hrFromW2.hourlyRate1099}/hr, $85/hr -> $${w2FromHr.equivalentW2Salary} W-2 equiv`,
+      75.61,
+      hrFromW2.hourlyRate1099,
+      "calculateUsHourlyEquivalent의 고용주 FICA 7.65% 및 복리후생 버퍼 산식을 확인하세요."
+    );
+
+    // PROBE-13: 글로벌 프리랜서 시급 & US·UK·KR 3개국 실효세율 벤치마크 검증
+    const globalRes = simulateGlobalFreelanceRate({
+      hourlyRate: 75,
+      hoursPerWeek: 35,
+      weeksPerYear: 48,
+      expenseRatio: 0.15,
+      benchmarkCountry: "us"
+    });
+    const globalCsv = buildGlobalCsv(globalRes);
+    const globalRestored = deserializeGlobalShareQuery(serializeGlobalShareQuery(globalRes.input));
+    assert(
+      "PROBE-13",
+      "글로벌 루트(/) 시급·US·UK·KR 실효세율 비교 및 CSV/공유링크 왕복 검증",
+      globalRes.totalBillableHours === 1680 &&
+        globalRes.annualGrossUsd === 126_000 &&
+        globalRes.businessExpensesUsd === 18_900 &&
+        globalRes.netProfitUsd === 107_100 &&
+        globalRes.benchmarks.us.totalTaxUsd > 0 &&
+        globalRes.benchmarks.uk.totalTaxUsd > 0 &&
+        globalRes.benchmarks.kr.totalTaxUsd > 0 &&
+        globalRes.markdownReport.includes("https://paytaxhub.com/?") &&
+        globalCsv.charCodeAt(0) === 0xfeff &&
+        globalRestored.hourlyRate === 75,
+      `Gross: $${globalRes.annualGrossUsd}, US Tax: $${globalRes.benchmarks.us.totalTaxUsd}, UK Tax: $${globalRes.benchmarks.uk.totalTaxUsd}, KR Tax: $${globalRes.benchmarks.kr.totalTaxUsd}`,
+      107_100,
+      globalRes.netProfitUsd,
+      "src/core/global/globalRateEngine.mjs의 3개국 세율 벤치마크 및 공유 쿼리 로직을 점검하세요."
+    );
+
+    // PROBE-14: 외국인 근로자 19% 단일세율(지방세 포함 20.9%) vs 일반 누진세율 분기 검증
+    const flatHigh = calculateForeignerFlatTax19({ annualSalaryGross: 200_000_000, dependentsCount: 1 });
+    const flatMid = calculateForeignerFlatTax19({ annualSalaryGross: 50_000_000, dependentsCount: 1 });
+    assert(
+      "PROBE-14",
+      "조세특례제한법 제18조의2 외국인 19% 단일세율 비교 (고소득 2억 -> flat19 유리, 5천 -> progressive 유리)",
+      flatHigh.flatNationalTax === 38_000_000 &&
+        flatHigh.flatLocalTax === 3_800_000 &&
+        flatHigh.flatTotalTax === 41_800_000 &&
+        flatHigh.recommendedOption === "flat19" &&
+        flatMid.recommendedOption === "progressive",
+      `2억 추천: ${flatHigh.recommendedOption} (${flatHigh.flatTotalTax} vs ${flatHigh.progressiveTotalTax}), 5천 추천: ${flatMid.recommendedOption}`,
+      "flat19",
+      flatHigh.recommendedOption,
+      "calculateForeignerFlatTax19의 19% 국세 + 10% 지방소득세 비교 로직을 확인하세요."
+    );
+
+    // PROBE-15: 한국 영문(/en-kr/) 로케일 격리 — 마크다운·CSV 내 한글 혼입 0% 및 /en-kr/ URL 생성 검증
+    const enKrSim = simulateSideJobTax({
+      annualSalaryGross: 0,
+      sideAnnualRevenueGross: 36_000_000,
+      category: "it_creator",
+      dependentsCount: 1,
+      isWithheld33: true,
+      locale: "en"
+    });
+    const enKrCsv = buildCsvWithBom(enKrSim, "en");
+    const hasHangulInEn = /[\uAC00-\uD7A3]/.test(enKrSim.markdownReport) || /[\uAC00-\uD7A3]/.test(enKrCsv);
+    assert(
+      "PROBE-15",
+      "/en-kr/ 영문 로케일 리포트·CSV 한글 혼입 0% 및 /en-kr/korea-freelance-tax/ 출처 URL 격리",
+      !hasHangulInEn &&
+        enKrSim.markdownReport.includes("https://paytaxhub.com/en-kr/korea-freelance-tax/?") &&
+        enKrCsv.charCodeAt(0) === 0xfeff &&
+        enKrCsv.includes("Net Freelance Take-Home"),
+      `Hangul detected: ${hasHangulInEn}`,
+      false,
+      hasHangulInEn,
+      "Lesson 14: locale === 'en'일 때 마크다운과 CSV에 한글이 단 한 글자도 포함되지 않아야 합니다."
     );
   } catch (err) {
     assert(

@@ -5,6 +5,7 @@
   "main": "mvp/app.js",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "test": "node scripts/probe.mjs && node scripts/audit.mjs && node scripts/similarity.mjs",
     "verify": "npm test",
     "probe": "node scripts/probe.mjs",

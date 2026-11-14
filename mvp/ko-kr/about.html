@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko-KR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>서비스 소개 및 산출 원칙 | 직장인 N잡 세금·건보료 시뮬레이터</title>
+  <meta name="description" content="인증서 로그인이나 서버 업로드 없이 브라우저 로컬에서 본업 연봉과 부업 소득 합산 세금 및 건보료 임계점을 계산하는 N잡 세무 시뮬레이터 소개 페이지입니다.">
+  <link rel="canonical" href="https://paytaxhub.com/ko-kr/about.html">
+  <link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/about.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/ko-kr/" class="brand-logo">PayTaxHub 한국</a>
+      <nav class="route-nav" aria-label="주요 계산기 이동">
+        <a href="/ko-kr/">통합 시뮬레이터</a>
+        <a href="/ko-kr/health-insurance/">건보료 2,000만 판독기</a>
+        <a href="/ko-kr/33-tax/">3.3% 환급 역산기</a>
+        <a href="/ko-kr/severance/">퇴직금 통상임금 비교</a>
+        <a href="/ko-kr/guides/">실전 세무 가이드</a>
+      </nav>
+      <div class="region-switcher">
+        <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">국가·언어 ▾</button>
+        <ul id="region-menu" class="region-popover" popover="auto">
+          <li><a href="/">Global (EN)</a></li>
+          <li><a href="/en-us/">United States (EN-US)</a></li>
+          <li><a href="/en-kr/korea-freelance-tax/">Korea Expat (EN-KR)</a></li>
+          <li><a href="/ko-kr/" aria-current="true">대한민국 (KO-KR)</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container content-article">
+<section class="content-section">
+      <h1>서비스 소개 및 산출 원칙 (About PayTaxHub)</h1>
+      <p>직장인 N잡·부업 합산 세금 & 건보료 시뮬레이터(PayTaxHub)는 본업 근로소득이 있는 직장인이 유튜브, 블로그, IT 외주, 강연, 배달 등으로 부수입을 올릴 때 겪는 복합 세무 판단을 돕기 위해 제작된 무료 웹 유틸리티예요. 기존 포털 계산기가 근로소득만 따로 계산해 주던 공백을 메우고, 합산 과세표준 구간 이동과 건강보험 보수외 소득 임계점을 한눈에 점검하도록 설계했죠.</p>
+
+      <h2>1. 핵심 설계 철학: 서버 비용 0원, 민감 정보 전송 0바이트</h2>
+      <p>급여와 부업 매출은 매우 민감한 개인 재무 정보잖아요. 본 사이트는 카카오톡 간편인증이나 홈택스 로그인, 회원가입을 요구하지 않으며 입력한 어떤 숫자도 외부 서버나 데이터베이스로 전송하지 않습니다. 모든 수식은 사용자 브라우저의 로컬 JavaScript 메모리 내부에서만 즉시 계산되고 탭을 닫으면 사라지도록 구현했어요.</p>
+
+      <h2>2. 법령 원문 기반 수식 검증 및 연례 개정 주기</h2>
+      <p>PayTaxHub 세무·노무 리서치팀은 <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener noreferrer">소득세법</a>(제14조·제47조·제55조·제127조), <a href="https://www.law.go.kr/법령/국민건강보험법시행령" target="_blank" rel="noopener noreferrer">국민건강보험법 시행령 제41조</a>, <a href="https://www.law.go.kr/법령/국고금관리법" target="_blank" rel="noopener noreferrer">국고금관리법 제47조</a>(10원 미만 절사), <a href="https://www.law.go.kr/법령/근로기준법" target="_blank" rel="noopener noreferrer">근로기준법 제2조 제2항</a>을 기준으로 계산 상수를 분리 관리합니다. 매년 12월에서 1월 사이 국회 세법 개정안과 건강보험료율·국세청 단순경비율이 확정되면 상수 테이블과 자동 회귀 검증(10대 수학 프로브)을 갱신하고 페이지 기준일을 최신화하는 절차를 밟고 있거든요.</p>
+
+      <h2>3. 공식 출처 대조 및 오류 제보</h2>
+      <p>계산기 본문과 가이드는 <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">국세청</a> 및 <a href="https://www.moel.go.kr/" target="_blank" rel="noopener noreferrer">고용노동부</a> 공개 기준을 토대로 정리했으나 개별 공제 요건에 따라 실제 결정세액과 차이가 날 수 있어요. 수식 개선 제안이나 오류 제보는 <a href="/ko-kr/contact.html">문의하기 페이지</a> 또는 공식 이메일 <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a>으로 보내주시기 바랍니다.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 PayTaxHub 한국 세무·건보료 시뮬레이터 · 문의 <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div class="footer-links">
+        <a href="/ko-kr/privacy.html">개인정보처리방침</a>
+        <a href="/ko-kr/terms.html">이용약관</a>
+        <a href="/ko-kr/about.html" aria-current="page">서비스 소개</a>
+        <a href="/ko-kr/contact.html">문의하기</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

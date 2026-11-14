@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter</title>
+  <meta name="description" content="Convert a 1099 independent contractor hourly rate into an equivalent W-2 salary and net annual take-home after 2026 FICA self-employment tax, benefits buffer, and quarterly reserves.">
+  <link rel="canonical" href="https://paytaxhub.com/en-us/1099-hourly-rate/">
+  <link rel="alternate" hreflang="en-US" href="https://paytaxhub.com/en-us/1099-hourly-rate/">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "PayTaxHub 1099 vs W-2 Hourly Rate Converter",
+        "url": "https://paytaxhub.com/en-us/1099-hourly-rate/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What 1099 hourly rate equals a $100,000 W-2 salary in 2026?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Assuming 1,680 billable hours per year (35 billable hours across 48 weeks), a 7.65% employer FICA replacement cost, a 10% PTO and health benefits buffer, and $4,000 in business overhead, matching a $100,000 W-2 offer generally requires billing roughly $72 to $76 per hour as a 1099 contractor."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is 1,680 billable hours more accurate than 2,080 hours?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "2,080 hours assumes 40 hours every single week for 52 weeks with zero sick days, holidays, vacation, or unpaid sales time. Independent contractors rarely bill 100% of a 40-hour week, making 1,680 to 1,800 billable hours a safer baseline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much should a 1099 contractor set aside each quarter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dividing projected annual federal income tax, self-employment tax, and state tax by four gives your baseline Form 1040-ES quarterly reserve."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/en-us/" class="brand-logo">PayTaxHub · US</a>
+      <nav class="route-nav" aria-label="US Tax Navigation">
+        <a href="/en-us/">W-2 + 1099 Tax</a>
+        <a href="/en-us/1099-hourly-rate/" aria-current="page">1099 Hourly Rate</a>
+        <a href="/en-us/guides/">US Tax Guides</a>
+        <a href="/">Global Hub</a>
+      </nav>
+      <div class="region-switcher">
+        <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">Region ▾</button>
+        <ul id="region-menu" class="region-popover" popover="auto">
+          <li><a href="/">Global (EN)</a></li>
+          <li><a href="/en-us/" aria-current="true">United States (EN-US)</a></li>
+          <li><a href="/en-kr/korea-freelance-tax/">Korea Expat (EN-KR)</a></li>
+          <li><a href="/ko-kr/">대한민국 (KO-KR)</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+      <section class="hero-section">
+        <span class="badge-pill">2026 Contractor Pricing · Employer FICA &amp; Benefits Parity</span>
+        <h1>1099 Contractor Hourly Rate vs W-2 Salary Converter (2026)</h1>
+      </section>
+
+      <section class="aeo-summary-box" aria-label="Quick Answer Summary">
+        <p>Multiplying a W-2 hourly wage by 2,080 hours severely underprices a 1099 consulting contract because W-2 employees receive an employer-paid 7.65% FICA match, paid time off, and subsidized health insurance. Under 2026 IRS self-employment rules, matching a $100,000 salaried W-2 package across 1,680 annual billable hours typically requires invoicing around $72.41 per hour on a 1099-NEC contract.</p>
+      </section>
+
+      <section class="simulator-grid" aria-label="1099 vs W-2 Reverse Calculator">
+        <div class="panel-card">
+          <h2 class="panel-title">1. Enter 1099 Rate or Target W-2 Salary</h2>
+
+          <div class="form-group">
+            <label for="usHrModeSelect">Conversion Direction</label>
+            <select id="usHrModeSelect" class="select-control">
+              <option value="hourly_to_w2">1099 Hourly Rate -> Equivalent W-2 Salary</option>
+              <option value="w2_to_hourly">Target W-2 Salary -> Required 1099 Hourly Rate</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="usHrAmountInput" id="usHrAmountLabel">1099 Billable Hourly Rate (USD)</label>
+            <input type="number" inputmode="numeric" id="usHrAmountInput" class="input-control tabular-nums" value="85" min="0" max="5000000" step="5">
+          </div>
+
+          <div class="form-group">
+            <label for="usHrWeeksInput">Billable Weeks per Year</label>
+            <input type="number" inputmode="numeric" id="usHrWeeksInput" class="input-control tabular-nums" value="48" min="1" max="52">
+          </div>
+
+          <div class="form-group">
+            <label for="usHrHoursInput">Billable Hours per Week</label>
+            <input type="number" inputmode="numeric" id="usHrHoursInput" class="input-control tabular-nums" value="35" min="1" max="80">
+          </div>
+
+          <div class="form-group">
+            <label for="usHrExpInput">Annual Business Overhead (USD)</label>
+            <input type="number" inputmode="numeric" id="usHrExpInput" class="input-control tabular-nums" value="4000" min="0" max="500000" step="500">
+          </div>
+
+          <div class="form-group">
+            <label for="usHrStateInput">State Income Tax Rate (%)</label>
+            <input type="number" inputmode="numeric" id="usHrStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.5">
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="usHrCalcBtn" class="btn-primary">Convert Rate</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-title">2. Parity Salary &amp; Quarterly Tax Reserve</h2>
+
+          <div class="kpi-grid">
+            <div class="kpi-box highlight-refund">
+              <div class="kpi-label" id="usHrMainLabel">Equivalent W-2 Package Value</div>
+              <div id="usHrMainOut" class="kpi-value tabular-nums">$117,977</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Gross Annual 1099 Billing</div>
+              <div id="usHrGrossOut" class="kpi-value tabular-nums">$142,800</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Net Annual 1099 Take-Home</div>
+              <div id="usHrNetOut" class="kpi-value tabular-nums">$97,320</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Quarterly 1040-ES Reserve</div>
+              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,370 / qtr</div>
+            </div>
+          </div>
+
+          <div class="viral-loop-bar">
+            <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Share Link</button>
+            <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Report</button>
+          </div>
+          <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-reserved" aria-hidden="true"></div>
+
+      <article class="content-article">
+        <section class="content-section step-guide">
+          <h2>3-Step Guide to Pricing a 1099 Contract Against a W-2 Offer</h2>
+          <p>Recruiters often pitch a 1099 contract at only 10% above an equivalent W-2 hourly figure. Once self-employment payroll taxes and unbilled time off are factored in, that apparent raise turns into a pay cut.</p>
+          <p>Step 1 · Choose whether you are evaluating an incoming 1099 hourly offer or reverse-engineering the hourly fee needed to replace an existing W-2 salary.</p>
+          <p>Step 2 · Adjust billable weeks (typically 46 to 48) and weekly billable hours (typically 32 to 38) alongside fixed software, liability insurance, and accounting expenses.</p>
+          <p>Step 3 · Lock in both your parity hourly rate and the quarterly Form 1040-ES cash reserve so tax payments never squeeze working capital.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>2026 W-2 Salary vs Minimum 1099 Hourly Rate Conversion Matrix</h2>
+          <p>Assuming 1,680 billable hours per year, 7.65% employer FICA parity, 10% benefits buffer, and $4,000 annual business overhead under 2026 IRS Single filer schedules with a 5% state buffer.</p>
+          <div tabindex="0" role="region" aria-label="W-2 Salary to 1099 Hourly Conversion Table" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Target W-2 Salary</th>
+                  <th>Minimum 1099 Gross Billing</th>
+                  <th>Required 1099 Hourly Rate</th>
+                  <th>Estimated Annual Tax Reserve</th>
+                  <th>Quarterly 1040-ES Target</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>$75,000</th>
+                  <td>$92,238</td>
+                  <td>$54.90 / hr</td>
+                  <td>$22,102</td>
+                  <td>$5,526 / qtr</td>
+                </tr>
+                <tr>
+                  <th>$100,000</th>
+                  <td>$121,650</td>
+                  <td>$72.41 / hr</td>
+                  <td>$31,945</td>
+                  <td>$7,986 / qtr</td>
+                </tr>
+                <tr>
+                  <th>$140,000</th>
+                  <td>$168,710</td>
+                  <td>$100.42 / hr</td>
+                  <td>$48,408</td>
+                  <td>$12,102 / qtr</td>
+                </tr>
+                <tr>
+                  <th>$180,000</th>
+                  <td>$215,770</td>
+                  <td>$128.43 / hr</td>
+                  <td>$64,612</td>
+                  <td>$16,153 / qtr</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Notice how crossing the $184,500 OASDI wage base ceiling around the $180,000 W-2 tier slows the rise in self-employment tax, allowing solo consultants who invest in Solo 401(k) or SEP-IRA accounts to recapture even more taxable margin.</p>
+        </section>
+
+        <section class="content-section faq-accordion-section">
+          <h2>Frequently Asked Questions</h2>
+          <details open>
+            <summary>Q1. Does the 10% benefits buffer cover health insurance?</summary>
+            <p>Yes, for a healthy single contractor on an ACA marketplace plan, 10% of salary approximates basic healthcare plus two weeks of unpaid vacation. Families purchasing comprehensive PPO coverage should raise that allowance or factor in the self-employed health insurance deduction.</p>
+          </details>
+          <details>
+            <summary>Q2. Can I deduct business overhead directly on Schedule C?</summary>
+            <p>Ordinary and necessary business costs—such as laptops, SaaS tools, coworking desks, and professional liability policies—reduce Schedule C net profit dollar-for-dollar before both federal income tax and 15.3% self-employment tax apply.</p>
+          </details>
+          <details>
+            <summary>Q3. How does S-Corp election change the hourly math?</summary>
+            <p>Once net 1099 profit consistently exceeds roughly $100,000 to $120,000, electing S-Corporation status lets owners split compensation between reasonable W-2 wages and distributions exempt from 15.3% FICA, subject to payroll software and Form 1120-S filing overhead.</p>
+          </details>
+        </section>
+
+        <section class="content-section">
+          <h2>Explore More US &amp; Global Calculators</h2>
+          <div class="crawl-mesh-grid">
+            <a href="/en-us/" class="mesh-card">
+              <div class="mesh-card-title">US W-2 + 1099 Side-Hustle Simulator</div>
+              <p class="mesh-card-desc">Model combined W-2 wages, 1099 profit, QBI 20%, and the $184,500 Social Security cap.</p>
+            </a>
+            <a href="/en-us/guides/w2-1099-social-security-cap/" class="mesh-card">
+              <div class="mesh-card-title">2026 OASDI Wage Cap Walkthrough</div>
+              <p class="mesh-card-desc">See exact dollar savings when combined income passes $184,500.</p>
+            </a>
+            <a href="/en-us/guides/quarterly-1040es-safe-harbor/" class="mesh-card">
+              <div class="mesh-card-title">Form 1040-ES Quarterly Safe Harbor</div>
+              <p class="mesh-card-desc">Protect against IRS underpayment penalties with 100% / 110% rules.</p>
+            </a>
+            <a href="/" class="mesh-card">
+              <div class="mesh-card-title">Global Freelance Rate Benchmark</div>
+              <p class="mesh-card-desc">Compare net freelance take-home across the US, UK, and South Korea.</p>
+            </a>
+          </div>
+        </section>
+
+        <aside class="disclaimer-box">
+          Legal Disclaimer · Rate conversions reference 2026 <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a> and <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">SSA</a> rules for educational comparison only and are not certified CPA advice.
+        </aside>
+      </article>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div class="footer-links">
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -12,24 +12,34 @@ import { saveGateResult } from "./harnessHelper.mjs";
 const rootDir = process.cwd();
 const toolPages = [
   path.join(rootDir, "mvp", "index.html"),
-  path.join(rootDir, "mvp", "health-insurance", "index.html"),
-  path.join(rootDir, "mvp", "33-tax", "index.html"),
-  path.join(rootDir, "mvp", "severance", "index.html"),
-  path.join(rootDir, "mvp", "en", "korea-freelance-tax", "index.html"),
-  path.join(rootDir, "mvp", "guides", "index.html"),
-  path.join(rootDir, "mvp", "guides", "company-side-job-catch", "index.html"),
-  path.join(rootDir, "mvp", "guides", "simple-vs-standard-expense", "index.html"),
-  path.join(rootDir, "mvp", "guides", "other-income-88-tax", "index.html"),
-  path.join(rootDir, "mvp", "guides", "freelancer-hometax-may", "index.html"),
-  path.join(rootDir, "mvp", "guides", "nhis-dependent-disqualification", "index.html"),
-  path.join(rootDir, "mvp", "guides", "irp-pension-tax-credit", "index.html")
+  path.join(rootDir, "mvp", "en-us", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "1099-hourly-rate", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "w2-1099-social-security-cap", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "quarterly-1040es-safe-harbor", "index.html"),
+  path.join(rootDir, "mvp", "en-kr", "korea-freelance-tax", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "health-insurance", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "33-tax", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "severance", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "company-side-job-catch", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "simple-vs-standard-expense", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "other-income-88-tax", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "freelancer-hometax-may", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "nhis-dependent-disqualification", "index.html"),
+  path.join(rootDir, "mvp", "ko-kr", "guides", "irp-pension-tax-credit", "index.html")
 ];
 
 const policyPages = [
   path.join(rootDir, "mvp", "privacy.html"),
   path.join(rootDir, "mvp", "terms.html"),
   path.join(rootDir, "mvp", "about.html"),
-  path.join(rootDir, "mvp", "contact.html")
+  path.join(rootDir, "mvp", "contact.html"),
+  path.join(rootDir, "mvp", "ko-kr", "privacy.html"),
+  path.join(rootDir, "mvp", "ko-kr", "terms.html"),
+  path.join(rootDir, "mvp", "ko-kr", "about.html"),
+  path.join(rootDir, "mvp", "ko-kr", "contact.html")
 ];
 
 console.log("\x1b[35m%s\x1b[0m", "=========================================================");
@@ -94,7 +104,7 @@ for (const filePath of toolPages) {
 
   console.log(`\n\x1b[34m[Inspecting Tax Route: ${relativePath}]\x1b[0m`);
   const content = fs.readFileSync(filePath, "utf-8");
-  const isEnglish = relativePath.includes(`${path.sep}en${path.sep}`) || relativePath.startsWith(`mvp${path.sep}en`);
+  const isEnglish = /<html\b[^>]*lang=["']en/i.test(content);
 
   // Title & Meta Description
   const titleMatch = content.match(/<title>([^<]+)<\/title>/i);
@@ -143,20 +153,22 @@ for (const filePath of toolPages) {
     .trim();
 
   const textLength = cleanText.length;
+  const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
+  const volumeOk = isEnglish ? textLength >= 1800 && wordCount >= 450 : textLength >= 1800;
   check(
     `AUDIT-TEXT-LEN-${pageTag}`,
-    `[${pageTag}] 정량 텍스트 볼륨 (최소 1,800자 이상)`,
-    textLength >= 1800,
-    `현재 순수 텍스트 ${textLength}자`,
+    `[${pageTag}] 정량 텍스트 볼륨 (${isEnglish ? "영문 450단어·1,800자 이상" : "국문 1,800자 이상"})`,
+    volumeOk,
+    `현재 순수 텍스트 ${textLength}자 / ${wordCount}단어`,
     true,
-    ">= 1800자",
-    `${textLength}자`,
-    "세법·건보료 법령 근거 해설, 구간별 비교표, 3단계 가이드, FAQ를 보강하여 1,800자 이상 확보하세요."
+    isEnglish ? ">= 450 words & 1800 chars" : ">= 1800자",
+    `${textLength}자 / ${wordCount}단어`,
+    "법령 근거 해설, 구간별 비교표, 3단계 가이드, FAQ를 보강하여 최소 정량 텍스트 규격을 확보하세요."
   );
 
   // YMYL 세무 면책조항(Disclaimer) 및 법령 기준 명시 확인
   const hasDisclaimer = isEnglish
-    ? /disclaimer|informational purposes|not tax advice|National Tax Service/i.test(cleanText)
+    ? /disclaimer|informational purposes|not tax advice|National Tax Service|IRS/i.test(cleanText)
     : /면책|모의계산|법적 효력|소득세법|국민건강보험법/.test(cleanText);
   check(
     `AUDIT-YMYL-DISCLAIMER-${pageTag}`,
@@ -176,15 +188,16 @@ for (const filePath of toolPages) {
     content.includes("광고 준비");
   check(`AUDIT-AD-SAFE-${pageTag}`, `[${pageTag}] 애드센스 승인 전 더미 광고판 배제`, !hasDummyPlaceholder, "승인 전 더미 광고 박스가 존재합니다.", true);
 
-  // 정책 문서 링크 및 푸터 확인 (4대 신뢰 페이지 완비)
-  const hasPrivacy = (content.includes("개인정보처리방침") || content.includes("Privacy Policy")) && content.includes("/privacy.html");
-  const hasTerms = (content.includes("이용약관") || content.includes("Terms of Service")) && content.includes("/terms.html");
-  const hasAbout = (content.includes("서비스 소개") || content.includes("About")) && content.includes("/about.html");
-  const hasContact = (content.includes("문의하기") || content.includes("Contact")) && content.includes("/contact.html") && content.includes("contact@");
+  // 정책 문서 링크 및 푸터 확인 (로케일별 4대 신뢰 페이지 완비)
+  const policyPrefix = isEnglish ? "" : "/ko-kr";
+  const hasPrivacy = (content.includes("개인정보처리방침") || content.includes("Privacy")) && content.includes(`${policyPrefix}/privacy.html`);
+  const hasTerms = (content.includes("이용약관") || content.includes("Terms")) && content.includes(`${policyPrefix}/terms.html`);
+  const hasAbout = (content.includes("서비스 소개") || content.includes("About")) && content.includes(`${policyPrefix}/about.html`);
+  const hasContact = (content.includes("문의하기") || content.includes("Contact")) && content.includes(`${policyPrefix}/contact.html`) && content.includes("contact@");
   check(`AUDIT-POLICIES-${pageTag}`, `[${pageTag}] 4대 신뢰 문서 링크 (개인정보/약관/소개/문의하기+이메일) 완비`, hasPrivacy && hasTerms && hasAbout && hasContact, "4대 신뢰 문서 푸터 링크 또는 문의처가 누락되었습니다.", true);
 
   // YMYL 1차 공신력 기관·법령 원문 링크 확인
-  const govHrefMatches = [...content.matchAll(/<a\s+[^>]*href=["'](https:\/\/[^"']*(?:law\.go\.kr|nts\.go\.kr|hometax\.go\.kr|nhis\.or\.kr|moel\.go\.kr|irs\.gov)[^"']*)["'][^>]*>/gi)];
+  const govHrefMatches = [...content.matchAll(/<a\s+[^>]*href=["'](https:\/\/[^"']*(?:law\.go\.kr|nts\.go\.kr|hometax\.go\.kr|nhis\.or\.kr|moel\.go\.kr|irs\.gov|ssa\.gov|gov\.uk)[^"']*)["'][^>]*>/gi)];
   const allGovSafeRel = govHrefMatches.length > 0 && govHrefMatches.every((m) => /noopener/i.test(m[0]) && /noreferrer/i.test(m[0]));
   check(
     `AUDIT-PRIMARY-SOURCES-${pageTag}`,
@@ -252,13 +265,19 @@ console.log(`\n\x1b[34m[Inspecting Standalone Legal Policy Pages]\x1b[0m`);
 for (const policyPath of policyPages) {
   const exists = fs.existsSync(policyPath);
   const rel = path.relative(rootDir, policyPath);
-  const tag = path.basename(policyPath, ".html").toUpperCase();
+  const isKoPolicy = rel.includes(`${path.sep}ko-kr${path.sep}`);
+  const prefix = isKoPolicy ? "/ko-kr" : "";
+  const tag = rel.replace(/[\\/]/g, "_").replace(/^mvp_/, "").replace(/\.html$/, "").toUpperCase();
   check(`AUDIT-LEGAL-${tag}`, `독립 정적 정책 페이지 존재 (${rel})`, exists, `${rel} 파일이 없습니다.`, true);
   if (exists) {
     const raw = fs.readFileSync(policyPath, "utf-8");
     const hasCanonical = raw.includes('rel="canonical"');
     const hasContact = raw.includes("contact@");
-    const hasFooter4 = raw.includes("/privacy.html") && raw.includes("/terms.html") && raw.includes("/about.html") && raw.includes("/contact.html");
+    const hasFooter4 =
+      raw.includes(`${prefix}/privacy.html`) &&
+      raw.includes(`${prefix}/terms.html`) &&
+      raw.includes(`${prefix}/about.html`) &&
+      raw.includes(`${prefix}/contact.html`);
     check(`AUDIT-LEGAL-VALID-${tag}`, `${rel} Canonical, 연락처 및 4대 푸터 링크 완비`, hasCanonical && hasContact && hasFooter4, "정책 페이지 규격 미달", true);
   }
 }
@@ -291,22 +310,33 @@ const sitemapPath = path.join(rootDir, "mvp", "sitemap.xml");
 const hasRobots = fs.existsSync(robotsPath) && fs.readFileSync(robotsPath, "utf-8").includes("https://paytaxhub.com/sitemap.xml");
 const sitemapRaw = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf-8") : "";
 const sitemapLocMatches = sitemapRaw.match(/<loc>https:\/\/paytaxhub\.com[^<]*<\/loc>/g) || [];
-const hasSitemap = sitemapLocMatches.length >= 16 && sitemapRaw.includes("https://paytaxhub.com/guides/") && sitemapRaw.includes("https://paytaxhub.com/contact.html");
+const hasSitemap =
+  sitemapLocMatches.length >= 26 &&
+  sitemapRaw.includes("https://paytaxhub.com/en-us/") &&
+  sitemapRaw.includes("https://paytaxhub.com/en-kr/korea-freelance-tax/") &&
+  sitemapRaw.includes("https://paytaxhub.com/ko-kr/guides/") &&
+  sitemapRaw.includes("https://paytaxhub.com/contact.html") &&
+  sitemapRaw.includes("https://paytaxhub.com/ko-kr/contact.html");
 check("AUDIT-SEO-ROBOTS", "검색엔진·AI 검색 크롤러 허용 및 학습 봇 분리(mvp/robots.txt)", hasRobots && fs.readFileSync(robotsPath, "utf-8").includes("Claude-SearchBot"), "mvp/robots.txt 파일이 없거나 검색/AI 크롤러 규칙이 불완전합니다.", true);
-check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 16개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 16개 미만이거나 contact.html/가이드 허브가 누락되었습니다.", true, ">= 16 URLs", `${sitemapLocMatches.length} URLs`);
+check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 26개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 26개 미만이거나 필수 ISO 로케일 경로가 누락되었습니다.", true, ">= 26 URLs", `${sitemapLocMatches.length} URLs`);
 
 const vercelJsonPath = path.join(rootDir, "vercel.json");
 const vercelConfig = fs.existsSync(vercelJsonPath) ? JSON.parse(fs.readFileSync(vercelJsonPath, "utf-8")) : {};
 const hasTrailingSlashMatch = vercelConfig.trailingSlash === true && vercelConfig.cleanUrls === false;
+const redirects = Array.isArray(vercelConfig.redirects) ? vercelConfig.redirects : [];
+const hasLegacy301 =
+  redirects.some((r) => r.source === "/health-insurance/" && r.destination === "/ko-kr/health-insurance/" && r.permanent === true) &&
+  redirects.some((r) => r.source === "/en/korea-freelance-tax/" && r.destination === "/en-kr/korea-freelance-tax/" && r.permanent === true) &&
+  !redirects.some((r) => r.source === "/");
 const headerList = Array.isArray(vercelConfig.headers) ? vercelConfig.headers.flatMap((h) => h.headers || []) : [];
 const hasSecurityHeaders =
   headerList.some((h) => h.key === "X-Content-Type-Options" && h.value === "nosniff") &&
   headerList.some((h) => h.key === "Content-Security-Policy" && h.value.includes("default-src 'self'"));
 check(
   "AUDIT-VERCEL-ROUTING",
-  "Vercel 라우팅(trailingSlash: true, cleanUrls: false)과 보안 헤더(CSP, nosniff) 적용",
-  hasTrailingSlashMatch && hasSecurityHeaders,
-  "vercel.json의 trailingSlash/cleanUrls 또는 보안 헤더 설정이 누락되었습니다.",
+  "Vercel 라우팅(trailingSlash: true, cleanUrls: false), 301 이관 리다이렉트 및 보안 헤더 적용",
+  hasTrailingSlashMatch && hasLegacy301 && hasSecurityHeaders,
+  "vercel.json의 trailingSlash/cleanUrls, 레거시 301 리다이렉트 또는 보안 헤더 설정이 누락되었습니다.",
   true
 );
 
@@ -325,20 +355,25 @@ check(
   true
 );
 
-// Hreflang 1:1 Reciprocal Symmetry 검증 (일방적 /en/ 링크로 인한 Missing Return Links 방지)
-const subKoRoutes = [
-  path.join(rootDir, "mvp", "health-insurance", "index.html"),
-  path.join(rootDir, "mvp", "33-tax", "index.html"),
-  path.join(rootDir, "mvp", "severance", "index.html")
-];
-const hasUnreciprocatedEnLink = subKoRoutes.some(
-  (p) => fs.existsSync(p) && fs.readFileSync(p, "utf-8").includes('hreflang="en" href="https://paytaxhub.com/en/korea-freelance-tax/"')
+// Hreflang ISO 자기참조·교차 무결성 검증 (구형 /en/korea-freelance-tax/ 잔존 차단)
+const hasLegacyEnLink = toolPages.some(
+  (p) => fs.existsSync(p) && fs.readFileSync(p, "utf-8").includes("paytaxhub.com/en/korea-freelance-tax/")
 );
+const selfRefRoutesOk = [
+  { file: path.join(rootDir, "mvp", "index.html"), lang: "en", url: "https://paytaxhub.com/" },
+  { file: path.join(rootDir, "mvp", "en-us", "index.html"), lang: "en-US", url: "https://paytaxhub.com/en-us/" },
+  { file: path.join(rootDir, "mvp", "en-kr", "korea-freelance-tax", "index.html"), lang: "en", url: "https://paytaxhub.com/en-kr/korea-freelance-tax/" },
+  { file: path.join(rootDir, "mvp", "ko-kr", "index.html"), lang: "ko-KR", url: "https://paytaxhub.com/ko-kr/" }
+].every(({ file, lang, url }) => {
+  if (!fs.existsSync(file)) return false;
+  const html = fs.readFileSync(file, "utf-8");
+  return html.includes(`hreflang="${lang}" href="${url}"`);
+});
 check(
   "AUDIT-HREFLANG-RECIPROCAL",
-  "다국어 Hreflang 1:1 양방향 대칭 무결성 (Missing Return Links 오류 방지)",
-  !hasUnreciprocatedEnLink,
-  "비대칭 hreflang='en' 링크가 서브 라우트에 남아 있습니다.",
+  "ISO 로케일 Hreflang 자기참조 무결성 및 구형 /en/ 링크 완전 제거",
+  !hasLegacyEnLink && selfRefRoutesOk,
+  "구형 /en/ 링크가 남아 있거나 ISO 로케일 자기참조 hreflang 태그가 누락되었습니다.",
   true
 );
 

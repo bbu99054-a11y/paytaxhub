@@ -167,6 +167,10 @@ input[type="number"],
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+html[lang^="en"] .brand-logo::before {
+  content: "$";
+}
+
 .route-nav {
   display: flex;
   flex-wrap: wrap;
@@ -193,6 +197,92 @@ input[type="number"],
   background: var(--primary-soft);
   color: var(--primary);
   border-color: var(--primary-border);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.region-switcher {
+  position: relative;
+}
+
+.region-trigger {
+  min-height: 36px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  anchor-name: --region-trigger;
+}
+
+.region-trigger:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.region-trigger:focus-visible,
+.route-nav a:focus-visible,
+.data-table-wrapper:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.region-popover {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 3.75rem;
+  inset-inline-end: 1.25rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  min-inline-size: 13rem;
+  z-index: 80;
+}
+
+@supports (position-area: block-end) {
+  .region-popover {
+    position-anchor: --region-trigger;
+    position-area: block-end span-inline-start;
+    inset: auto;
+    margin-block-start: 0.4rem;
+  }
+}
+
+.region-popover:not(:is(:popover-open, .\:popover-open, .is-open)) {
+  display: none;
+}
+
+.region-popover:is(:popover-open, .\:popover-open, .is-open) {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.region-popover a {
+  display: block;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.region-popover a:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.region-popover a[aria-current="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -300,7 +390,7 @@ input[type="number"],
   border: 1px solid var(--primary-border);
 }
 
-html[lang="en"] .aeo-summary-box::before {
+html[lang^="en"] .aeo-summary-box::before {
   content: "KEY RULE";
 }
 
@@ -373,6 +463,14 @@ html[lang="en"] .aeo-summary-box::before {
   background: var(--primary-soft);
 }
 
+html[lang="en-US"] .simulator-grid > .panel-card:nth-child(2) .panel-title::after {
+  content: "2026 IRS LEDGER";
+}
+
+html[lang="en"] .simulator-grid > .panel-card:nth-child(2) .panel-title::after {
+  content: "2026 LEDGER";
+}
+
 /* 입력 폼 컨트롤 & 실시간 한글 금액 배지 */
 .form-group {
   margin-bottom: 1rem;
@@ -418,15 +516,25 @@ html[lang="en"] .aeo-summary-box::before {
 .input-control,
 .select-control {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.55rem 0.8rem;
-  font-size: 0.98rem;
+  font: inherit;
+  font-size: max(1rem, 1em);
   font-weight: 600;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
   color: var(--text-main);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+@media (pointer: coarse) {
+  .input-control,
+  .select-control,
+  .btn-primary,
+  .btn-secondary {
+    min-height: 48px;
+  }
 }
 
 .input-control:focus,
@@ -762,7 +870,9 @@ html[lang="en"] .aeo-summary-box::before {
 
 /* 데이터 테이블 (Swiss Financial Table) */
 .data-table-wrapper {
-  overflow-x: auto;
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
   margin: 0.9rem 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);

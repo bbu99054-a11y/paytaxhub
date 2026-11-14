@@ -131,7 +131,9 @@ export function computeNumericDiff(expected, actual) {
 }
 
 /**
- * 한국어 2-gram(바이그램) 텍스트 셔블 생성기 (pSEO 고유율 검증용)
+ * 다국어 2-gram 셔블 생성기 (pSEO 고유율 검증용)
+ * - 한글 어절: 기존 2음절 문자 바이그램 유지 (형태소 밀도 보존)
+ * - 영문·라틴 단어: 2단어 바이그램(word 2-gram) 적용 (26자 알파벳 중복 착시 제거)
  */
 export function getKoreanBigrams(text) {
   const clean = text
@@ -142,14 +144,25 @@ export function getKoreanBigrams(text) {
     .replace(/\s+/g, " ")
     .trim();
 
-  const bigrams = new Set();
-  for (let i = 0; i < clean.length - 1; i++) {
-    const gram = clean.substring(i, i + 2);
-    if (!gram.includes(" ")) {
-      bigrams.add(gram);
+  const shingles = new Set();
+  const tokens = clean.split(" ").filter(Boolean);
+  const latinWords = [];
+
+  for (const tok of tokens) {
+    if (/[가-힣]/.test(tok)) {
+      for (let i = 0; i < tok.length - 1; i++) {
+        shingles.add(tok.substring(i, i + 2));
+      }
+    } else {
+      latinWords.push(tok.toLowerCase());
     }
   }
-  return bigrams;
+
+  for (let i = 0; i < latinWords.length - 1; i++) {
+    shingles.add(`${latinWords[i]} ${latinWords[i + 1]}`);
+  }
+
+  return shingles;
 }
 
 /**
