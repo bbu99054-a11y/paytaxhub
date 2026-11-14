@@ -18,7 +18,12 @@
         "name": "건보료 보수외 소득 2,000만 원 임계점 & 직장 통보 판독기",
         "url": "https://paytaxhub.com/health-insurance/",
         "applicationCategory": "FinanceApplication",
-        "operatingSystem": "All"
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
       },
       {
         "@type": "FAQPage",
@@ -84,7 +89,7 @@
 
         <div class="form-group">
           <label for="sideRevenueInput">연간 보수외 총매출액 (3.3%·사업수입 합계, 원)</label>
-          <input type="number" id="sideRevenueInput" class="input-control tabular-nums" value="35000000" min="0" max="1000000000" step="1000000" placeholder="연간 부업 매출 35,000,000원 형식으로 입력하세요">
+          <input type="number" inputmode="numeric" id="sideRevenueInput" class="input-control tabular-nums" value="35000000" min="0" max="1000000000" step="1000000" placeholder="연간 부업 매출 35,000,000원 형식으로 입력하세요">
           <div class="quick-chips">
             <button type="button" class="chip-btn" data-preset-side="20000000">매출 2,000만</button>
             <button type="button" class="chip-btn" data-preset-side="35000000">매출 3,500만</button>
@@ -144,6 +149,8 @@
         <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
       </div>
     </section>
+
+    <div class="ad-slot-reserved" aria-hidden="true"></div>
 
     <article class="content-article">
       <section class="content-section step-guide">
@@ -251,15 +258,15 @@
         <h2>건강보험 보수외 소득 자주 묻는 질문 (FAQ)</h2>
         <details open>
           <summary>Q1. 올해 부업 순소득이 2,000만 원을 넘으면 당장 다음 달부터 건보료가 나오나요?</summary>
-          <p>즉시 나오지 않습니다. 올해 벌어들인 소득은 내년 5월 종합소득세 확정신고를 거쳐 내년 10월경 국세청에서 건강보험공단으로 이관되므로, 실제 소득월액 보험료 고지서는 내년 11월분부터 부과됩니다.</p>
+          <p>즉시 나오진 않아요. 올해 벌어들인 소득은 내년 5월 종합소득세 확정신고를 거쳐 내년 10월경 국세청에서 건강보험공단으로 이관되므로, 실제 소득월액 보험료 고지서는 내년 11월분부터 부과됩니다.</p>
         </details>
         <details>
           <summary>Q2. 부업을 그만두어 현재는 수입이 없는데도 작년도 소득 기준으로 건보료가 나오면 어떻게 하나요?</summary>
-          <p>폐업 사실증명원이나 해촉증명서(용역 계약 종료 확인서)를 발급받아 국민건강보험공단에 소득 정산부과 조정 신청을 하면 즉시 보수외 소득월액 보험료를 감면·조정받을 수 있습니다.</p>
+          <p>폐업 사실증명원이나 해촉증명서(용역 계약 종료 확인서)를 발급받아 국민건강보험공단에 소득 정산부과 조정 신청을 하면 즉시 보수외 소득월액 보험료를 감면·조정받을 수 있거든요.</p>
         </details>
         <details>
           <summary>Q3. 본업 연봉이 오르면 보수외 소득 임계점(2,000만 원)도 함께 줄어드나요?</summary>
-          <p>줄어들지 않습니다. 본업 연봉은 보수월액 보험료로 이미 회사에서 정산하고 있으므로, 본업 연봉이 3,000만 원이든 1억 원이든 보수외 소득의 면제 기준선은 동일하게 연 2,000만 원으로 고정되어 있습니다.</p>
+          <p>줄어들지 않습니다. 본업 연봉은 보수월액 보험료로 이미 회사에서 정산하고 있으므로, 본업 연봉이 3,000만 원이든 1억 원이든 보수외 소득의 면제 기준선은 동일하게 연 2,000만 원으로 고정되어 있거든요.</p>
         </details>
       </section>
 
@@ -286,7 +293,7 @@
       </section>
 
       <aside class="disclaimer-box">
-        본 판독기는 국민건강보험법 제69조·제71조 및 동법 시행령 제41조(소득월액) 규정에 근거한 모의계산 도구이며 법적 증빙 효력을 갖지 않습니다. 임대소득, 분리과세 한도 초과 이자·배당소득 합산 여부에 따라 실제 공단 고지 금액이 달라질 수 있습니다.
+        본 판독기는 <a href="https://www.law.go.kr/법령/국민건강보험법" target="_blank" rel="noopener noreferrer">국민건강보험법</a> 제69조·제71조 및 <a href="https://www.law.go.kr/법령/국민건강보험법시행령" target="_blank" rel="noopener noreferrer">동법 시행령 제41조</a>(소득월액) 규정에 근거한 모의계산 도구이며 법적 증빙 효력을 갖지 않습니다. 임대소득, 분리과세 한도 초과 이자·배당소득 합산 여부에 따라 실제 <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">국민건강보험공단</a> 고지 금액과 차이가 날 수 있으므로 공단 안내를 함께 확인해 보세요.
       </aside>
     </article>
   </main>
@@ -297,7 +304,8 @@
       <div class="footer-links">
         <a href="/privacy.html">개인정보처리방침</a>
         <a href="/terms.html">이용약관</a>
-        <a href="/about.html">서비스 소개 및 문의</a>
+        <a href="/about.html">서비스 소개</a>
+        <a href="/contact.html">문의하기</a>
       </div>
     </div>
   </footer>

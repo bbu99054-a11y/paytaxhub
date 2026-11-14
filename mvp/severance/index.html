@@ -18,7 +18,12 @@
         "name": "통상임금 vs 평균임금 자동 비교 퇴직금 계산기",
         "url": "https://paytaxhub.com/severance/",
         "applicationCategory": "FinanceApplication",
-        "operatingSystem": "All"
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
       },
       {
         "@type": "FAQPage",
@@ -84,22 +89,22 @@
 
         <div class="form-group">
           <label for="sevServiceDays">총 재직일수 (일, 1년 = 365일)</label>
-          <input type="number" id="sevServiceDays" class="input-control tabular-nums" value="730" min="365" max="18250" step="30" placeholder="재직일수 730일 형식으로 입력하세요">
+          <input type="number" id="sevServiceDays" class="input-control tabular-nums" value="730" min="365" max="18250" step="30" inputmode="numeric" placeholder="재직일수 730일 형식으로 입력하세요">
         </div>
 
         <div class="form-group">
           <label for="sevLast3MonthsSalary">퇴직 전 3개월 세전 급여 합계 (원, 90일 기준)</label>
-          <input type="number" id="sevLast3MonthsSalary" class="input-control tabular-nums" value="6000000" min="0" max="500000000" step="500000">
+          <input type="number" id="sevLast3MonthsSalary" class="input-control tabular-nums" value="6000000" min="0" max="500000000" step="500000" inputmode="numeric">
         </div>
 
         <div class="form-group">
           <label for="sevAnnualBonus">최근 1년간 지급받은 상여금 총액 (원, 3/12 자동 산입)</label>
-          <input type="number" id="sevAnnualBonus" class="input-control tabular-nums" value="0" min="0" max="500000000" step="500000">
+          <input type="number" id="sevAnnualBonus" class="input-control tabular-nums" value="0" min="0" max="500000000" step="500000" inputmode="numeric">
         </div>
 
         <div class="form-group">
           <label for="sevOrdinaryWage">월 통상임금 (기본급 + 고정 직무·식대수당, 원)</label>
-          <input type="number" id="sevOrdinaryWage" class="input-control tabular-nums" value="3135000" min="0" max="100000000" step="100000">
+          <input type="number" id="sevOrdinaryWage" class="input-control tabular-nums" value="3135000" min="0" max="100000000" step="100000" inputmode="numeric">
         </div>
 
         <div class="viral-loop-bar">
@@ -123,7 +128,7 @@
           </div>
         </div>
 
-        <div class="kpi-box highlight-refund" style="margin-bottom: 1rem;">
+        <div class="kpi-box kpi-box-spaced highlight-refund">
           <div class="kpi-label">근로기준법 제2조 제2항 적용 세전 퇴직금 총액</div>
           <div id="sevGrossTotalOut" class="kpi-value tabular-nums">7,200,000원</div>
         </div>
@@ -141,12 +146,14 @@
       </div>
     </section>
 
+    <div class="ad-slot-reserved" aria-hidden="true"></div>
+
     <article class="content-article">
       <section class="content-section step-guide">
         <h2>초보자 3단계 사용 가이드 · 손해 보지 않는 퇴직금 검산 절차</h2>
-        <p>일반적인 포털 퇴직금 계산기는 최근 3개월 동안 받은 월급만 단순 합산해서 나누기 때문에, 퇴사 직전에 잔업이 줄었거나 개인 사정으로 결근·감급이 있었던 근로자가 법정 기준보다 수백만 원 적은 퇴직금을 안내받는 맹점이 있더라고요. 정확한 법정 수령액은 아래 3단계로 대조해야 합니다.</p>
+        <p>일반적인 포털 퇴직금 계산기는 최근 3개월 동안 받은 월급만 단순 합산해서 나누기 때문에, 퇴사 직전에 잔업이 줄었거나 개인 사정으로 결근·감급이 있었던 근로자가 법정 기준보다 수백만 원 적은 퇴직금을 안내받는 맹점이 있더라고요. 정확한 법정 수령액은 아래 3단계로 대조해 봐야 해요.</p>
         <p>Step 1 · 입사일부터 마지막 근무일 다음 날(퇴직일)까지의 총 재직일수와 퇴직 직전 3개월간 받은 세전 급여 총액을 입력합니다.</p>
-        <p>Step 2 · 근로계약서에 명시된 기본급과 매월 정기적·일률적으로 지급되는 고정수당을 합친 월 통상임금을 기입합니다.</p>
+        <p>Step 2 · 근로계약서에 명시된 기본급과 매월 정기적·일률적으로 지급되는 고정수당을 합친 월 통상임금을 기입하면 계산이 끝납니다.</p>
         <p>Step 3 · 우측 결과창에서 1일 평균임금과 1일 통상임금 중 어느 쪽이 더 높은지 확인하고, 통상임금 역전 특례가 적용되었을 때 늘어나는 퇴직금 차액을 정산 내역서와 대조해 보세요.</p>
       </section>
 
@@ -232,11 +239,11 @@
         <h2>퇴직금 및 통상임금 자주 묻는 질문 (FAQ)</h2>
         <details open>
           <summary>Q1. 퇴직금은 퇴사 후 며칠 이내에 지급받아야 법 위반이 아닌가요?</summary>
-          <p>근로자퇴직급여 보장법 제9조에 따라 사용자는 근로자가 퇴직한 날부터 14일 이내에 퇴직금을 지급해야 합니다. 당사자 간의 특별한 기일 연장 합의 없이 14일을 넘기면 지연일수에 대해 연 20%의 지연이자가 가산됩니다.</p>
+          <p>근로자퇴직급여 보장법 제9조에 따라 사용자는 근로자가 퇴직한 날부터 14일 이내에 퇴직금을 지급해야 합니다. 당사자 간의 특별한 기일 연장 합의 없이 14일을 넘기면 지연일수에 대해 연 20%의 지연이자가 가산되거든요.</p>
         </details>
         <details>
           <summary>Q2. 퇴직금을 현금 계좌가 아닌 IRP(개인형 퇴직연금) 계좌로 의무 수령해야 하나요?</summary>
-          <p>만 55세 미만 근로자가 세전 300만 원을 초과하는 퇴직급여를 수령할 때는 법적으로 본인 명의의 IRP 계좌로 이전받아야 합니다. IRP 계좌를 해지하여 일시금으로 인출하면 퇴직소득세가 원천징수되며, 연금으로 수령하면 퇴직소득세의 30%~40%를 감면받습니다.</p>
+          <p>만 55세 미만 근로자가 세전 300만 원을 초과하는 퇴직급여를 수령할 때는 법적으로 본인 명의의 IRP 계좌로 이전받아야 합니다. IRP 계좌를 해지하여 일시금으로 인출하면 퇴직소득세가 원천징수되며, 연금으로 수령하면 퇴직소득세의 30%~40%를 감면받게 되죠.</p>
         </details>
         <details>
           <summary>Q3. 3.3% 프리랜서 계약서를 썼지만 실제로는 출퇴근 시간을 통제받았다면 퇴직금을 받을 수 있나요?</summary>
@@ -267,7 +274,7 @@
       </section>
 
       <aside class="disclaimer-box">
-        본 퇴직금 계산기는 근로기준법 제2조 및 근로자퇴직급여 보장법 제8조에 근거한 모의계산 도구이며 법적 효력이 없습니다. DC형·DB형 퇴직연금 규약 및 근속연수별 퇴직소득세 공제율에 따라 실지급액이 달라질 수 있으므로 노무사 또는 고용노동부 상담을 권장합니다.
+        본 퇴직금 계산기는 <a href="https://www.law.go.kr/법령/근로기준법" target="_blank" rel="noopener noreferrer">근로기준법</a> 제2조 및 <a href="https://www.law.go.kr/법령/근로자퇴직급여보장법" target="_blank" rel="noopener noreferrer">근로자퇴직급여 보장법</a> 제8조에 근거한 모의계산 도구이며 법적 효력이 없습니다. DC형·DB형 퇴직연금 규약 및 근속연수별 퇴직소득세 공제율에 따라 실지급액이 달라질 수 있으므로 노무사 또는 <a href="https://www.moel.go.kr/" target="_blank" rel="noopener noreferrer">고용노동부</a> 상담을 권장합니다.
       </aside>
     </article>
   </main>
@@ -278,7 +285,8 @@
       <div class="footer-links">
         <a href="/privacy.html">개인정보처리방침</a>
         <a href="/terms.html">이용약관</a>
-        <a href="/about.html">서비스 소개 및 문의</a>
+        <a href="/about.html">서비스 소개</a>
+        <a href="/contact.html">문의하기</a>
       </div>
     </div>
   </footer>

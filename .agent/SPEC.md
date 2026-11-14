@@ -174,8 +174,12 @@ export interface SeveranceOutput {
 │   ├── /mvp/guides/freelancer-hometax-may/index.html   (5월 종합소득세 홈택스 모두채움 F·G·V 유형 판독 및 기납부세액 환급 실무)
 │   ├── /mvp/guides/nhis-dependent-disqualification/index.html (건강보험 피부양자 박탈 요건: 연 소득 2,000만 원과 재산세 과세표준)
 │   └── /mvp/guides/irp-pension-tax-credit/index.html   (연금저축·IRP 세액공제 900만 원 한도와 5월 종합소득세 절세 시뮬레이션)
-├── /mvp/robots.txt                                     (검색엔진 크롤러 수집 허용 및 사이트맵 경로 선언)
-└── /mvp/sitemap.xml                                    (12대 도구·가이드 라우트 및 3대 법적 정책 문서 총 15개 표준 XML 사이트맵)
+├── /mvp/robots.txt                                     (검색엔진·AI 검색 크롤러 허용, 모델 학습 봇 분리 및 사이트맵 선언)
+├── /mvp/sitemap.xml                                    (12대 도구·가이드 라우트 및 4대 법적 신뢰 문서 총 16개 표준 XML 사이트맵)
+├── /mvp/about.html                                     (서비스 소개, 2026 법령 검수 기준 및 산식 원칙)
+├── /mvp/privacy.html                                   (개인정보처리방침: 제로 서버 로컬 연산 및 AdSense/CMP 쿠키 안내)
+├── /mvp/terms.html                                     (이용약관 및 세무사법 비자문 면책조항)
+└── /mvp/contact.html                                   (공식 문의처, 수식 오류 제보 및 정정 절차 안내)
 ```
 
 ---
@@ -185,7 +189,7 @@ export interface SeveranceOutput {
 1. **Gate 1 - Core Tax & NHIS Mathematical Probe (`scripts/probe.mjs`)**:
    - 국고금관리법 10원 미만 절사, 보수외 소득 2,000만 원 경계값(매출 vs 순소득), 합산 과세표준 세율 구간 점프, 3.3% 환급/추납 판정, 통상임금 역전 퇴직금, CSV UTF-8 BOM, 실행 궤적 대조(`Behavioral Contrast`) 10종 검증.
 2. **Gate 2 - YMYL AdSense & Semantic Anti-Slop Audit (`scripts/audit.mjs`)**:
-   - 5대 정적 도구 라우트, 7대 실전 세무 가이드 라우트(`/guides/...`), 3대 법적 정책 문서(`privacy.html`, `terms.html`, `about.html`)의 세무 면책조항(Disclaimer), Schema.org JSON-LD(계산기는 `WebApplication` + `FAQPage`, 칼럼은 `Article` + `BreadcrumbList` + `FAQPage`), Canonical 및 1:1 Hreflang 양방향 대칭성, 전 라우트 1-Hop `.crawl-mesh-grid` 내부 링크 그물망, 한자 오타 배제, 한국어 조판 CSS, 본문 1,800자 볼륨 자동 심사.
+   - 5대 정적 도구 라우트, 7대 실전 세무 가이드 라우트(`/guides/...`), 4대 법적 신뢰 문서(`privacy.html`, `terms.html`, `about.html`, `contact.html`)의 세무 면책조항(Disclaimer), Schema.org JSON-LD 분리 규칙(계산기 5종은 `WebApplication` with `Offer` + `FAQPage`, 가이드 허브는 `CollectionPage` + `BreadcrumbList` + `FAQPage`, 6대 칼럼은 `Article` + `BreadcrumbList` + `FAQPage`이며 가이드에는 `WebApplication` 미삽입), 1차 법령 원문 링크(`law.go.kr` 등) 탑재, 숫자 입력 `inputmode="numeric"`, Canonical 및 1:1 Hreflang 양방향 대칭성, 전 라우트 1-Hop `.crawl-mesh-grid` 내부 링크 그물망, 한자 오타 배제, 한국어 조판 CSS, 본문 1,800자 볼륨, `vercel.json` 보안 헤더 및 `/33-tax/`·`/severance/` 공유 링크 쿼리 복원 자동 심사.
 3. **Gate 3 - pSEO Jaccard Uniqueness Ratio (`scripts/similarity.mjs`)**:
    - 2-gram 바이그램 기반 전 라우트(총 12개) 간 상호 유사도 $\le 40\%$ (고유 데이터 비율 $\ge 60\%$) 엄격 통과.
 

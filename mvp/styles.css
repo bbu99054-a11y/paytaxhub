@@ -108,11 +108,12 @@ input[type="number"],
   font-variant-numeric: tabular-nums;
 }
 
-/* 애드센스 Core Web Vitals CLS 0 레이아웃 예약 규격 (승인 전 더미 노출 없음) */
+/* 애드센스 Core Web Vitals CLS 0 레이아웃 예약 규격 (승인 전 더미 노출 없음, 폼과 150px+ 안전 여백 확보) */
 .ad-slot-reserved {
   contain: layout;
   min-height: 90px;
   width: 100%;
+  margin: 2rem 0 1.5rem;
   display: none;
 }
 
@@ -439,8 +440,8 @@ html[lang="en"] .aeo-summary-box::before {
 .quick-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.4rem;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
 }
 
 .chip-btn {
@@ -449,10 +450,18 @@ html[lang="en"] .aeo-summary-box::before {
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 600;
-  padding: 0.28rem 0.58rem;
+  padding: 0.34rem 0.65rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.12s ease;
+}
+
+@media (max-width: 860px) {
+  .chip-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.82rem;
+  }
 }
 
 .chip-btn:hover {
@@ -580,6 +589,10 @@ html[lang="en"] .aeo-summary-box::before {
   font-size: 1.08rem;
   font-weight: 800;
   color: var(--text-main);
+}
+
+.kpi-box-spaced {
+  margin-bottom: 1rem;
 }
 
 .kpi-box.highlight-refund {

@@ -19,7 +19,12 @@
         "name": "Korea 3.3% Freelance & Side-Job Tax Calculator",
         "url": "https://paytaxhub.com/en/korea-freelance-tax/",
         "applicationCategory": "FinanceApplication",
-        "operatingSystem": "All"
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
       },
       {
         "@type": "FAQPage",
@@ -85,12 +90,12 @@
 
         <div class="form-group">
           <label for="annualSalaryInput">Annual Gross Salary (KRW)</label>
-          <input type="number" id="annualSalaryInput" class="input-control tabular-nums" value="50000000" min="0" max="1000000000" step="1000000">
+          <input type="number" id="annualSalaryInput" class="input-control tabular-nums" value="50000000" min="0" max="1000000000" step="1000000" inputmode="numeric">
         </div>
 
         <div class="form-group">
           <label for="sideRevenueInput">Annual Gross 3.3% Freelance Revenue (KRW)</label>
-          <input type="number" id="sideRevenueInput" class="input-control tabular-nums" value="15000000" min="0" max="1000000000" step="500000">
+          <input type="number" id="sideRevenueInput" class="input-control tabular-nums" value="15000000" min="0" max="1000000000" step="500000" inputmode="numeric">
         </div>
 
         <div class="form-group">
@@ -105,7 +110,7 @@
 
         <div class="form-group">
           <label for="dependentsInput">Number of Eligible Dependents (Including Self)</label>
-          <input type="number" id="dependentsInput" class="input-control tabular-nums" value="1" min="1" max="15">
+          <input type="number" id="dependentsInput" class="input-control tabular-nums" value="1" min="1" max="15" inputmode="numeric">
         </div>
 
         <div class="action-row">
@@ -170,6 +175,8 @@
         <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
       </div>
     </section>
+
+    <div class="ad-slot-reserved" aria-hidden="true"></div>
 
     <article class="content-article">
       <section class="content-section step-guide">
@@ -269,7 +276,7 @@
       </section>
 
       <aside class="disclaimer-box">
-        Legal Disclaimer · This calculator is provided strictly for informational purposes and is not tax advice. Actual tax liabilities confirmed by the National Tax Service (NTS) may vary depending on bookkeeping obligations, special tax credits, and visa compliance rules.
+        Legal Disclaimer · This calculator references the statutory rules of the <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener noreferrer">Korean Income Tax Act</a> and <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">National Health Insurance Service (NHIS)</a> purely for informational simulation and is not licensed tax advice. Actual tax liabilities confirmed by the <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">National Tax Service (NTS)</a> may vary depending on bookkeeping obligations, special tax credits, and visa compliance rules.
       </aside>
     </article>
   </main>
@@ -280,7 +287,8 @@
       <div class="footer-links">
         <a href="/privacy.html">Privacy Policy</a>
         <a href="/terms.html">Terms of Service</a>
-        <a href="/about.html">About & Contact</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
       </div>
     </div>
   </footer>

@@ -90,7 +90,7 @@
 
         <div class="form-group">
           <label for="annualSalaryInput">본업 세전 연봉 (원)</label>
-          <input type="number" id="annualSalaryInput" class="input-control tabular-nums" value="50000000" min="0" max="1000000000" step="1000000" placeholder="세전 연봉 50,000,000원 형식으로 입력하세요">
+          <input type="number" inputmode="numeric" id="annualSalaryInput" class="input-control tabular-nums" value="50000000" min="0" max="1000000000" step="1000000" placeholder="세전 연봉 50,000,000원 형식으로 입력하세요">
           <div class="quick-chips">
             <button type="button" class="chip-btn" data-preset-salary="36000000">3,600만</button>
             <button type="button" class="chip-btn" data-preset-salary="50000000">5,000만</button>
@@ -102,7 +102,7 @@
 
         <div class="form-group">
           <label for="sideRevenueInput">부업 연간 총매출 / 3.3% 세전 수입 (원)</label>
-          <input type="number" id="sideRevenueInput" class="input-control tabular-nums" value="15000000" min="0" max="1000000000" step="500000" placeholder="연간 부업 매출 15,000,000원 형식으로 입력하세요">
+          <input type="number" inputmode="numeric" id="sideRevenueInput" class="input-control tabular-nums" value="15000000" min="0" max="1000000000" step="500000" placeholder="연간 부업 매출 15,000,000원 형식으로 입력하세요">
           <div class="quick-chips">
             <button type="button" class="chip-btn" data-preset-side="6000000">연 600만 (월 50만)</button>
             <button type="button" class="chip-btn" data-preset-side="15000000">연 1,500만 (월 125만)</button>
@@ -123,7 +123,7 @@
 
         <div class="form-group">
           <label for="dependentsInput">본인 포함 기본공제 대상 가족 수 (명)</label>
-          <input type="number" id="dependentsInput" class="input-control tabular-nums" value="1" min="1" max="15">
+          <input type="number" inputmode="numeric" id="dependentsInput" class="input-control tabular-nums" value="1" min="1" max="15">
         </div>
 
         <div class="action-row">
@@ -326,15 +326,15 @@
         <h2>자주 묻는 질문 (FAQ)</h2>
         <details open>
           <summary>Q1. 부업으로 종합소득세를 신고하면 회사 인사팀이나 경리팀에서 알게 되나요?</summary>
-          <p>알 수 없습니다. 근로소득 연말정산은 매년 1~2월에 소속 회사에서 먼저 끝내고, 5월 종합소득세 확정신고는 근로자 본인이 국세청 홈택스에서 개별적으로 신고·납부하기 때문에 회사로 별도의 세무 통지서가 발송되지 않습니다.</p>
+          <p>알 수 없어요. 근로소득 연말정산은 매년 1~2월에 소속 회사에서 먼저 끝내고, 5월 종합소득세 확정신고는 근로자 본인이 국세청 홈택스에서 개별적으로 신고·납부하기 때문에 회사로 별도의 세무 통지서가 발송되지 않습니다.</p>
         </details>
         <details>
           <summary>Q2. 단순경비율은 모든 부업 직장인에게 무조건 적용되나요?</summary>
-          <p>직전 연도 부업 수입금액이 업종별 기준금액(인적용역·크리에이터 2,400만 원, 도소매 6,000만 원, 신규 개업 시 당해 연도 3,600만 원 미만 등) 이하일 때 단순경비율이 적용됩니다. 해당 기준을 초과하면 기준경비율 대상자가 되어 주요경비(매입비·임차료·인건비) 증빙을 직접 반영해야 세금 부담을 낮출 수 있습니다.</p>
+          <p>직전 연도 부업 수입금액이 업종별 기준금액(인적용역·크리에이터 2,400만 원, 도소매 6,000만 원, 신규 개업 시 당해 연도 3,600만 원 미만 등) 이하일 때 단순경비율이 적용돼요. 해당 기준을 초과하면 기준경비율 대상자가 되어 주요경비(매입비·임차료·인건비) 증빙을 직접 반영해야 세금 부담을 낮출 수 있습니다.</p>
         </details>
         <details>
           <summary>Q3. 국고금관리법 단수 계산 때문에 다른 계산기와 1~9원 차이가 나는 이유는 무엇인가요?</summary>
-          <p>대한민국 국고금관리법 제47조 제1항에 따라 국세와 지방소득세, 건강보험료를 산출할 때는 10원 미만의 단수를 반올림하지 않고 무조건 버림(절사) 처리합니다. 본 시뮬레이터는 실제 홈택스 및 건강보험공단 고지서와 동일하게 10원 미만 절사 수식을 엄격히 적용하고 있습니다.</p>
+          <p>대한민국 국고금관리법 제47조 제1항에 따라 국세와 지방소득세, 건강보험료를 산출할 때는 10원 미만의 단수를 반올림하지 않고 무조건 버림(절사) 처리합니다. 본 시뮬레이터 역시 실제 홈택스 및 건강보험공단 고지서와 동일하게 10원 미만 절사 수식을 엄격히 반영한 구조죠.</p>
         </details>
       </section>
 
@@ -377,7 +377,7 @@
       </section>
 
       <aside class="disclaimer-box">
-        본 시뮬레이터의 산출 결과는 2026년 귀속 대한민국 소득세법(제14조·제47조·제55조) 및 국민건강보험법 시행령(제41조)에 기반한 모의계산 참고 자료이며 어떠한 법적 효력도 갖지 않습니다. 개인별 특별세액공제, 기장의무, 타 금융·임대소득 합산 여부에 따라 실제 확정 세액이 달라질 수 있으므로 정확한 신고는 국세청 홈택스 또는 세무대리인과 상의하시기 바랍니다.
+        본 시뮬레이터의 산출 결과는 2026년 귀속 대한민국 <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener noreferrer">소득세법</a>(제14조·제47조·제55조), <a href="https://www.law.go.kr/법령/국민건강보험법시행령" target="_blank" rel="noopener noreferrer">국민건강보험법 시행령</a>(제41조), <a href="https://www.law.go.kr/법령/국고금관리법" target="_blank" rel="noopener noreferrer">국고금관리법</a>(제47조)에 기반한 모의계산 참고 자료이며 어떠한 법적 효력도 갖지 않습니다. 개인별 특별세액공제, 기장의무, 타 금융·임대소득 합산 여부에 따라 실제 확정 세액이 달라질 수 있으므로 정확한 신고는 <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">국세청 홈택스</a> 또는 세무대리인과 상의하시기 바랍니다.
       </aside>
     </article>
   </main>
@@ -388,7 +388,8 @@
       <div class="footer-links">
         <a href="/privacy.html">개인정보처리방침</a>
         <a href="/terms.html">이용약관</a>
-        <a href="/about.html">서비스 소개 및 문의</a>
+        <a href="/about.html">서비스 소개</a>
+        <a href="/contact.html">문의하기</a>
       </div>
     </div>
   </footer>

@@ -28,7 +28,8 @@ const toolPages = [
 const policyPages = [
   path.join(rootDir, "mvp", "privacy.html"),
   path.join(rootDir, "mvp", "terms.html"),
-  path.join(rootDir, "mvp", "about.html")
+  path.join(rootDir, "mvp", "about.html"),
+  path.join(rootDir, "mvp", "contact.html")
 ];
 
 console.log("\x1b[35m%s\x1b[0m", "=========================================================");
@@ -111,21 +112,25 @@ for (const filePath of toolPages) {
   check(`AUDIT-CANON-${pageTag}`, `[${pageTag}] Canonical URL 명시 (https://paytaxhub.com)`, hasCanonical, "Canonical 링크가 누락되었거나 구형 도메인이 남아 있습니다.", true);
   check(`AUDIT-HREF-${pageTag}`, `[${pageTag}] 다국어 Hreflang 상호 교차 태그 명시`, hasHreflang, "Hreflang 태그가 누락되었습니다.", true);
 
-  // Schema.org JSON-LD (WebApplication + FAQPage, 가이드 라우트는 Article/CollectionPage + BreadcrumbList 추가 검증)
+  // Schema.org JSON-LD (계산기 5종: WebApplication+Offer+FAQPage, 가이드 허브: CollectionPage+BreadcrumbList+FAQPage, 가이드 칼럼: Article+BreadcrumbList+FAQPage / 가이드에 WebApplication 삽입 금지)
   const isGuideRoute = relativePath.includes(`${path.sep}guides${path.sep}`);
   const isGuideHub = relativePath.endsWith(`guides${path.sep}index.html`);
   const hasJsonLd = content.includes("application/ld+json");
   const hasWebAppSchema = content.includes('"@type": "WebApplication"') || content.includes('"@type":"WebApplication"');
+  const hasOfferSchema = content.includes('"@type": "Offer"') || content.includes('"@type":"Offer"');
   const hasFaqSchema = content.includes('"@type": "FAQPage"') || content.includes('"@type":"FAQPage"');
   const hasGuideSchema = !isGuideRoute
-    ? true
-    : (isGuideHub ? content.includes('"@type": "CollectionPage"') : content.includes('"@type": "Article"')) &&
+    ? hasWebAppSchema && hasOfferSchema
+    : !hasWebAppSchema &&
+      (isGuideHub ? content.includes('"@type": "CollectionPage"') : content.includes('"@type": "Article"')) &&
       content.includes('"@type": "BreadcrumbList"');
   check(
     `AUDIT-SCHEMA-${pageTag}`,
-    `[${pageTag}] Schema.org 구조화 데이터 (WebApp/FAQ${isGuideRoute ? "/Article/Breadcrumb" : ""}) 탑재`,
-    hasJsonLd && hasWebAppSchema && hasFaqSchema && hasGuideSchema,
-    "JSON-LD 구조화 데이터가 누락되었습니다.",
+    `[${pageTag}] Schema.org 구조화 데이터 (${isGuideRoute ? (isGuideHub ? "CollectionPage/Breadcrumb/FAQ" : "Article/Breadcrumb/FAQ") : "WebApp+Offer/FAQ"}) 정합성`,
+    hasJsonLd && hasFaqSchema && hasGuideSchema,
+    isGuideRoute && hasWebAppSchema
+      ? "계산기가 없는 가이드 페이지에 WebApplication 스키마가 남아 있습니다."
+      : "JSON-LD 필수 구조화 데이터 또는 Offer 속성이 누락되었습니다.",
     true
   );
 
@@ -171,11 +176,36 @@ for (const filePath of toolPages) {
     content.includes("광고 준비");
   check(`AUDIT-AD-SAFE-${pageTag}`, `[${pageTag}] 애드센스 승인 전 더미 광고판 배제`, !hasDummyPlaceholder, "승인 전 더미 광고 박스가 존재합니다.", true);
 
-  // 정책 문서 링크 및 푸터 확인
-  const hasPrivacy = content.includes("개인정보처리방침") || content.includes("Privacy Policy");
-  const hasTerms = content.includes("이용약관") || content.includes("Terms of Service");
-  const hasAbout = (content.includes("서비스 소개") || content.includes("About")) && content.includes("contact@");
-  check(`AUDIT-POLICIES-${pageTag}`, `[${pageTag}] 필수 정책 문서 (개인정보/약관/소개+이메일) 완비`, hasPrivacy && hasTerms && hasAbout, "필수 정책 문서 링크 또는 문의처가 누락되었습니다.", true);
+  // 정책 문서 링크 및 푸터 확인 (4대 신뢰 페이지 완비)
+  const hasPrivacy = (content.includes("개인정보처리방침") || content.includes("Privacy Policy")) && content.includes("/privacy.html");
+  const hasTerms = (content.includes("이용약관") || content.includes("Terms of Service")) && content.includes("/terms.html");
+  const hasAbout = (content.includes("서비스 소개") || content.includes("About")) && content.includes("/about.html");
+  const hasContact = (content.includes("문의하기") || content.includes("Contact")) && content.includes("/contact.html") && content.includes("contact@");
+  check(`AUDIT-POLICIES-${pageTag}`, `[${pageTag}] 4대 신뢰 문서 링크 (개인정보/약관/소개/문의하기+이메일) 완비`, hasPrivacy && hasTerms && hasAbout && hasContact, "4대 신뢰 문서 푸터 링크 또는 문의처가 누락되었습니다.", true);
+
+  // YMYL 1차 공신력 기관·법령 원문 링크 확인
+  const govHrefMatches = [...content.matchAll(/<a\s+[^>]*href=["'](https:\/\/[^"']*(?:law\.go\.kr|nts\.go\.kr|hometax\.go\.kr|nhis\.or\.kr|moel\.go\.kr|irs\.gov)[^"']*)["'][^>]*>/gi)];
+  const allGovSafeRel = govHrefMatches.length > 0 && govHrefMatches.every((m) => /noopener/i.test(m[0]) && /noreferrer/i.test(m[0]));
+  check(
+    `AUDIT-PRIMARY-SOURCES-${pageTag}`,
+    `[${pageTag}] YMYL 1차 공신력 법령·기관 출처 링크 및 rel=noopener noreferrer 적용`,
+    allGovSafeRel,
+    govHrefMatches.length === 0 ? "law.go.kr/국세청/건보공단 등 1차 공신력 원문 링크가 없습니다." : "외부 링크에 rel=\"noopener noreferrer\"가 누락되었습니다.",
+    true
+  );
+
+  // 계산기 숫자 입력 필드 inputmode="numeric" 확인
+  const numberInputs = content.match(/<input\b[^>]*type=["']number["'][^>]*>/gi) || [];
+  if (numberInputs.length > 0) {
+    const allHaveInputmode = numberInputs.every((tag) => /inputmode=["']numeric["']/i.test(tag));
+    check(
+      `AUDIT-INPUTMODE-${pageTag}`,
+      `[${pageTag}] 모바일 숫자 키패드(inputmode="numeric") 적용 (${numberInputs.length}개 입력창)`,
+      allHaveInputmode,
+      "일부 숫자 <input>에 inputmode=\"numeric\" 속성이 누락되었습니다.",
+      true
+    );
+  }
 
   // 시맨틱 랜드마크 & 단일 H1
   const hasHeader = /<header\b[^>]*>/i.test(content) && /<\/header>/i.test(content);
@@ -228,7 +258,8 @@ for (const policyPath of policyPages) {
     const raw = fs.readFileSync(policyPath, "utf-8");
     const hasCanonical = raw.includes('rel="canonical"');
     const hasContact = raw.includes("contact@");
-    check(`AUDIT-LEGAL-VALID-${tag}`, `${rel} Canonical 및 공식 연락처 완비`, hasCanonical && hasContact, "정책 페이지 규격 미달", true);
+    const hasFooter4 = raw.includes("/privacy.html") && raw.includes("/terms.html") && raw.includes("/about.html") && raw.includes("/contact.html");
+    check(`AUDIT-LEGAL-VALID-${tag}`, `${rel} Canonical, 연락처 및 4대 푸터 링크 완비`, hasCanonical && hasContact && hasFooter4, "정책 페이지 규격 미달", true);
   }
 }
 
@@ -260,18 +291,37 @@ const sitemapPath = path.join(rootDir, "mvp", "sitemap.xml");
 const hasRobots = fs.existsSync(robotsPath) && fs.readFileSync(robotsPath, "utf-8").includes("https://paytaxhub.com/sitemap.xml");
 const sitemapRaw = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf-8") : "";
 const sitemapLocMatches = sitemapRaw.match(/<loc>https:\/\/paytaxhub\.com[^<]*<\/loc>/g) || [];
-const hasSitemap = sitemapLocMatches.length >= 15 && sitemapRaw.includes("https://paytaxhub.com/guides/");
-check("AUDIT-SEO-ROBOTS", "검색엔진 크롤러 허용 규칙(mvp/robots.txt) 및 사이트맵 선언", hasRobots, "mvp/robots.txt 파일이 없거나 도메인이 일치하지 않습니다.", true);
-check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 15개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 15개 미만이거나 가이드 허브가 누락되었습니다.", true, ">= 15 URLs", `${sitemapLocMatches.length} URLs`);
+const hasSitemap = sitemapLocMatches.length >= 16 && sitemapRaw.includes("https://paytaxhub.com/guides/") && sitemapRaw.includes("https://paytaxhub.com/contact.html");
+check("AUDIT-SEO-ROBOTS", "검색엔진·AI 검색 크롤러 허용 및 학습 봇 분리(mvp/robots.txt)", hasRobots && fs.readFileSync(robotsPath, "utf-8").includes("Claude-SearchBot"), "mvp/robots.txt 파일이 없거나 검색/AI 크롤러 규칙이 불완전합니다.", true);
+check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 16개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 16개 미만이거나 contact.html/가이드 허브가 누락되었습니다.", true, ">= 16 URLs", `${sitemapLocMatches.length} URLs`);
 
 const vercelJsonPath = path.join(rootDir, "vercel.json");
 const vercelConfig = fs.existsSync(vercelJsonPath) ? JSON.parse(fs.readFileSync(vercelJsonPath, "utf-8")) : {};
 const hasTrailingSlashMatch = vercelConfig.trailingSlash === true && vercelConfig.cleanUrls === false;
+const headerList = Array.isArray(vercelConfig.headers) ? vercelConfig.headers.flatMap((h) => h.headers || []) : [];
+const hasSecurityHeaders =
+  headerList.some((h) => h.key === "X-Content-Type-Options" && h.value === "nosniff") &&
+  headerList.some((h) => h.key === "Content-Security-Policy" && h.value.includes("default-src 'self'"));
 check(
   "AUDIT-VERCEL-ROUTING",
-  "Vercel 라우팅(trailingSlash: true, cleanUrls: false)과 Canonical·Sitemap 308 리다이렉트 충돌 방지",
-  hasTrailingSlashMatch,
-  "vercel.json의 trailingSlash 또는 cleanUrls 설정이 Canonical/Sitemap URL 규격과 충돌합니다.",
+  "Vercel 라우팅(trailingSlash: true, cleanUrls: false)과 보안 헤더(CSP, nosniff) 적용",
+  hasTrailingSlashMatch && hasSecurityHeaders,
+  "vercel.json의 trailingSlash/cleanUrls 또는 보안 헤더 설정이 누락되었습니다.",
+  true
+);
+
+// 클라이언트 JS 보안 및 전 계산기 공유 쿼리 복원 검증 (mvp/app.js)
+const appJsPath = path.join(rootDir, "mvp", "app.js");
+const appJsRaw = fs.existsSync(appJsPath) ? fs.readFileSync(appJsPath, "utf-8") : "";
+const isSafeJs = !/(innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new\s+Function\s*\()/i.test(appJsRaw);
+const hasAllQueryRestore =
+  /initWithholding33Page[\s\S]*location\.search/.test(appJsRaw) &&
+  /initSeverancePage[\s\S]*location\.search/.test(appJsRaw);
+check(
+  "AUDIT-CLIENT-JS-SECURITY",
+  "클라이언트 JS DOM XSS 방어 및 /33-tax/·/severance/ 공유 링크 쿼리 복원 무결성",
+  isSafeJs && hasAllQueryRestore,
+  "app.js에 위험 DOM API가 있거나 /33-tax/·/severance/ 공유 링크 복원이 누락되었습니다.",
   true
 );
 

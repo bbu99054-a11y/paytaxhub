@@ -124,13 +124,23 @@ function initCombinedSimulator() {
 
   const isEn = document.documentElement.lang === "en";
 
-  // URL 쿼리스트링 복원
+  // URL 쿼리스트링 안전 복원 (실제 전달된 키만 클램핑·화이트리스트 검증 후 적용)
   if (window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
     const restored = deserializeShareQuery(window.location.search);
-    if (restored.annualSalaryGross) salaryEl.value = String(restored.annualSalaryGross);
-    if (restored.sideAnnualRevenueGross) sideEl.value = String(restored.sideAnnualRevenueGross);
-    if (catEl && restored.category) catEl.value = restored.category;
-    if (depEl && restored.dependentsCount) depEl.value = String(restored.dependentsCount);
+    if (sp.has("salary") && Number.isFinite(restored.annualSalaryGross)) {
+      salaryEl.value = String(Math.min(1_000_000_000, Math.max(0, Math.floor(restored.annualSalaryGross))));
+    }
+    if (sp.has("side") && Number.isFinite(restored.sideAnnualRevenueGross)) {
+      sideEl.value = String(Math.min(1_000_000_000, Math.max(0, Math.floor(restored.sideAnnualRevenueGross))));
+    }
+    if (catEl && sp.has("cat")) {
+      const hasOption = Array.from(catEl.options).some((opt) => opt.value === restored.category);
+      if (hasOption) catEl.value = restored.category;
+    }
+    if (depEl && sp.has("dep") && Number.isFinite(restored.dependentsCount)) {
+      depEl.value = String(Math.min(15, Math.max(1, Math.floor(restored.dependentsCount))));
+    }
   }
 
   const updateSalaryBadge = bindLiveUnitBadge(salaryEl, isEn);
@@ -304,6 +314,23 @@ function initWithholding33Page() {
   const dirEl = document.getElementById("w33DirectionSelect");
   if (!amountEl || !dirEl) return;
 
+  // URL 쿼리스트링 안전 복원 (?amt=...&dir=...)
+  if (window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.has("amt")) {
+      const parsedAmt = Number(sp.get("amt"));
+      if (Number.isFinite(parsedAmt)) {
+        amountEl.value = String(Math.min(1_000_000_000, Math.max(0, Math.floor(parsedAmt))));
+      }
+    }
+    if (sp.has("dir")) {
+      const dirVal = sp.get("dir");
+      if (dirVal === "gross_to_net" || dirVal === "net_to_gross") {
+        dirEl.value = dirVal;
+      }
+    }
+  }
+
   const updateAmtBadge = bindLiveUnitBadge(amountEl, false);
   let lastRes = null;
 
@@ -368,6 +395,22 @@ function initSeverancePage() {
   const ordEl = document.getElementById("sevOrdinaryWage");
   if (!daysEl || !sal3mEl || !ordEl) return;
 
+  // URL 쿼리스트링 안전 복원 (?days=...&sal3m=...&bonus=...&ord=...)
+  if (window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    const clampQuery = (key, min, max, targetEl) => {
+      if (!targetEl || !sp.has(key)) return;
+      const val = Number(sp.get(key));
+      if (Number.isFinite(val)) {
+        targetEl.value = String(Math.min(max, Math.max(min, Math.floor(val))));
+      }
+    };
+    clampQuery("days", 1, 18250, daysEl);
+    clampQuery("sal3m", 0, 500_000_000, sal3mEl);
+    clampQuery("bonus", 0, 500_000_000, bonusEl);
+    clampQuery("ord", 0, 100_000_000, ordEl);
+  }
+
   const updateDaysBadge = bindLiveUnitBadge(daysEl, false, "days");
   const updateSal3mBadge = bindLiveUnitBadge(sal3mEl, false);
   const updateBonusBadge = bindLiveUnitBadge(bonusEl, false);
@@ -413,7 +456,8 @@ function initSeverancePage() {
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", () => {
-      const url = `${window.location.origin}${window.location.pathname}?days=${daysEl.value}&sal3m=${sal3mEl.value}&ord=${ordEl.value}`;
+      const bonusVal = bonusEl ? bonusEl.value : "0";
+      const url = `${window.location.origin}${window.location.pathname}?days=${daysEl.value}&sal3m=${sal3mEl.value}&bonus=${bonusVal}&ord=${ordEl.value}`;
       copyToClipboard(url, "퇴직금 비교 시뮬레이션 공유 링크를 복사했습니다.");
     });
   }
