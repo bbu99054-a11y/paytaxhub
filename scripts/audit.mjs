@@ -17,6 +17,10 @@ const toolPages = [
   path.join(rootDir, "mvp", "en-us", "guides", "index.html"),
   path.join(rootDir, "mvp", "en-us", "guides", "w2-1099-social-security-cap", "index.html"),
   path.join(rootDir, "mvp", "en-us", "guides", "quarterly-1040es-safe-harbor", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "qbi-20-deduction-w2-1099", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "schedule-c-deductions-1099", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "w4-extra-withholding-vs-1040es", "index.html"),
+  path.join(rootDir, "mvp", "en-us", "guides", "state-tax-1099-comparison", "index.html"),
   path.join(rootDir, "mvp", "en-kr", "korea-freelance-tax", "index.html"),
   path.join(rootDir, "mvp", "ko-kr", "index.html"),
   path.join(rootDir, "mvp", "ko-kr", "health-insurance", "index.html"),
@@ -36,10 +40,12 @@ const policyPages = [
   path.join(rootDir, "mvp", "terms.html"),
   path.join(rootDir, "mvp", "about.html"),
   path.join(rootDir, "mvp", "contact.html"),
+  path.join(rootDir, "mvp", "methodology", "index.html"),
   path.join(rootDir, "mvp", "ko-kr", "privacy.html"),
   path.join(rootDir, "mvp", "ko-kr", "terms.html"),
   path.join(rootDir, "mvp", "ko-kr", "about.html"),
-  path.join(rootDir, "mvp", "ko-kr", "contact.html")
+  path.join(rootDir, "mvp", "ko-kr", "contact.html"),
+  path.join(rootDir, "mvp", "ko-kr", "methodology", "index.html")
 ];
 
 console.log("\x1b[35m%s\x1b[0m", "=========================================================");
@@ -311,14 +317,32 @@ const hasRobots = fs.existsSync(robotsPath) && fs.readFileSync(robotsPath, "utf-
 const sitemapRaw = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf-8") : "";
 const sitemapLocMatches = sitemapRaw.match(/<loc>https:\/\/paytaxhub\.com[^<]*<\/loc>/g) || [];
 const hasSitemap =
-  sitemapLocMatches.length >= 26 &&
+  sitemapLocMatches.length >= 32 &&
   sitemapRaw.includes("https://paytaxhub.com/en-us/") &&
+  sitemapRaw.includes("https://paytaxhub.com/en-us/guides/qbi-20-deduction-w2-1099/") &&
+  sitemapRaw.includes("https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/") &&
   sitemapRaw.includes("https://paytaxhub.com/en-kr/korea-freelance-tax/") &&
   sitemapRaw.includes("https://paytaxhub.com/ko-kr/guides/") &&
+  sitemapRaw.includes("https://paytaxhub.com/methodology/") &&
+  sitemapRaw.includes("https://paytaxhub.com/ko-kr/methodology/") &&
   sitemapRaw.includes("https://paytaxhub.com/contact.html") &&
   sitemapRaw.includes("https://paytaxhub.com/ko-kr/contact.html");
 check("AUDIT-SEO-ROBOTS", "검색엔진·AI 검색 크롤러 허용 및 학습 봇 분리(mvp/robots.txt)", hasRobots && fs.readFileSync(robotsPath, "utf-8").includes("Claude-SearchBot"), "mvp/robots.txt 파일이 없거나 검색/AI 크롤러 규칙이 불완전합니다.", true);
-check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 26개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 26개 미만이거나 필수 ISO 로케일 경로가 누락되었습니다.", true, ">= 26 URLs", `${sitemapLocMatches.length} URLs`);
+check("AUDIT-SEO-SITEMAP", `표준 XML 사이트맵(mvp/sitemap.xml) 및 32개 이상 라우트 등록 (현재 ${sitemapLocMatches.length}개)`, hasSitemap, "mvp/sitemap.xml 라우트가 32개 미만이거나 필수 ISO 로케일·가이드·방법론 경로가 누락되었습니다.", true, ">= 32 URLs", `${sitemapLocMatches.length} URLs`);
+
+const adsTxtPath = path.join(rootDir, "mvp", "ads.txt");
+const hasAdsTxt = fs.existsSync(adsTxtPath) && fs.readFileSync(adsTxtPath, "utf-8").includes("pub-3734423172731921");
+check("AUDIT-ADS-TXT", "구글 애드센스 mvp/ads.txt 게시자 ID 정합성", hasAdsTxt, "mvp/ads.txt 파일이 없거나 게시자 ID가 누락되었습니다.", true);
+
+const faviconPath = path.join(rootDir, "mvp", "favicon.svg");
+const rootHtml = fs.existsSync(path.join(rootDir, "mvp", "index.html")) ? fs.readFileSync(path.join(rootDir, "mvp", "index.html"), "utf-8") : "";
+const hasHeadAssets =
+  fs.existsSync(faviconPath) &&
+  rootHtml.includes('rel="icon"') &&
+  rootHtml.includes('property="og:title"') &&
+  rootHtml.includes('name="google-adsense-account" content="ca-pub-3734423172731921"') &&
+  rootHtml.includes("adsbygoogle.js?client=ca-pub-3734423172731921");
+check("AUDIT-ADSENSE-HEAD", "파비콘·OG 메타태그 및 애드센스 소유확인/심사 스크립트 탑재", hasHeadAssets, "파비콘, OG 태그 또는 애드센스 메타/스크립트가 누락되었습니다.", true);
 
 const vercelJsonPath = path.join(rootDir, "vercel.json");
 const vercelConfig = fs.existsSync(vercelJsonPath) ? JSON.parse(fs.readFileSync(vercelJsonPath, "utf-8")) : {};
@@ -327,16 +351,22 @@ const redirects = Array.isArray(vercelConfig.redirects) ? vercelConfig.redirects
 const hasLegacy301 =
   redirects.some((r) => r.source === "/health-insurance/" && r.destination === "/ko-kr/health-insurance/" && r.permanent === true) &&
   redirects.some((r) => r.source === "/en/korea-freelance-tax/" && r.destination === "/en-kr/korea-freelance-tax/" && r.permanent === true) &&
+  redirects.some((r) => r.source === "/en-kr/" && r.destination === "/en-kr/korea-freelance-tax/" && r.permanent === true) &&
+  redirects.some((r) => r.source === "/en/" && r.destination === "/" && r.permanent === true) &&
   !redirects.some((r) => r.source === "/");
 const headerList = Array.isArray(vercelConfig.headers) ? vercelConfig.headers.flatMap((h) => h.headers || []) : [];
+const cspHeader = headerList.find((h) => h.key === "Content-Security-Policy")?.value || "";
 const hasSecurityHeaders =
   headerList.some((h) => h.key === "X-Content-Type-Options" && h.value === "nosniff") &&
-  headerList.some((h) => h.key === "Content-Security-Policy" && h.value.includes("default-src 'self'"));
+  cspHeader.includes("default-src 'self'") &&
+  cspHeader.includes("https://pagead2.googlesyndication.com") &&
+  cspHeader.includes("https://fundingchoicesmessages.google.com") &&
+  cspHeader.includes("frame-src");
 check(
   "AUDIT-VERCEL-ROUTING",
-  "Vercel 라우팅(trailingSlash: true, cleanUrls: false), 301 이관 리다이렉트 및 보안 헤더 적용",
+  "Vercel 라우팅(trailingSlash: true, cleanUrls: false), 301/빈경로 리다이렉트 및 AdSense 허용 CSP 헤더 적용",
   hasTrailingSlashMatch && hasLegacy301 && hasSecurityHeaders,
-  "vercel.json의 trailingSlash/cleanUrls, 레거시 301 리다이렉트 또는 보안 헤더 설정이 누락되었습니다.",
+  "vercel.json의 trailingSlash/cleanUrls, 리다이렉트(/en-kr/, /en/) 또는 AdSense CSP 화이트리스트 설정이 누락되었습니다.",
   true
 );
 

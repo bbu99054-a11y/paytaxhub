@@ -303,6 +303,14 @@ export const usPages = [
               <div class="mesh-card-title">Form 1040-ES Safe Harbor Guide</div>
               <p class="mesh-card-desc">Avoid IRS underpayment penalties using the 100% / 110% prior-year rule.</p>
             </a>
+            <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
+              <div class="mesh-card-title">2026 QBI 20% Deduction &amp; SSTB</div>
+              <p class="mesh-card-desc">See when W-2 income triggers the $201,750 / $403,500 QBI phase-out.</p>
+            </a>
+            <a href="/en-us/guides/state-tax-1099-comparison/" class="mesh-card">
+              <div class="mesh-card-title">State Tax 1099 Comparison</div>
+              <p class="mesh-card-desc">Compare TX/FL/WA 0% income tax against CA, NY, and IL side-hustle net pay.</p>
+            </a>
           </div>
         </section>
 
@@ -539,6 +547,14 @@ export const usPages = [
               <div class="mesh-card-title">Form 1040-ES Quarterly Safe Harbor</div>
               <p class="mesh-card-desc">Protect against IRS underpayment penalties with 100% / 110% rules.</p>
             </a>
+            <a href="/en-us/guides/schedule-c-deductions-1099/" class="mesh-card">
+              <div class="mesh-card-title">Schedule C &amp; SEHI Write-Offs</div>
+              <p class="mesh-card-desc">How legitimate business costs and health premiums cut both SE and income tax.</p>
+            </a>
+            <a href="/en-us/guides/w4-extra-withholding-vs-1040es/" class="mesh-card">
+              <div class="mesh-card-title">Form W-4 vs. 1040-ES Strategy</div>
+              <p class="mesh-card-desc">Use Line 4(c) paycheck withholding to eliminate quarterly IRS vouchers.</p>
+            </a>
             <a href="/" class="mesh-card">
               <div class="mesh-card-title">Global Freelance Rate Benchmark</div>
               <p class="mesh-card-desc">Compare net freelance take-home across the US, UK, and South Korea.</p>
@@ -697,6 +713,22 @@ export const usPages = [
             <a href="/en-us/guides/quarterly-1040es-safe-harbor/" class="mesh-card">
               <div class="mesh-card-title">Quarterly Form 1040-ES Safe Harbor</div>
               <p class="mesh-card-desc">Deadlines, 90% vs 100%/110% safe harbor math, and W-4 withholding workarounds.</p>
+            </a>
+            <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
+              <div class="mesh-card-title">QBI 20% Deduction &amp; SSTB Phase-Out</div>
+              <p class="mesh-card-desc">How W-2 salaries push side businesses through the $201,750 / $403,500 phase-out.</p>
+            </a>
+            <a href="/en-us/guides/schedule-c-deductions-1099/" class="mesh-card">
+              <div class="mesh-card-title">Schedule C &amp; SE Health Deductions</div>
+              <p class="mesh-card-desc">Legitimate 1099 deductions, home office rules, and half-SE tax math.</p>
+            </a>
+            <a href="/en-us/guides/w4-extra-withholding-vs-1040es/" class="mesh-card">
+              <div class="mesh-card-title">Form W-4 Line 4(c) vs. 1040-ES</div>
+              <p class="mesh-card-desc">Compare paycheck withholding against quarterly IRS Direct Pay installments.</p>
+            </a>
+            <a href="/en-us/guides/state-tax-1099-comparison/" class="mesh-card">
+              <div class="mesh-card-title">State Tax 1099 Comparison (TX vs CA vs NY)</div>
+              <p class="mesh-card-desc">Side-by-side 1099 take-home pay across 0%, flat, and high-tax states.</p>
             </a>
             <a href="/en-us/" class="mesh-card">
               <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
@@ -1067,6 +1099,751 @@ export const usPages = [
 
         <aside class="disclaimer-box">
           Legal Disclaimer · Based on <a href="https://www.irs.gov/forms-pubs/about-form-1040-es" target="_blank" rel="noopener noreferrer">IRS Form 1040-ES</a> and Form 2210 guidelines for educational reference only. State estimated payment schedules vary by jurisdiction.
+        </aside>
+      </article>
+    `
+  },
+  {
+    route: "/en-us/guides/qbi-20-deduction-w2-1099/",
+    lang: "en-US",
+    silo: "en-us",
+    kind: "guide",
+    title: "2026 QBI 20% Deduction Guide for W-2 + 1099 Earners | PayTaxHub",
+    description:
+      "Understand how IRC Section 199A Qualified Business Income (QBI) cuts federal tax by 20% on 1099-NEC profits, why W-2 wages reduce the deduction above $201,750, and how SSTB rules work.",
+    jsonLd: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "2026 QBI 20% Deduction Guide for W-2 + 1099 Earners",
+            "datePublished": "2026-11-16",
+            "dateModified": "2026-11-16",
+            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
+            "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/qbi-20-deduction-w2-1099/"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "US Tax Hub", "item": "https://paytaxhub.com/en-us/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://paytaxhub.com/en-us/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "QBI 20% Deduction", "item": "https://paytaxhub.com/en-us/guides/qbi-20-deduction-w2-1099/" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does the 20% QBI deduction apply to my W-2 salary or only my 1099 profit?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "QBI applies strictly to qualified net business income from your 1099-NEC Schedule C sole proprietorship or pass-through entity, never to W-2 employee wages. However, your W-2 salary counts toward total taxable income when testing whether you hit the 2026 phase-out thresholds."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What are the 2026 QBI phase-out thresholds for Single and Joint filers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "In 2026, the QBI phase-in range begins at $201,750 of taxable income for Single and Head of Household filers (phasing out completely at $276,750) and $403,500 for Married Filing Jointly (phasing out completely at $553,500)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the QBI deduction reduce 15.3% self-employment tax?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Section 199A is purely an income tax deduction taken on Form 1040 after Adjusted Gross Income. Schedule SE payroll taxes are still calculated on full Schedule C net profit times 0.9235."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      null,
+      2
+    ),
+    mainInner: `
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>QBI 20% Deduction</span></nav>
+      <section class="hero-section">
+        <span class="badge-pill">IRC §199A · Form 8995 · 2026 Phase-Out Rules</span>
+        <h1>2026 QBI 20% Deduction Guide for W-2 &amp; 1099 Side Earners</h1>
+      </section>
+
+      <section class="aeo-summary-box" aria-label="Quick Answer">
+        <p>Under Internal Revenue Code Section 199A, sole proprietors and 1099-NEC contractors can deduct up to 20% of qualified business income from federal taxable income—even when claiming the standard deduction. For hybrid W-2 employees in 2026, your day-job wages determine whether you stay below the $201,750 Single ($403,500 Joint) threshold or lose the deduction inside the Specified Service Trade or Business (SSTB) phase-out.</p>
+      </section>
+
+      <article class="content-article">
+        <section class="content-section step-guide">
+          <h2>How to Check Your Section 199A Eligibility in Three Steps</h2>
+          <p>Before multiplying Schedule C profit by 20%, remember that IRS Form 8995 reduces qualified profit by the deductible half of self-employment tax and any solo retirement contributions first.</p>
+          <p>Step 1 · Compute Adjusted QBI: Take net Schedule C profit, subtract half of your Schedule SE tax, and subtract any Solo 401(k) employer contribution or self-employed health insurance deduction tied to that business.</p>
+          <p>Step 2 · Measure Total Taxable Income: Add your W-2 Box 1 wages and adjusted 1099 profit, then subtract your 2026 standard deduction ($16,100 Single or $32,200 Married Filing Jointly) before taking QBI.</p>
+          <p>Step 3 · Apply SSTB Phase-Out Rules: Below $201,750 (Single) or $403,500 (MFJ), every consulting, software, design, or medical freelancer receives the full 20% write-off. Inside the $75,000 Single ($150,000 MFJ) phase-out span, SSTB deductions shrink proportionally until hitting zero.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>How Rising W-2 Income Alters QBI on $40,000 Net 1099 Profit</h2>
+          <p>Notice the subtle interaction between the $184,500 Social Security cap and the $201,750 QBI cliff for a Single consultant earning $40,000 net 1099 profit (assuming 5% state tax and SSTB status):</p>
+          <div tabindex="0" role="region" aria-label="2026 QBI Phase-Out Worked Examples" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Primary W-2 Salary</th>
+                  <th>1099 SE Tax</th>
+                  <th>QBI 20% Deduction</th>
+                  <th>Incremental Federal Tax</th>
+                  <th>Effective 1099 Tax Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>$80,000</th>
+                  <td>$5,652</td>
+                  <td>$7,435</td>
+                  <td>$6,543</td>
+                  <td>35.1%</td>
+                </tr>
+                <tr>
+                  <th>$180,000</th>
+                  <td>$1,781</td>
+                  <td>$7,698</td>
+                  <td>$7,557</td>
+                  <td>28.2%</td>
+                </tr>
+                <tr>
+                  <th>$210,000</th>
+                  <td>$1,403</td>
+                  <td>$4,566</td>
+                  <td>$10,537</td>
+                  <td>34.8%</td>
+                </tr>
+                <tr>
+                  <th>$260,000</th>
+                  <td>$1,403</td>
+                  <td>$0 (Phased Out)</td>
+                  <td>$13,443</td>
+                  <td>42.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>At $180,000 in W-2 wages, the $184,500 OASDI wage cap slashes self-employment tax to $1,781 while taxable income before QBI ($203,009) barely grazes the $201,750 ceiling, leaving a $7,698 QBI deduction and a 28.2% effective rate on the side business. Once W-2 salary hits $260,000, taxable income exceeds the $276,750 SSTB cutoff, erasing the QBI shield completely and pushing the side-hustle effective burden to 42.0%.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>SSTB Classifications &amp; Planning Levers Near the Threshold</h2>
+          <p>The IRS defines a Specified Service Trade or Business under IRC Section 199A(d)(2) as fields where the principal asset is the reputation or skill of its owners—covering software consulting, freelance writing, accounting, legal services, financial advisory, healthcare, and athletics. Architecture and engineering firms are explicitly excluded from the SSTB restriction, though non-SSTB businesses above the threshold still face separate W-2 wage and qualified property (UBIA) caps on Form 8995-A.</p>
+          <p>If your combined W-2 and 1099 taxable income lands inside the $201,750 to $276,750 Single zone ($403,500 to $553,500 Joint), every dollar contributed to a pre-tax employer 401(k), Health Savings Account (HSA), or Solo 401(k) performs double duty: it lowers ordinary marginal tax at 32% or 35% and simultaneously restores lost QBI deduction room.</p>
+        </section>
+
+        <section class="content-section faq-accordion-section">
+          <h2>Frequently Asked Questions</h2>
+          <details open>
+            <summary>Q1. Which IRS form do I file to claim the 20% QBI deduction?</summary>
+            <p>Filers below $201,750 Single ($403,500 MFJ) use the streamlined Form 8995, which takes less than ten lines. Filers inside or above the phase-out range must complete the longer Form 8995-A.</p>
+          </details>
+          <details>
+            <summary>Q2. Can a 401(k) contribution bring me back under the QBI phase-out threshold?</summary>
+            <p>Yes. Pre-tax 401(k) elective deferrals reduce W-2 Box 1 wages, and HSA or Solo 401(k) contributions reduce Adjusted Gross Income, directly pulling taxable income back down toward full 20% QBI eligibility.</p>
+          </details>
+          <details>
+            <summary>Q3. What is the 20% taxable income cap on QBI?</summary>
+            <p>Your QBI deduction can never exceed 20% of total taxable income minus net capital gains. If your W-2 job generates little income and your standard deduction shelters most of your profit, the cap limits QBI to 20% of actual taxable income.</p>
+          </details>
+        </section>
+
+        <section class="content-section">
+          <h2>Related US Tools &amp; Strategy Guides</h2>
+          <div class="crawl-mesh-grid">
+            <a href="/en-us/" class="mesh-card">
+              <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
+              <p class="mesh-card-desc">Test your exact W-2 salary and 1099 profit to see live QBI phase-out math.</p>
+            </a>
+            <a href="/en-us/guides/w2-1099-social-security-cap/" class="mesh-card">
+              <div class="mesh-card-title">2026 OASDI $184,500 Cap Guide</div>
+              <p class="mesh-card-desc">See how high W-2 salaries eliminate 12.4% Social Security tax on 1099 earnings.</p>
+            </a>
+            <a href="/en-us/guides/schedule-c-deductions-1099/" class="mesh-card">
+              <div class="mesh-card-title">Schedule C &amp; SEHI Deductions</div>
+              <p class="mesh-card-desc">Verify how business expenses interact with QBI and self-employment tax.</p>
+            </a>
+            <a href="/en-us/guides/" class="mesh-card">
+              <div class="mesh-card-title">All US Tax Guides</div>
+              <p class="mesh-card-desc">Browse every 2026 W-2 and 1099 reference article in the archive.</p>
+            </a>
+          </div>
+        </section>
+
+        <div class="viral-loop-bar">
+          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Guide Link</button>
+          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Summary</button>
+        </div>
+        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
+
+        <aside class="disclaimer-box">
+          Legal Disclaimer · Statutory parameters follow <a href="https://www.irs.gov/newsroom/qualified-business-income-deduction" target="_blank" rel="noopener noreferrer">IRS IRC Section 199A</a> and Form 8995 instructions for 2026 educational estimation only. Confirm SSTB classification and retirement deferral limits with a licensed CPA.
+        </aside>
+      </article>
+    `
+  },
+  {
+    route: "/en-us/guides/schedule-c-deductions-1099/",
+    lang: "en-US",
+    silo: "en-us",
+    kind: "guide",
+    title: "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
+    description:
+      "Learn which expenses reduce 1099-NEC Schedule C profit (cutting both 15.3% SE tax and income tax) versus above-the-line adjustments like Self-Employed Health Insurance and Solo 401(k).",
+    jsonLd: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
+            "datePublished": "2026-11-16",
+            "dateModified": "2026-11-16",
+            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
+            "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/schedule-c-deductions-1099/"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "US Tax Hub", "item": "https://paytaxhub.com/en-us/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://paytaxhub.com/en-us/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "Schedule C Deductions", "item": "https://paytaxhub.com/en-us/guides/schedule-c-deductions-1099/" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Can I take the Schedule C home office deduction if I also have a W-2 job?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, provided a specific area of your home is used exclusively and regularly as the principal place of business for your 1099-NEC freelance activity. You cannot use a spare desk for both your W-2 remote work and your 1099 side business and still meet the exclusive-use test."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the Self-Employed Health Insurance deduction reduce 15.3% SE tax?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Self-Employed Health Insurance premiums are deducted on Schedule 1 Line 17 as an adjustment to Adjusted Gross Income, so they save federal income tax (and often state tax) but do not lower Schedule C net profit or Schedule SE payroll tax."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I deduct health insurance premiums if I am eligible for my W-2 employer plan?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Under IRC Section 162(l), you cannot claim the Self-Employed Health Insurance deduction for any month in which you were eligible to participate in a subsidized health plan maintained by your employer or your spouse's employer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      null,
+      2
+    ),
+    mainInner: `
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>Schedule C Deductions</span></nav>
+      <section class="hero-section">
+        <span class="badge-pill">IRS Schedule C · Form 8829 · Schedule 1 Adjustments</span>
+        <h1>1099 Schedule C Deductions &amp; Self-Employed Health Rules (2026)</h1>
+      </section>
+
+      <section class="aeo-summary-box" aria-label="Quick Answer">
+        <p>Every ordinary and necessary dollar deducted on IRS Schedule C lowers net business profit directly—meaning it simultaneously trims 15.3% Schedule SE payroll tax, federal marginal income tax, and state tax. Above-the-line Schedule 1 adjustments such as Self-Employed Health Insurance (SEHI) and Solo 401(k) contributions reduce income tax only, and SEHI is disallowed for months you have access to a W-2 employer health plan.</p>
+      </section>
+
+      <article class="content-article">
+        <section class="content-section step-guide">
+          <h2>Three Rules for Separating Schedule C Costs from Schedule 1 Write-Offs</h2>
+          <p>Many first-time 1099 contractors lump every tax deduction into a single expense number, overstating self-employment tax savings while missing employer-plan eligibility traps.</p>
+          <p>Step 1 · Isolate Direct Schedule C Overhead: Software subscriptions, client travel, subcontractors, professional insurance, dedicated laptops, and eligible home office expenses belong on Schedule C Part II and reduce both SE tax and income tax.</p>
+          <p>Step 2 · Separate Schedule 1 Personal Adjustments: Half of SE tax, Solo 401(k) contributions, and Self-Employed Health Insurance (if you are full-time 1099 without W-2 coverage eligibility) sit on Schedule 1 and lower income tax only.</p>
+          <p>Step 3 · Prorate Mixed-Use Assets Honestly: Cell phones, home internet, and personal vehicles used partly for 1099 client work must be split by documented business-use percentage or mileage logs.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>Dollar Impact of Schedule C Expenses ($90,000 W-2 + $50,000 Gross 1099)</h2>
+          <p>For a Single filer earning $90,000 in W-2 wages plus $50,000 in gross 1099-NEC consulting receipts (5% state tax, 22%–24% federal marginal bracket), watch how verified Schedule C expenses change the entire tax stack:</p>
+          <div tabindex="0" role="region" aria-label="Schedule C Expense Impact Table" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Schedule C Expenses</th>
+                  <th>Net 1099 Profit</th>
+                  <th>15.3% Schedule SE Tax</th>
+                  <th>Incremental Federal + State</th>
+                  <th>Total 1099 Tax Bill</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>$0 Expenses</th>
+                  <td>$50,000</td>
+                  <td>$7,065</td>
+                  <td>$10,609</td>
+                  <td>$17,674</td>
+                </tr>
+                <tr>
+                  <th>$8,000 Expenses</th>
+                  <td>$42,000</td>
+                  <td>$5,935</td>
+                  <td>$8,822</td>
+                  <td>$14,757</td>
+                </tr>
+                <tr>
+                  <th>$15,000 Expenses</th>
+                  <td>$35,000</td>
+                  <td>$4,945</td>
+                  <td>$7,351</td>
+                  <td>$12,296</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Documenting $8,000 in legitimate Schedule C expenses cuts total tax on that side business from $17,674 down to $14,757—a $2,917 tax reduction, meaning each $1 of valid Schedule C write-off shields roughly 36.5 cents in combined federal, payroll, and state taxes.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>Common 1099 Deduction Traps for Hybrid W-2 Employees</h2>
+          <p>The strictest audit trigger for side-hustle filers is the Schedule C home office deduction (Form 8829 or the $5-per-square-foot simplified method up to 300 sq ft / $1,500). Under IRC Section 280A, the workspace must be used exclusively for your trade or business. If you work remotely three days a week for your W-2 employer from the same spare-bedroom desk you use for Saturday 1099 clients, that room fails the exclusive-use test.</p>
+          <p>Similarly, full-time 1099 contractors switching away from W-2 employment should remember that ACA marketplace, dental, and long-term care premiums qualify for the Schedule 1 SEHI write-off only during calendar months when neither you nor your spouse could enroll in an employer-subsidized group plan.</p>
+        </section>
+
+        <section class="content-section faq-accordion-section">
+          <h2>Frequently Asked Questions</h2>
+          <details open>
+            <summary>Q1. Should I use the simplified $1,500 home office option or Form 8829 actual expenses?</summary>
+            <p>The simplified method ($5 per square foot, max 300 sq ft) avoids depreciation recapture when selling your home, whereas Form 8829 actual expenses (mortgage interest, rent, utilities, repairs prorated by square footage) often yields a larger write-off in high-rent cities.</p>
+          </details>
+          <details>
+            <summary>Q2. Can I expense a new laptop in one year instead of depreciating it over five years?</summary>
+            <p>Yes. Under the de minimis safe harbor election (up to $2,500 per item with an invoice) or Section 179 expensing, qualifying business equipment can generally be deducted in the year placed in service, prorated by business-use percentage.</p>
+          </details>
+          <details>
+            <summary>Q3. Can I claim standard deductions AND Schedule C business expenses together?</summary>
+            <p>Yes. Schedule C business write-offs happen before Adjusted Gross Income, so you keep 100% of your 2026 standard deduction ($16,100 Single or $32,200 MFJ) on Form 1040.</p>
+          </details>
+        </section>
+
+        <section class="content-section">
+          <h2>Related US Calculators &amp; Tax Guides</h2>
+          <div class="crawl-mesh-grid">
+            <a href="/en-us/" class="mesh-card">
+              <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
+              <p class="mesh-card-desc">Test how Schedule C deductions affect SE tax, QBI, and quarterly reserves.</p>
+            </a>
+            <a href="/en-us/1099-hourly-rate/" class="mesh-card">
+              <div class="mesh-card-title">1099 vs W-2 Hourly Converter</div>
+              <p class="mesh-card-desc">Factor health insurance and business overhead into your hourly contractor quote.</p>
+            </a>
+            <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
+              <div class="mesh-card-title">2026 QBI 20% Deduction Guide</div>
+              <p class="mesh-card-desc">Understand how net Schedule C profit feeds into IRC Section 199A calculations.</p>
+            </a>
+            <a href="/en-us/guides/" class="mesh-card">
+              <div class="mesh-card-title">All US Tax Guides</div>
+              <p class="mesh-card-desc">Browse the complete library of 2026 US contractor and side-hustle guides.</p>
+            </a>
+          </div>
+        </section>
+
+        <div class="viral-loop-bar">
+          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Guide Link</button>
+          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Summary</button>
+        </div>
+        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
+
+        <aside class="disclaimer-box">
+          Legal Disclaimer · Based on <a href="https://www.irs.gov/forms-pubs/about-schedule-c-form-1040" target="_blank" rel="noopener noreferrer">IRS Schedule C</a> and Publication 535/587 rules for 2026 educational reference only. Keep contemporaneous receipts and mileage logs; confirm deductions with a CPA.
+        </aside>
+      </article>
+    `
+  },
+  {
+    route: "/en-us/guides/w4-extra-withholding-vs-1040es/",
+    lang: "en-US",
+    silo: "en-us",
+    kind: "guide",
+    title: "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
+    description:
+      "Compare covering 1099-NEC side-hustle taxes through Form W-4 Line 4(c) paycheck withholding versus sending quarterly Form 1040-ES payments, including IRS Form 2210 penalty mechanics.",
+    jsonLd: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
+            "datePublished": "2026-11-16",
+            "dateModified": "2026-11-16",
+            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
+            "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w4-extra-withholding-vs-1040es/"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "US Tax Hub", "item": "https://paytaxhub.com/en-us/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://paytaxhub.com/en-us/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "Form W-4 vs 1040-ES", "item": "https://paytaxhub.com/en-us/guides/w4-extra-withholding-vs-1040es/" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Will my W-2 employer see my 1099 side income if I raise Form W-4 Line 4(c)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Form W-4 Line 4(c) only asks payroll to withhold an extra dollar amount per paycheck without stating why—employees routinely enter Line 4(c) amounts for investment dividends, spousal income, or bonuses."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can Form W-4 extra withholding erase a missed April or June 1040-ES deadline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Under IRC Section 6654(g), federal income tax withheld from W-2 wages is deemed paid equally across all four quarterly due dates unless you elect otherwise, retroactively curing earlier quarterly shortfalls."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Form W-4 Line 4(c) also cover state income taxes on 1099 profits?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Federal Form W-4 covers only IRS federal income and self-employment taxes. You must submit your state's separate withholding certificate (such as California DE 4 or New York IT-2104) or send state estimated vouchers."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      null,
+      2
+    ),
+    mainInner: `
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>Form W-4 vs 1040-ES</span></nav>
+      <section class="hero-section">
+        <span class="badge-pill">IRS Form W-4 Line 4(c) · IRC §6654(g) · Cash-Flow Comparison</span>
+        <h1>Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)</h1>
+      </section>
+
+      <section class="aeo-summary-box" aria-label="Quick Answer">
+        <p>If you hold a W-2 job alongside 1099-NEC freelance work, increasing Form W-4 Line 4(c) extra paycheck withholding covers both federal income tax and 15.3% self-employment tax automatically without filing quarterly Form 1040-ES vouchers. Better yet, the IRS treats W-2 withholding as paid evenly across all four quarters—even if raised in October—making it a legal Safe Harbor rescue tool when late-year consulting income spikes.</p>
+      </section>
+
+      <article class="content-article">
+        <section class="content-section step-guide">
+          <h2>How to Route 1099 Taxes Through Your W-2 Paycheck Without Overpaying</h2>
+          <p>Because payroll software deducts Line 4(c) evenly on every remaining pay period, dividing your annual shortfall by total paychecks keeps your budget predictable.</p>
+          <p>Step 1 · Project Annual Federal 1099 Tax: Run our W-2 + 1099 simulator and add Incremental Federal Income Tax plus Total Self-Employment Tax (ignoring state tax, which requires its own state withholding form).</p>
+          <p>Step 2 · Divide by Remaining Pay Periods: On a default scenario ($95,000 W-2 and $30,000 net 1099 profit, Single), extra federal liability totals $9,145 ($4,238 SE tax plus $4,907 federal income tax)—equal to $352 per paycheck across 26 biweekly paydays.</p>
+          <p>Step 3 · Update HR Payroll Portal &amp; State Form: Enter $352 on Federal Form W-4 Line 4(c), then separately adjust your state withholding certificate or pay quarterly state vouchers for the $1,394 state balance.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>Side-by-Side Comparison: Form W-4 Line 4(c) vs. Form 1040-ES</h2>
+          <div tabindex="0" role="region" aria-label="W-4 Line 4c versus Form 1040-ES Comparison" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Comparison Factor</th>
+                  <th>Form W-4 Line 4(c) Withholding</th>
+                  <th>Form 1040-ES Quarterly Payments</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>IRS Timing Credit (IRC §6654(g))</th>
+                  <td>Deemed paid 25% per quarter regardless of actual paycheck date</td>
+                  <td>Credited strictly on the exact payment date; late Q1/Q2 triggers interest</td>
+                </tr>
+                <tr>
+                  <th>Late-Year Freelance Windfall</th>
+                  <td>Can catch up in Nov–Dec with zero Form 2210 Schedule AI paperwork</td>
+                  <td>Requires Schedule AI annualization or triggers underpayment interest</td>
+                </tr>
+                <tr>
+                  <th>Variable / Seasonal 1099 Revenue</th>
+                  <td>Static per paycheck until you submit a new W-4 to HR</td>
+                  <td>Pay only on cash actually received each quarter</td>
+                </tr>
+                <tr>
+                  <th>Employer Visibility</th>
+                  <td>HR sees dollar amount only, never the reason or 1099 source</td>
+                  <td>100% separate from employer payroll</td>
+                </tr>
+                <tr>
+                  <th>State Income Tax Coverage</th>
+                  <td>Does not cover state taxes (requires separate state W-4 form)</td>
+                  <td>Paired easily with state portals (e.g., CA FTB, NY DTF)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>For salaried workers earning predictable monthly side-retainers, W-4 Line 4(c) removes four annual payment chores and eliminates Form 2210 timing mistakes. For contractors whose consulting income swings wildly from zero in spring to $40,000 in autumn, holding cash in a high-yield savings account and sending targeted 1040-ES payments keeps more working capital in your hands until needed.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>When Mixing Both Methods Makes the Most Sense</h2>
+          <p>High-earning households often combine both mechanisms: set W-4 Line 4(c) just high enough to guarantee the prior-year Safe Harbor (100% of last year's Form 1040 Line 24 tax, or 110% if prior-year AGI exceeded $150,000), and park any tax owed on surplus current-year 1099 growth inside a dedicated Treasury bill or money market reserve until April 15. That guarantees zero underpayment penalties while earning interest on the balance until filing day.</p>
+        </section>
+
+        <section class="content-section faq-accordion-section">
+          <h2>Frequently Asked Questions</h2>
+          <details open>
+            <summary>Q1. Can I switch Form W-4 Line 4(c) back to $0 in January?</summary>
+            <p>Yes. Most corporate HR portals process Form W-4 updates within one to two payroll cycles, so you can adjust extra withholding upward in Q4 and reset it to $0 at the start of the new year.</p>
+          </details>
+          <details>
+            <summary>Q2. Does W-4 extra withholding count toward my OASDI Social Security cap?</summary>
+            <p>No. Line 4(c) adds federal income tax withholding (Box 2 on Form W-2), which offsets your total Form 1040 liability including Schedule SE tax, without changing Box 3 Social Security wages.</p>
+          </details>
+          <details>
+            <summary>Q3. What happens if I leave my W-2 job mid-year?</summary>
+            <p>Once W-2 paychecks stop, you must switch to Form 1040-ES estimated payments for remaining quarters unless another employer or spousal W-2 withholding picks up the difference.</p>
+          </details>
+        </section>
+
+        <section class="content-section">
+          <h2>Related US Calculators &amp; Tax Guides</h2>
+          <div class="crawl-mesh-grid">
+            <a href="/en-us/" class="mesh-card">
+              <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
+              <p class="mesh-card-desc">Find your exact annual federal 1099 shortfall to divide across paychecks.</p>
+            </a>
+            <a href="/en-us/guides/quarterly-1040es-safe-harbor/" class="mesh-card">
+              <div class="mesh-card-title">Form 1040-ES Safe Harbor Rules</div>
+              <p class="mesh-card-desc">Check the 90% current-year vs 100%/110% prior-year protection targets.</p>
+            </a>
+            <a href="/en-us/guides/state-tax-1099-comparison/" class="mesh-card">
+              <div class="mesh-card-title">State Tax 1099 Comparison</div>
+              <p class="mesh-card-desc">Estimate separate state withholding or quarterly vouchers across TX, CA, NY, and IL.</p>
+            </a>
+            <a href="/en-us/guides/" class="mesh-card">
+              <div class="mesh-card-title">All US Tax Guides</div>
+              <p class="mesh-card-desc">Return to the 2026 IRS primary-source guide index.</p>
+            </a>
+          </div>
+        </section>
+
+        <div class="viral-loop-bar">
+          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Guide Link</button>
+          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Summary</button>
+        </div>
+        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
+
+        <aside class="disclaimer-box">
+          Legal Disclaimer · References <a href="https://www.irs.gov/forms-pubs/about-form-w-4" target="_blank" rel="noopener noreferrer">IRS Form W-4</a> and Form 2210 guidelines for informational planning only. Verify payroll cycle cutoffs with your employer and confirm multi-state obligations with a licensed CPA.
+        </aside>
+      </article>
+    `
+  },
+  {
+    route: "/en-us/guides/state-tax-1099-comparison/",
+    lang: "en-US",
+    silo: "en-us",
+    kind: "guide",
+    title: "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
+    description:
+      "Compare 2026 net take-home pay for W-2 + 1099 freelancers across zero-tax states (TX, FL, WA) versus Illinois, Massachusetts, New York, and California—including property tax and local surtax tradeoffs.",
+    jsonLd: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
+            "datePublished": "2026-11-16",
+            "dateModified": "2026-11-16",
+            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
+            "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "US Tax Hub", "item": "https://paytaxhub.com/en-us/" },
+              { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://paytaxhub.com/en-us/guides/" },
+              { "@type": "ListItem", "position": 3, "name": "State Tax 1099 Comparison", "item": "https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Do zero-income-tax states like Texas and Florida still charge 15.3% SE tax?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Living in Texas, Florida, Washington, Nevada, or Tennessee eliminates state personal income tax on 1099 profits, but federal income tax and 15.3% Schedule SE Social Security and Medicare taxes still apply identically nationwide."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do all states follow the federal 20% QBI deduction on state tax returns?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Several high-tax states—including California and New York—decouple from IRC Section 199A, meaning your 1099 profit does not receive the 20% QBI reduction on your state income tax return."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What extra local taxes apply to 1099 freelancers in New York City or Washington?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "New York City residents pay both NY State income tax and NYC local income tax (roughly 3.078% to 3.876%) plus MCTMT self-employment surcharge above statutory net-earnings thresholds, while Washington imposes B&O gross receipts tax on larger service revenues."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      null,
+      2
+    ),
+    mainInner: `
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>State Tax 1099 Comparison</span></nav>
+      <section class="hero-section">
+        <span class="badge-pill">2026 State Tax Benchmark · TX / FL / WA vs. IL / MA / NY / CA</span>
+        <h1>US State Tax Comparison for 1099 Freelancers (TX vs. CA vs. NY)</h1>
+      </section>
+
+      <section class="aeo-summary-box" aria-label="Quick Answer">
+        <p>Moving $40,000 of net 1099-NEC side income from California (9.3% marginal state bracket) to a zero-income-tax state such as Texas, Florida, or Washington saves $3,457 per year in state tax—boosting net 1099 take-home from $23,990 to $27,447. However, homeowners must weigh those income tax savings against higher local property taxes, sales taxes, and state gross-receipts rules.</p>
+      </section>
+
+      <article class="content-article">
+        <section class="content-section step-guide">
+          <h2>How to Evaluate Multi-State Net Take-Home in Three Steps</h2>
+          <p>State tax headlines rarely tell the full financial story for remote contractors comparing offers or relocations.</p>
+          <p>Step 1 · Model Combined Federal + State Stacking: Because states tax 1099 profit on top of your W-2 salary without always granting the federal 20% QBI write-off, high-bracket earners face steep marginal state rates immediately.</p>
+          <p>Step 2 · Add Municipal &amp; Entity Surcharges: New York City residents face roughly 3.88% NYC local tax plus MCTMT self-employment levies on higher revenues, while Texas franchises and Washington B&amp;O filings carry gross-receipts thresholds.</p>
+          <p>Step 3 · Offset Property &amp; Insurance Differences: Compare annual state income tax savings against effective local property tax rates—for instance, Texas effective property tax averages near 1.4% to 1.6% versus California Prop 13 caps near 0.7% to 1.1% on assessed value.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>2026 Take-Home Comparison: $110,000 W-2 + $40,000 Net 1099 Profit (Single)</h2>
+          <p>Holding federal assumptions fixed ($110,000 W-2 salary, $45,000 gross 1099 revenue minus $5,000 Schedule C expenses, $16,100 standard deduction), see how state selection reshapes quarterly reserves and 10-year cumulative net cash:</p>
+          <div tabindex="0" role="region" aria-label="2026 US State 1099 Tax Comparison Table" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>State Preset</th>
+                  <th>Est. State Tax on 1099</th>
+                  <th>Total 1099 Tax (Fed+SE+State)</th>
+                  <th>Quarterly 1040-ES + State</th>
+                  <th>Net 1099 Take-Home</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>TX / FL / WA / NV / TN (0%)</th>
+                  <td>$0</td>
+                  <td>$12,553 (31.4%)</td>
+                  <td>$3,138 / qtr</td>
+                  <td>$27,447</td>
+                </tr>
+                <tr>
+                  <th>Illinois (4.95% Flat)</th>
+                  <td>$1,840</td>
+                  <td>$14,393 (36.0%)</td>
+                  <td>$3,598 / qtr</td>
+                  <td>$25,607</td>
+                </tr>
+                <tr>
+                  <th>Massachusetts (5.00% Flat)</th>
+                  <td>$1,859</td>
+                  <td>$14,412 (36.0%)</td>
+                  <td>$3,603 / qtr</td>
+                  <td>$25,588</td>
+                </tr>
+                <tr>
+                  <th>New York State (6.50% Ref)</th>
+                  <td>$2,416</td>
+                  <td>$14,969 (37.4%)</td>
+                  <td>$3,742 / qtr</td>
+                  <td>$25,031</td>
+                </tr>
+                <tr>
+                  <th>California (9.30% Ref)</th>
+                  <td>$3,457</td>
+                  <td>$16,010 (40.0%)</td>
+                  <td>$4,003 / qtr</td>
+                  <td>$23,990</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Over ten years of identical side consulting, the $3,457 annual gap between California and a 0% income tax state compounds to $34,570 in retained pre-investment cash—even before considering California's 13.3% top bracket above $1 million or New York City's additional municipal tax.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>Property Tax, QBI Nonconformity &amp; Estimated Voucher Quirks</h2>
+          <p>Renters earning high W-2 and 1099 income capture almost 100% of the state income tax savings when relocating to Texas, Florida, or Washington. Homeowners buying a $700,000 residence, however, can easily pay $4,000 to $6,000 more per year in Texas county property taxes than under California Proposition 13, wiping out state income tax savings on a modest $40,000 side gig.</p>
+          <p>Watch two state compliance quirks as well: California and New York do not conform to the federal 20% QBI deduction, so your taxable state base stays higher than your federal taxable income, and California Franchise Tax Board Form 540-ES demands 30% in April, 40% in June, 0% in September, and 30% in January rather than four equal 25% payments.</p>
+        </section>
+
+        <section class="content-section faq-accordion-section">
+          <h2>Frequently Asked Questions</h2>
+          <details open>
+            <summary>Q1. If I live in Texas but bill a client headquartered in California, do I owe California tax?</summary>
+            <p>For independent contractors (unlike W-2 remote employees in "convenience of the employer" states like New York), sole proprietor 1099 revenue is generally sourced where the work is physically performed or where the market benefit occurs—though California's market-based sourcing rules require checking specific thresholds if billing large amounts to California corporate clients.</p>
+          </details>
+          <details>
+            <summary>Q2. Does Washington state tax 1099 consulting revenue at all?</summary>
+            <p>Washington has no personal income tax on wages or 1099 profits, though it levies a 7% capital gains tax on high investment gains and a Business &amp; Occupation (B&amp;O) gross receipts tax if business revenue exceeds small-business credit thresholds.</p>
+          </details>
+          <details>
+            <summary>Q3. Can I enter a custom state tax rate in the PayTaxHub US simulator?</summary>
+            <p>Yes. Choose Custom State Rate (%) in the State Income Tax Preset dropdown to model exact city surtaxes (such as NYC 3.88% + NY State) or low flat-tax states like Colorado (4.4%) and North Carolina (3.99%).</p>
+          </details>
+        </section>
+
+        <section class="content-section">
+          <h2>Related US Calculators &amp; Tax Guides</h2>
+          <div class="crawl-mesh-grid">
+            <a href="/en-us/" class="mesh-card">
+              <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
+              <p class="mesh-card-desc">Switch between TX, IL, MA, NY, CA, or custom state rates instantaneously.</p>
+            </a>
+            <a href="/en-us/1099-hourly-rate/" class="mesh-card">
+              <div class="mesh-card-title">1099 vs W-2 Hourly Converter</div>
+              <p class="mesh-card-desc">Adjust your hourly consulting quote for high-tax vs zero-tax states.</p>
+            </a>
+            <a href="/en-us/guides/w4-extra-withholding-vs-1040es/" class="mesh-card">
+              <div class="mesh-card-title">Form W-4 vs. 1040-ES Guide</div>
+              <p class="mesh-card-desc">Remember that Form W-4 Line 4(c) covers federal tax only—not state vouchers.</p>
+            </a>
+            <a href="/en-us/guides/" class="mesh-card">
+              <div class="mesh-card-title">All US Tax Guides</div>
+              <p class="mesh-card-desc">Browse all six 2026 US W-2 + 1099 guides in the archive.</p>
+            </a>
+          </div>
+        </section>
+
+        <div class="viral-loop-bar">
+          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Guide Link</button>
+          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Summary</button>
+        </div>
+        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
+
+        <aside class="disclaimer-box">
+          Legal Disclaimer · Federal estimates reference <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a> 2026 schedules and <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">SSA</a> limits; state effective rates are simplified planning benchmarks excluding local city taxes, property taxes, and state-specific nonconformity rules.
         </aside>
       </article>
     `

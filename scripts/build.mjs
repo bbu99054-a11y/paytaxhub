@@ -22,7 +22,8 @@ const koPagesPath = path.join(rootDir, "src", "site", "ko", "koPages.json");
 const koPagesRaw = JSON.parse(fs.readFileSync(koPagesPath, "utf-8"));
 
 const ORIGIN = "https://paytaxhub.com";
-const TODAY = "2026-11-14";
+const TODAY = "2026-11-16";
+const ADSENSE_CLIENT = "ca-pub-3734423172731921";
 
 const NAV_CONFIG = {
   global: {
@@ -128,6 +129,14 @@ ${regionItemsHtml}
 
 function buildFooter(page) {
   const isKo = page.silo === "ko-kr";
+  const regionRow = `    <div class="footer-regions">
+      <span>${isKo ? "국가·언어 허브" : "Regions"}:</span>
+      <a href="/"${page.route === "/" ? ' aria-current="page"' : ""}>Global (EN)</a>
+      <a href="/en-us/"${page.route === "/en-us/" ? ' aria-current="page"' : ""}>United States (EN-US)</a>
+      <a href="/en-kr/korea-freelance-tax/"${page.route === "/en-kr/korea-freelance-tax/" ? ' aria-current="page"' : ""}>Korea Expat (EN-KR)</a>
+      <a href="/ko-kr/"${page.route === "/ko-kr/" ? ' aria-current="page"' : ""}>대한민국 (KO-KR)</a>
+    </div>`;
+
   if (isKo) {
     return `  <footer class="site-footer">
     <div class="footer-inner">
@@ -136,9 +145,11 @@ function buildFooter(page) {
         <a href="/ko-kr/privacy.html"${page.route === "/ko-kr/privacy.html" ? ' aria-current="page"' : ""}>개인정보처리방침</a>
         <a href="/ko-kr/terms.html"${page.route === "/ko-kr/terms.html" ? ' aria-current="page"' : ""}>이용약관</a>
         <a href="/ko-kr/about.html"${page.route === "/ko-kr/about.html" ? ' aria-current="page"' : ""}>서비스 소개</a>
+        <a href="/ko-kr/methodology/"${page.route === "/ko-kr/methodology/" ? ' aria-current="page"' : ""}>산출 방법론</a>
         <a href="/ko-kr/contact.html"${page.route === "/ko-kr/contact.html" ? ' aria-current="page"' : ""}>문의하기</a>
       </div>
     </div>
+${regionRow}
   </footer>`;
   }
 
@@ -149,9 +160,11 @@ function buildFooter(page) {
         <a href="/privacy.html"${page.route === "/privacy.html" ? ' aria-current="page"' : ""}>Privacy Policy</a>
         <a href="/terms.html"${page.route === "/terms.html" ? ' aria-current="page"' : ""}>Terms of Service</a>
         <a href="/about.html"${page.route === "/about.html" ? ' aria-current="page"' : ""}>About</a>
+        <a href="/methodology/"${page.route === "/methodology/" ? ' aria-current="page"' : ""}>Methodology</a>
         <a href="/contact.html"${page.route === "/contact.html" ? ' aria-current="page"' : ""}>Contact</a>
       </div>
     </div>
+${regionRow}
   </footer>`;
 }
 
@@ -172,12 +185,20 @@ function renderHtml(page) {
 <html lang="${page.lang}">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">${extraMeta}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-adsense-account" content="${ADSENSE_CLIENT}">${extraMeta}
   <title>${page.title}</title>
   <meta name="description" content="${escapeAttr(page.description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeAttr(page.title)}">
+  <meta property="og:description" content="${escapeAttr(page.description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:site_name" content="PayTaxHub">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="${canonical}">
 ${buildHreflangTags(page)}
-  <link rel="stylesheet" href="/styles.css">${jsonLdBlock}
+  <link rel="stylesheet" href="/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>${jsonLdBlock}
 </head>
 <body>
 ${buildHeader(page)}
@@ -214,7 +235,7 @@ const koPages = koPagesRaw.map((p) => ({
 }));
 
 // Remove legacy Korean & old /en/ directories in mvp/ before rebuilding cleanly
-const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr"];
+const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr", "methodology"];
 for (const dirName of obsoleteDirs) {
   const target = path.join(mvpDir, dirName);
   if (fs.existsSync(target)) {

@@ -20,7 +20,70 @@ export const enLegalPages = [
         <p>Every formula in the PayTaxHub engine is tracked directly against published government statutes rather than secondary blog summaries. For 2026 calculations, our US engine incorporates <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS Revenue Procedure 2025-32</a> and <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">Social Security Administration (SSA)</a> wage base limits, while our South Korea engines follow the <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener noreferrer">Korean Income Tax Act</a>, <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a> simple expense ratios, and <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">NHIS</a> contribution regulations.</p>
 
         <h2>3. Open Verification & Error Reporting</h2>
-        <p>Before each release, every tax formula is checked against an automated mathematical test suite covering bracket boundaries, statutory caps, and rounding rules. If you spot an edge case or statutory revision, please contact our team at <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a> or visit our <a href="/contact.html">Contact page</a>.</p>
+        <p>Before each release, every tax formula is checked against an automated mathematical test suite covering bracket boundaries, statutory caps, and rounding rules. Review our full six-stage verification process and scope boundaries on the <a href="/methodology/">Methodology page</a>, or report an edge case at <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a> via our <a href="/contact.html">Contact page</a>.</p>
+      </section>
+    `
+  },
+  {
+    route: "/methodology/",
+    lang: "en",
+    silo: "global",
+    kind: "policy",
+    title: "Methodology & Statutory Verification Pipeline | PayTaxHub",
+    description:
+      "How PayTaxHub verifies 2026 US, South Korea, and cross-border tax formulas against primary government statutes, automated probes, and explicit calculation scope exclusions.",
+    mainClass: "main-container content-article",
+    mainInner: `
+      <section class="content-section">
+        <h1>Methodology &amp; Statutory Verification Pipeline</h1>
+        <p>Last Verified · November 16, 2026 · Editorial &amp; Engineering Review by PayTaxHub Tax Formula Maintainers</p>
+        <p>Every tax rate, social contribution ceiling, deduction threshold, and rounding rule inside PayTaxHub is traced directly to published government legislation rather than third-party summaries or crowdsourced estimates.</p>
+
+        <h2>1. Six-Step Formula Verification Workflow</h2>
+        <p>Step 1 · Primary Statute Extraction: Constants are pulled exclusively from official tax authority publications such as <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS Revenue Procedures</a>, the <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">Social Security Administration</a>, <a href="https://www.gov.uk/" target="_blank" rel="noopener noreferrer">HMRC</a>, South Korea's <a href="https://www.law.go.kr/" target="_blank" rel="noopener noreferrer">National Law Information Center</a>, <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a>, and <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">NHIS</a>.</p>
+        <p>Step 2 · Written Specification Contract: Before any JavaScript engine changes ship, bracket tables, phase-out spans, and truncation rules are locked in an internal specification contract.</p>
+        <p>Step 3 · Deterministic Client-Side Modules: Calculations run in pure, side-effect-free JavaScript modules inside browser memory with zero server storage or hidden rounding approximations.</p>
+        <p>Step 4 · Statutory Rounding &amp; Threshold Edge Cases: Korean national and local taxes apply 10-KRW floor truncation under Article 47 of the State Finance Act, while US SE tax enforces the 0.9235 net-earnings multiplier and the $184,500 OASDI combined W-2 + 1099 cap.</p>
+        <p>Step 5 · Automated 16-Probe Regression Suite: Every deployment must pass automated boundary tests covering bracket jumps, 3.3% reverse gross-up checks, NHIS net-income thresholds, and ordinary-wage severance overrides.</p>
+        <p>Step 6 · Annual Statutory Cycle &amp; User Audits: Constants are audited every December and January when new tax-year schedules take effect, and reader-reported discrepancies are re-tested before deployment.</p>
+
+        <h2>2. Primary Statutory Authorities Used in 2026 Engines</h2>
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Jurisdiction / Tool</th>
+                <th>Primary Legal Authority</th>
+                <th>Key 2026 Parameters Enforced</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>US W-2 + 1099 &amp; 1040-ES</th>
+                <td>IRS Rev. Proc. 2025-32, IRC §199A, SSA 2026 Wage Base</td>
+                <td>$16,100 / $32,200 standard deduction, $184,500 OASDI cap, 20% QBI phase-out</td>
+              </tr>
+              <tr>
+                <th>South Korea N-Job &amp; 3.3%</th>
+                <td>Income Tax Act Art. 14, 47, 55, 127; State Finance Act Art. 47</td>
+                <td>6%–45% 8 brackets, 61.7%–86.0% simple expense ratios, 10-KRW truncation</td>
+              </tr>
+              <tr>
+                <th>Korea NHIS &amp; Expat 19%</th>
+                <td>NHIS Enforcement Decree Art. 41; RSTA Art. 18-2</td>
+                <td>KRW 20M net non-salary threshold, 7.09% + 12.95% LTC, 19% flat tax</td>
+              </tr>
+              <tr>
+                <th>Korea Severance Pay</th>
+                <td>Labor Standards Act Art. 2(2); Retirement Benefit Security Act</td>
+                <td>Automatic override when 1-day ordinary wage exceeds 3-month average wage</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. Explicit Scope Exclusions (What Is Not Modeled)</h2>
+        <p>To keep simulations transparent and fast, PayTaxHub intentionally excludes specialized filings that require full personal tax returns: US itemized Schedule A deductions, multi-state residency splits, capital gains, crypto events, AMT, tax-treaty exemptions, Korean double-entry bookkeeping deductions, and household-property regional NHIS assessments. Treat every figure as a planning estimate and confirm final filings via <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a>, <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">Hometax</a>, or a licensed CPA.</p>
       </section>
     `
   },

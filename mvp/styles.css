@@ -1096,3 +1096,28 @@ html[lang="en"] .simulator-grid > .panel-card:nth-child(2) .panel-title::after {
 .footer-links a:hover {
   color: var(--primary);
 }
+
+.footer-regions {
+  max-width: 1120px;
+  margin: 0.9rem auto 0;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+  font-size: 0.8rem;
+}
+
+.footer-regions a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-regions a:hover,
+.footer-regions a[aria-current="page"] {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
