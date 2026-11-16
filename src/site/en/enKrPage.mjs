@@ -121,7 +121,7 @@ export const enKrPage = {
         <div class="kpi-grid">
           <div id="kpiSettlementBox" class="kpi-box highlight-refund">
             <div class="kpi-label">May Final Tax Settlement</div>
-            <div id="resMaySettlement" class="kpi-value tabular-nums">- KRW 496,380 (Refund)</div>
+            <div id="resMaySettlement" class="kpi-value tabular-nums">- KRW 434,020 (Refund)</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Extra Monthly NHIS Surcharge</div>
@@ -133,7 +133,7 @@ export const enKrPage = {
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Net Freelance Take-Home</div>
-            <div id="resRealTakeHome" class="kpi-value tabular-nums">KRW 35,308,380</div>
+            <div id="resRealTakeHome" class="kpi-value tabular-nums">KRW 35,246,020</div>
           </div>
         </div>
 
@@ -145,7 +145,7 @@ export const enKrPage = {
           <div class="gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
             <div id="nhisGaugeFill" class="gauge-fill"></div>
           </div>
-          <p id="nhisGaugeCaption" class="gauge-caption">Safe margin remaining before extra NHIS surcharge.</p>
+          <p id="nhisGaugeCaption" class="gauge-caption">Safe margin: KRW 7,076,000 net income remaining before extra NHIS charge.</p>
         </div>
 
         <div tabindex="0" role="region" aria-label="Korean Tax Breakdown Table" class="data-table-wrapper">

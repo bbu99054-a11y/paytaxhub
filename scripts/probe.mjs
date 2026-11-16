@@ -194,16 +194,20 @@ if (!fs.existsSync(coreEnginePath)) {
     // PROBE-07: 프리랜서 3.3% 원천징수 양방향(세전->세후, 세후->세전 역산) 정확도 검증
     const fwd33 = calculateWithholding33({ amount: 1_000_000, direction: "gross_to_net" });
     const rev33 = calculateWithholding33({ amount: 967_000, direction: "net_to_gross" });
+    const rev1M = calculateWithholding33({ amount: 1_000_000, direction: "net_to_gross" });
+    const rev100k = calculateWithholding33({ amount: 100_000, direction: "net_to_gross" });
     assert(
       "PROBE-07",
-      "3.3% 원천징수 정방향(100만 -> 실수령 96.7만) 및 역산(실수령 96.7만 -> 계약금 100만) 일치",
+      "3.3% 원천징수 정방향(100만 -> 96.7만) 및 임의 실수령액 역산(96.7만/100만/10만) 0원 오차",
       fwd33.netPayoutAmount === 967_000 &&
         fwd33.incomeTax30 === 30_000 &&
         fwd33.localTax03 === 3_000 &&
-        rev33.grossContractAmount === 1_000_000,
-      `정방향 실수령: ${fwd33.netPayoutAmount}, 역방향 계약금: ${rev33.grossContractAmount}`,
+        rev33.grossContractAmount === 1_000_000 &&
+        rev1M.netPayoutAmount === 1_000_000 &&
+        rev100k.netPayoutAmount === 100_000,
+      `정방향 실수령: ${fwd33.netPayoutAmount}, 967k->${rev33.grossContractAmount}, 1M->${rev1M.grossContractAmount}(실수령:${rev1M.netPayoutAmount}), 100k->${rev100k.grossContractAmount}(실수령:${rev100k.netPayoutAmount})`,
       1_000_000,
-      rev33.grossContractAmount,
+      rev1M.netPayoutAmount,
       "SPEC.md 2.2항 3.3% 정방향 공제 및 세후 실수령액 기준 역산 수식을 확인하세요."
     );
 
@@ -398,6 +402,34 @@ if (!fs.existsSync(coreEnginePath)) {
       false,
       hasHangulInEn,
       "Lesson 14: locale === 'en'일 때 마크다운과 CSV에 한글이 단 한 글자도 포함되지 않아야 합니다."
+    );
+
+    // PROBE-16: 한국어(/ko-kr/) 및 영문 한국(/en-kr/) 정적 SSR 초기 수치와 코어 엔진 산출값 정합성 검증
+    const koDefaultSim = simulateSideJobTax({
+      annualSalaryGross: 50_000_000,
+      sideAnnualRevenueGross: 15_000_000,
+      category: "it_creator",
+      dependentsCount: 1,
+      isWithheld33: true,
+      locale: "ko"
+    });
+    const koHtml = fs.readFileSync(path.join(rootDir, "mvp", "ko-kr", "index.html"), "utf-8");
+    const enKrHtml = fs.readFileSync(path.join(rootDir, "mvp", "en-kr", "korea-freelance-tax", "index.html"), "utf-8");
+    const koExpectedSettlement = `${Math.abs(koDefaultSim.mayFinalSettlementTax).toLocaleString("ko-KR")}원 추가 납부`;
+    const koExpectedTakeHome = `${koDefaultSim.realNetSideTakeHome.toLocaleString("ko-KR")}원`;
+    const enKrExpectedSettlement = `- KRW ${Math.abs(enKrSim.mayFinalSettlementTax).toLocaleString("en-US")} (Refund)`;
+    const enKrExpectedTakeHome = `KRW ${enKrSim.realNetSideTakeHome.toLocaleString("en-US")}`;
+    assert(
+      "PROBE-16",
+      "/ko-kr/ 및 /en-kr/ 초기 SSR HTML KPI 수치가 taxEngine 기본 계산 결과와 일치",
+      koHtml.includes(`>${koExpectedSettlement}<`) &&
+        koHtml.includes(`>${koExpectedTakeHome}<`) &&
+        enKrHtml.includes(`>${enKrExpectedSettlement}<`) &&
+        enKrHtml.includes(`>${enKrExpectedTakeHome}<`),
+      `KO: ${koExpectedSettlement} / ${koExpectedTakeHome} | EN-KR: ${enKrExpectedSettlement} / ${enKrExpectedTakeHome}`,
+      true,
+      koHtml.includes(koExpectedSettlement) && enKrHtml.includes(enKrExpectedSettlement),
+      "src/site/ko/koPages.json과 src/site/en/enKrPage.mjs의 초기 HTML KPI 수치를 엔진 결과와 맞춘 뒤 npm run build를 실행하세요."
     );
   } catch (err) {
     assert(

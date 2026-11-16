@@ -346,11 +346,23 @@ export function simulateSideJobTax(rawInput = {}) {
   };
 }
 
+function computeNetAfterWithholding33(gross) {
+  const incomeTax30 = truncateWon(gross * 0.03);
+  const localTax03 = truncateWon(gross * 0.003);
+  const totalWithheld33 = incomeTax30 + localTax03;
+  return {
+    incomeTax30,
+    localTax03,
+    totalWithheld33,
+    netPayoutAmount: Math.max(0, gross - totalWithheld33)
+  };
+}
+
 /**
  * 프리랜서 3.3% 원천징수 세전 <-> 세후 양방향 역산기
  */
 export function calculateWithholding33({ amount = 0, direction = "gross_to_net" } = {}) {
-  const val = Math.max(0, Number(amount) || 0);
+  const val = Math.max(0, Math.round(Number(amount) || 0));
   if (val === 0) {
     return {
       grossContractAmount: 0,
@@ -363,13 +375,36 @@ export function calculateWithholding33({ amount = 0, direction = "gross_to_net" 
 
   let grossContractAmount = val;
   if (direction === "net_to_gross") {
-    grossContractAmount = Math.round(val / 0.967);
+    // 10원 미만 절사 규칙 때문에 단순 /0.967 반올림은 최대 ±18원 오차가 발생할 수 있어 근접 탐색으로 보정합니다.
+    const approx = Math.round(val / 0.967);
+    if (computeNetAfterWithholding33(approx).netPayoutAmount === val) {
+      grossContractAmount = approx;
+    } else {
+      let best = approx;
+      let bestDiff = Infinity;
+      for (let delta = 1; delta <= 30; delta++) {
+        for (const candidate of [approx - delta, approx + delta]) {
+          if (candidate < 0) continue;
+          const net = computeNetAfterWithholding33(candidate).netPayoutAmount;
+          if (net === val) {
+            grossContractAmount = candidate;
+            bestDiff = 0;
+            break;
+          }
+          const diff = net - val;
+          if (diff >= 0 && diff < bestDiff) {
+            bestDiff = diff;
+            best = candidate;
+          }
+        }
+        if (bestDiff === 0) break;
+      }
+      if (bestDiff !== 0) grossContractAmount = best;
+    }
   }
 
-  const incomeTax30 = truncateWon(grossContractAmount * 0.03);
-  const localTax03 = truncateWon(grossContractAmount * 0.003);
-  const totalWithheld33 = incomeTax30 + localTax03;
-  const netPayoutAmount = Math.max(0, grossContractAmount - totalWithheld33);
+  const { incomeTax30, localTax03, totalWithheld33, netPayoutAmount } =
+    computeNetAfterWithholding33(grossContractAmount);
 
   return {
     grossContractAmount,

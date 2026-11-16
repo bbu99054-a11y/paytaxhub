@@ -40,7 +40,8 @@
     { "source": "/severance", "destination": "/ko-kr/severance/", "permanent": true },
     { "source": "/guides/", "destination": "/ko-kr/guides/", "permanent": true },
     { "source": "/guides", "destination": "/ko-kr/guides/", "permanent": true },
-    { "source": "/guides/:path*", "destination": "/ko-kr/guides/:path*", "permanent": true },
+    { "source": "/guides/:slug/", "destination": "/ko-kr/guides/:slug/", "permanent": true },
+    { "source": "/guides/:slug", "destination": "/ko-kr/guides/:slug/", "permanent": true },
     { "source": "/en/korea-freelance-tax/", "destination": "/en-kr/korea-freelance-tax/", "permanent": true },
     { "source": "/en/korea-freelance-tax", "destination": "/en-kr/korea-freelance-tax/", "permanent": true }
   ],
