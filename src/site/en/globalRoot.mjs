@@ -228,7 +228,7 @@ export const globalRootPage = {
                 <td>HMRC (Reference Model)</td>
                 <td>£12,570 Personal Allowance</td>
                 <td>20%/40%/45% Income Tax + Class 4 NIC (6% / 2%)</td>
-                <td>Benchmark Active (Full Hub Planned)</td>
+                <td>Reference Model (2026 HMRC Rates)</td>
               </tr>
             </tbody>
           </table>
@@ -270,6 +270,14 @@ export const globalRootPage = {
           <a href="/en-kr/korea-freelance-tax/" class="mesh-card">
             <div class="mesh-card-title">Korea 3.3% Freelance &amp; 19% Flat Tax</div>
             <p class="mesh-card-desc">Dedicated English simulator for foreign residents, E-2/F-visa contractors, and digital nomads in Korea.</p>
+          </a>
+          <a href="/ko-kr/" class="mesh-card">
+            <div class="mesh-card-title">Korea Tax Hub (한국어 · KO-KR)</div>
+            <p class="mesh-card-desc">Korean-language simulators for N-job progressive tax, NHIS KRW 20M threshold, 3.3% refund, and severance pay.</p>
+          </a>
+          <a href="/methodology/" class="mesh-card">
+            <div class="mesh-card-title">2026 Calculation Methodology</div>
+            <p class="mesh-card-desc">Statutory brackets, social insurance caps, truncation rules, and official government data sources.</p>
           </a>
         </div>
       </section>

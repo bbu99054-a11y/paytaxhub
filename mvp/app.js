@@ -162,6 +162,25 @@ function triggerCsvDownload(csvText, filename) {
   document.body.removeChild(link);
 }
 
+function closeMobileNavMenu() {
+  const nav = document.getElementById("primary-nav");
+  const btn = document.querySelector(".nav-toggle");
+  if (!nav || !btn) return;
+  nav.classList.remove("is-open");
+  btn.setAttribute("aria-expanded", "false");
+}
+
+function closeRegionMenu() {
+  const trigger = document.querySelector(".region-trigger");
+  const menu = document.getElementById("region-menu");
+  if (!trigger || !menu) return;
+  if (typeof menu.hidePopover === "function" && menu.matches(":popover-open")) {
+    menu.hidePopover();
+  }
+  menu.classList.remove("is-open");
+  trigger.setAttribute("aria-expanded", "false");
+}
+
 /**
  * Region Switcher Popover (native Popover + Anchor Positioning fallback)
  */
@@ -175,6 +194,7 @@ function initRegionSwitcher() {
     menu.removeAttribute("popover");
     trigger.addEventListener("click", () => {
       const next = !menu.classList.contains("is-open");
+      if (next) closeMobileNavMenu();
       menu.classList.toggle("is-open", next);
       trigger.setAttribute("aria-expanded", String(next));
     });
@@ -189,6 +209,7 @@ function initRegionSwitcher() {
 
   menu.addEventListener("toggle", (event) => {
     const isOpen = event.newState === "open";
+    if (isOpen) closeMobileNavMenu();
     trigger.setAttribute("aria-expanded", String(isOpen));
     if (isOpen && !CSS.supports("position-area", "block-end")) {
       const rect = trigger.getBoundingClientRect();
@@ -198,6 +219,40 @@ function initRegionSwitcher() {
       menu.style.left = `${Math.round(left)}px`;
       menu.style.right = "auto";
     }
+  });
+}
+
+/**
+ * Mobile Hamburger Navigation Menu (<= 860px)
+ */
+function initMobileNavMenu() {
+  const btn = document.querySelector(".nav-toggle");
+  const nav = document.getElementById("primary-nav");
+  if (!btn || !nav) return;
+
+  btn.addEventListener("click", () => {
+    const next = !nav.classList.contains("is-open");
+    if (next) closeRegionMenu();
+    nav.classList.toggle("is-open", next);
+    btn.setAttribute("aria-expanded", String(next));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !nav.contains(e.target)) {
+      closeMobileNavMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("is-open")) {
+      closeMobileNavMenu();
+      btn.focus();
+    }
+  });
+
+  const desktopQuery = window.matchMedia("(min-width: 861px)");
+  desktopQuery.addEventListener("change", (e) => {
+    if (e.matches) closeMobileNavMenu();
   });
 }
 
@@ -1002,6 +1057,7 @@ function initGuideGenericViralLoop() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initRegionSwitcher();
+  initMobileNavMenu();
   initGlobalRatePage();
   initUsSideHustlePage();
   initUsHourlyPage();

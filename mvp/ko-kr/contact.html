@@ -21,21 +21,29 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="/ko-kr/" class="brand-logo">PayTaxHub 한국</a>
-      <nav class="route-nav" aria-label="주요 계산기 이동">
+      <nav id="primary-nav" class="route-nav" aria-label="주요 계산기 이동">
         <a href="/ko-kr/">통합 시뮬레이터</a>
         <a href="/ko-kr/health-insurance/">건보료 2,000만 판독기</a>
         <a href="/ko-kr/33-tax/">3.3% 환급 역산기</a>
         <a href="/ko-kr/severance/">퇴직금 통상임금 비교</a>
         <a href="/ko-kr/guides/">실전 세무 가이드</a>
+        <a href="/ko-kr/methodology/">산출 방법론</a>
       </nav>
-      <div class="region-switcher">
-        <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">국가·언어 ▾</button>
-        <ul id="region-menu" class="region-popover" popover="auto">
+      <div class="header-actions">
+        <div class="region-switcher">
+          <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">국가·언어 ▾</button>
+          <ul id="region-menu" class="region-popover" popover="auto">
           <li><a href="/">Global (EN)</a></li>
           <li><a href="/en-us/">United States (EN-US)</a></li>
           <li><a href="/en-kr/korea-freelance-tax/">Korea Expat (EN-KR)</a></li>
           <li><a href="/ko-kr/" aria-current="true">대한민국 (KO-KR)</a></li>
-        </ul>
+          </ul>
+        </div>
+        <button type="button" class="nav-toggle" aria-controls="primary-nav" aria-expanded="false" aria-label="전체 메뉴 열기">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -76,5 +84,6 @@
       <a href="/ko-kr/">대한민국 (KO-KR)</a>
     </div>
   </footer>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -32,10 +32,10 @@ const NAV_CONFIG = {
     navAria: "Global Navigation",
     links: [
       { label: "Global Rate Hub", href: "/" },
-      { label: "US 1099 Tax", href: "/en-us/" },
-      { label: "US Hourly Rate", href: "/en-us/1099-hourly-rate/" },
-      { label: "US Guides", href: "/en-us/guides/" },
-      { label: "Korea 3.3% (EN)", href: "/en-kr/korea-freelance-tax/" }
+      { label: "US Tax Hub", href: "/en-us/" },
+      { label: "Korea Tax (EN)", href: "/en-kr/korea-freelance-tax/" },
+      { label: "대한민국 (KR)", href: "/ko-kr/" },
+      { label: "Methodology", href: "/methodology/" }
     ]
   },
   "en-us": {
@@ -46,6 +46,7 @@ const NAV_CONFIG = {
       { label: "W-2 + 1099 Tax", href: "/en-us/" },
       { label: "1099 Hourly Rate", href: "/en-us/1099-hourly-rate/" },
       { label: "US Tax Guides", href: "/en-us/guides/" },
+      { label: "Methodology", href: "/methodology/" },
       { label: "Global Hub", href: "/" }
     ]
   },
@@ -55,9 +56,9 @@ const NAV_CONFIG = {
     navAria: "Korea Expat Tax Navigation",
     links: [
       { label: "Korea 3.3% & 19% Flat", href: "/en-kr/korea-freelance-tax/" },
-      { label: "Global Rate Hub", href: "/" },
-      { label: "US 1099 Tax", href: "/en-us/" },
-      { label: "US Guides", href: "/en-us/guides/" }
+      { label: "Korea Hub (KR)", href: "/ko-kr/" },
+      { label: "Methodology", href: "/methodology/" },
+      { label: "Global Rate Hub", href: "/" }
     ]
   },
   "ko-kr": {
@@ -69,7 +70,8 @@ const NAV_CONFIG = {
       { label: "건보료 2,000만 판독기", href: "/ko-kr/health-insurance/" },
       { label: "3.3% 환급 역산기", href: "/ko-kr/33-tax/" },
       { label: "퇴직금 통상임금 비교", href: "/ko-kr/severance/" },
-      { label: "실전 세무 가이드", href: "/ko-kr/guides/" }
+      { label: "실전 세무 가이드", href: "/ko-kr/guides/" },
+      { label: "산출 방법론", href: "/ko-kr/methodology/" }
     ]
   }
 };
@@ -110,18 +112,26 @@ function buildHeader(page) {
   }).join("\n");
 
   const regionBtnLabel = page.silo === "ko-kr" ? "국가·언어" : "Region";
+  const navToggleLabel = page.silo === "ko-kr" ? "전체 메뉴 열기" : "Toggle navigation menu";
 
   return `  <header class="site-header">
     <div class="header-inner">
       <a href="${cfg.brandHref}" class="brand-logo">${cfg.brandLabel}</a>
-      <nav class="route-nav" aria-label="${cfg.navAria}">
+      <nav id="primary-nav" class="route-nav" aria-label="${cfg.navAria}">
 ${navLinksHtml}
       </nav>
-      <div class="region-switcher">
-        <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">${regionBtnLabel} ▾</button>
-        <ul id="region-menu" class="region-popover" popover="auto">
+      <div class="header-actions">
+        <div class="region-switcher">
+          <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">${regionBtnLabel} ▾</button>
+          <ul id="region-menu" class="region-popover" popover="auto">
 ${regionItemsHtml}
-        </ul>
+          </ul>
+        </div>
+        <button type="button" class="nav-toggle" aria-controls="primary-nav" aria-expanded="false" aria-label="${navToggleLabel}">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>`;
@@ -178,8 +188,7 @@ function renderHtml(page) {
         .map((l) => "  " + l)
         .join("\n")}\n  </script>`
     : "";
-  const scriptBlock =
-    page.kind === "policy" ? "" : '\n  <script type="module" src="/app.js"></script>';
+  const scriptBlock = '\n  <script type="module" src="/app.js"></script>';
 
   return `<!DOCTYPE html>
 <html lang="${page.lang}">
