@@ -12,10 +12,19 @@
   <meta property="og:description" content="본업 연봉과 3.3% 프리랜서·유튜브·외주 부업 매출을 합산했을 때 5월 종합소득세 추가 납부·환급액과 건강보험료 보수외 소득 2,000만 원 초과 여부를 서버 전송 없이 즉시 계산합니다.">
   <meta property="og:url" content="https://paytaxhub.com/ko-kr/">
   <meta property="og:site_name" content="PayTaxHub">
+  <meta property="og:image" content="https://paytaxhub.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="직장인 N잡·부업 합산 종합소득세 & 건보료 임계점 시뮬레이터 (2026)">
+  <meta name="twitter:description" content="본업 연봉과 3.3% 프리랜서·유튜브·외주 부업 매출을 합산했을 때 5월 종합소득세 추가 납부·환급액과 건강보험료 보수외 소득 2,000만 원 초과 여부를 서버 전송 없이 즉시 계산합니다.">
+  <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="https://paytaxhub.com/ko-kr/">
   <link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/">
   <link rel="stylesheet" href="/styles.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2ZXZLXMC13"></script>
+  <script src="/ga-init.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3734423172731921" crossorigin="anonymous"></script>
   <script type="application/ld+json">
   {
@@ -104,7 +113,7 @@
     </section>
 
     <section class="aeo-summary-box" aria-label="핵심 요약">
-      <p>직장인이 본업 외에 3.3% 프리랜서·크리에이터·외주 부수입을 올릴 경우, 매년 5월 종합소득세 신고 시 본업 근로소득 과세표준과 필요경비를 뺀 부업 소득금액을 합산하여 6%에서 45%의 누진세율로 정산합니다. 이때 기납부한 3.3% 원천징수세액과의 차액만 납부하거나 환급받으며, 부업 순소득이 연 2,000만 원을 초과할 때만 초과분에 대해 월 7.09%의 건강보험료가 자택으로 별도 고지됩니다.</p>
+      <p>직장인이 본업 외에 3.3% 프리랜서·크리에이터·외주 부수입을 올릴 경우, 매년 5월 종합소득세 신고 시 본업 근로소득 과세표준과 필요경비를 뺀 부업 소득금액을 합산하여 6%에서 45%의 누진세율로 정산합니다. 이때 기납부한 3.3% 원천징수세액과의 차액만 납부하거나 환급받으며, 부업 순소득이 연 2,000만 원을 초과할 때만 초과분에 대해 월 7.19%의 건강보험료(장기요양보험료 13.14% 별도)가 자택으로 별도 고지됩니다.</p>
     </section>
 
     <section class="simulator-grid" aria-label="실시간 세액 시뮬레이터">
@@ -141,7 +150,13 @@
             <option value="lecturer_writer">강사·원고료·자문·번역 프리랜서 (경비율 61.7%)</option>
             <option value="delivery_rider">배달·대리운전·운송용역 (경비율 79.4%)</option>
             <option value="ecommerce_resell">스마트스토어·오픈마켓 도소매 (경비율 86.0%)</option>
+            <option value="custom">직접 필요경비율 입력 (기준경비율·장부 %)</option>
           </select>
+        </div>
+
+        <div class="form-group" id="customExpenseGroup" hidden>
+          <label for="customExpenseInput">직접 필요경비율 입력 (%)</label>
+          <input type="number" inputmode="decimal" id="customExpenseInput" class="input-control tabular-nums" value="60.0" min="0" max="95" step="0.1" placeholder="0~95 범위의 필요경비율을 입력하세요">
         </div>
 
         <div class="form-group">
@@ -217,15 +232,15 @@
     <article class="content-article">
       <section class="content-section step-guide">
         <h2>초보자 3단계 사용 가이드 · 본업과 부업 합산 세액 읽는 법</h2>
-        <p>기존 포털의 급여 계산기는 근로소득만 단독으로 계산하고, 일반 프리랜서 계산기는 본업 연봉을 무시한 채 3.3%만 빼주더라고요. 직장인이 N잡으로 돈을 벌 때 실제로 5월에 얼마를 더 내거나 돌려받는지는 아래 3단계 순서로 확인하면 가장 정확합니다.</p>
-        <p>Step 1 · 원천징수영수증 또는 연봉계약서상의 본업 세전 연봉을 입력합니다. 본업 연봉에서 소득세법 제47조에 따른 근로소득공제(최대 2,000만 원 한도)와 기본 인적공제를 차감해 본업 단독 과세표준이 먼저 산출되거든요.</p>
+        <p>기존 포털의 급여 계산기는 근로소득만 단독으로 계산하고, 일반 프리랜서 계산기는 본업 연봉을 무시한 채 3.3%만 단순 공제해 왔습니다. 직장인이 N잡으로 돈을 벌 때 실제로 5월에 얼마를 더 내거나 돌려받는지는 아래 3단계 순서로 확인하면 가장 정확합니다.</p>
+        <p>Step 1 · 원천징수영수증 또는 연봉계약서상의 본업 세전 연봉을 입력합니다. 본업 연봉에서 소득세법 제47조에 따른 근로소득공제(최대 2,000만 원 한도)와 기본 인적공제를 차감해 본업 단독 과세표준이 먼저 산출됩니다.</p>
         <p>Step 2 · 1년 동안 입금받은 부업의 세전 총매출과 본인 업종에 맞는 단순경비율을 고릅니다. 이때 총매출 전체에 세금이 매겨지는 것이 아니라 업종별 필요경비(61.7% ~ 86.0%)를 뺀 나머지 순소득(사업소득금액)만 본업 과세표준에 더해지는 구조인 셈이죠.</p>
         <p>Step 3 · 우측 결과 카드에서 합산 한계세율 상승 여부와 5월 최종 정산액을 확인하고, 하단의 공유 링크나 마크다운 복사 버튼으로 노션 가계부나 세무 상담 노트에 즉시 기록해 두세요.</p>
       </section>
 
       <section class="content-section">
         <h2>2026 귀속 종합소득세 8단계 과세표준 및 합산 누진공제 실측표</h2>
-        <p>소득세법 제55조 제1항에 따른 종합소득 과세표준 구간표입니다. 본업 근로소득 과세표준 위에 부업 소득금액이 얹어질 때 어느 세율 구간에 걸리는지가 5월 추가 납부 세액을 좌우하거든요.</p>
+        <p>소득세법 제55조 제1항에 따른 종합소득 과세표준 구간표입니다. 본업 근로소득 과세표준 위에 부업 소득금액이 얹어질 때 어느 세율 구간에 걸리는지가 5월 추가 납부 세액을 좌우합니다.</p>
         <div class="data-table-wrapper">
           <table class="data-table">
             <thead>
@@ -337,12 +352,12 @@
                 <td>21,540,000원</td>
                 <td>1,980,000원</td>
                 <td>+3,706,560원 추가 납부</td>
-                <td>10,260원 (초과분 부과)</td>
+                <td>10,430원 (초과분 부과)</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>부업 매출이 연 6,000만 원에 도달해도 단순경비율 64.1%가 인정되는 구간이라면 부업 순소득은 2,154만 원으로 계산됩니다. 이때 건보료 기준선인 2,000만 원을 초과한 154만 원에 대해서만 월할 건강보험료가 매겨지므로 실제 월 추가 건보료 부담은 10,260원에 불과하거든요.</p>
+        <p>부업 매출이 연 6,000만 원에 도달해도 단순경비율 64.1%가 인정되는 구간이라면 부업 순소득은 2,154만 원으로 계산됩니다. 이때 건보료 기준선인 2,000만 원을 초과한 154만 원에 대해서만 월할 건강보험료가 매겨지므로 실제 월 추가 건보료 부담은 10,430원 수준에 불과합니다.</p>
       </section>
 
       <section class="content-section faq-accordion-section">
@@ -353,7 +368,7 @@
         </details>
         <details>
           <summary>Q2. 단순경비율은 모든 부업 직장인에게 무조건 적용되나요?</summary>
-          <p>직전 연도 부업 수입금액이 업종별 기준금액(인적용역·크리에이터 2,400만 원, 도소매 6,000만 원, 신규 개업 시 당해 연도 3,600만 원 미만 등) 이하일 때 단순경비율이 적용돼요. 해당 기준을 초과하면 기준경비율 대상자가 되어 주요경비(매입비·임차료·인건비) 증빙을 직접 반영해야 세금 부담을 낮출 수 있습니다.</p>
+          <p>직전 연도 부업 수입금액이 업종별 기준금액(인적용역·크리에이터 2,400만 원, 도소매 6,000만 원, 신규 개업 시 당해 연도 3,600만 원 미만 등) 이하일 때 단순경비율이 적용됩니다. 해당 기준을 초과하면 기준경비율 대상자가 되어 주요경비(매입비·임차료·인건비) 증빙을 직접 반영해야 세금 부담을 낮출 수 있습니다.</p>
         </details>
         <details>
           <summary>Q3. 국고금관리법 단수 계산 때문에 다른 계산기와 1~9원 차이가 나는 이유는 무엇인가요?</summary>

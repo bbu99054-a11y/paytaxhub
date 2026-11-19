@@ -1,12 +1,13 @@
 {
-  "name": "njob-tax-harness",
-  "version": "2.0.0",
-  "description": "Korea Side-Job & Freelance (3.3%) Combined Income Tax & NHIS Simulator with Google Research Harness² (Propose-Probe-Compose) Quality Gate",
+  "name": "paytaxhub",
+  "version": "3.0.0",
+  "description": "PayTaxHub 100% Client-Side Multi-Region Tax & Freelance Income Web Tool Suite",
   "main": "mvp/app.js",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/probe.mjs && node scripts/audit.mjs && node scripts/similarity.mjs",
+    "test:verbose": "node scripts/probe.mjs --verbose && node scripts/audit.mjs --verbose && node scripts/similarity.mjs --verbose",
     "verify": "npm test",
     "probe": "node scripts/probe.mjs",
     "audit": "node scripts/audit.mjs",

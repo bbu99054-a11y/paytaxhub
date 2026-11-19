@@ -1,9 +1,9 @@
 /**
- * [HARNESS² CORE ENGINE - google-research/harness2 (arXiv:2610.14224)]
- * Implements the open-source Propose-Probe-Compose loop & Behavioral Contrast verifier:
- * 1. Structured failure emission (.agent/failures.json) with law/contract remediation hints.
- * 2. Execution trajectory contrast (.agent/trace_history.json) detecting regressions and delta improvements across runs.
- * 3. Deterministic numerical assertions (exact Korean Won truncation) & 2-gram Jaccard Uniqueness engine.
+ * PayTaxHub Verification Harness Helpers
+ * - Lightweight regression contrast via .agent/.last_run.json (untracked, ~300B)
+ * - Structured failure emission to .agent/failures.json on errors only
+ * - Quiet-first CLI output (--verbose / -v / HARNESS_VERBOSE=1 for full logs)
+ * - Route manifest loader (.agent/route_manifest.json) & multilingual 2-gram Jaccard engine
  */
 
 import fs from "node:fs";
@@ -12,12 +12,37 @@ import path from "node:path";
 const rootDir = process.cwd();
 const agentDir = path.join(rootDir, ".agent");
 const failuresPath = path.join(agentDir, "failures.json");
-const traceHistoryPath = path.join(agentDir, "trace_history.json");
+const lastRunPath = path.join(agentDir, ".last_run.json");
+const manifestPath = path.join(agentDir, "route_manifest.json");
+
+export function isVerboseMode() {
+  return (
+    process.argv.includes("--verbose") ||
+    process.argv.includes("-v") ||
+    process.env.HARNESS_VERBOSE === "1"
+  );
+}
 
 function ensureAgentDir() {
   if (!fs.existsSync(agentDir)) {
     fs.mkdirSync(agentDir, { recursive: true });
   }
+}
+
+export function loadRouteManifest() {
+  if (!fs.existsSync(manifestPath)) {
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+export function saveRouteManifest(manifest) {
+  ensureAgentDir();
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), "utf-8");
 }
 
 export function loadFailures() {
@@ -31,59 +56,50 @@ export function loadFailures() {
   }
 }
 
-export function loadTraceHistory() {
-  if (!fs.existsSync(traceHistoryPath)) {
-    return { runs: [] };
+function loadLastRuns() {
+  if (!fs.existsSync(lastRunPath)) {
+    return {};
   }
   try {
-    return JSON.parse(fs.readFileSync(traceHistoryPath, "utf-8"));
+    return JSON.parse(fs.readFileSync(lastRunPath, "utf-8"));
   } catch {
-    return { runs: [] };
+    return {};
   }
 }
 
 /**
- * [Harness² Behavioral Contrast]
- * Compares the current gate execution trace against the previous run in .agent/trace_history.json
- * to identify resolved tests, newly introduced regressions, and persistent failures.
+ * Compares the current gate execution against the previous run in .agent/.last_run.json
+ * without storing thousands of redundant passedIds.
  */
 export function recordBehavioralContrast(gate, passedIds = [], failedItems = []) {
   ensureAgentDir();
-  const history = loadTraceHistory();
-  const previousGateRuns = history.runs.filter((r) => r.gate === gate);
-  const lastRun = previousGateRuns.length > 0 ? previousGateRuns[previousGateRuns.length - 1] : null;
+  const lastRuns = loadLastRuns();
+  const prev = lastRuns[gate] || null;
 
   const currentFailedIds = failedItems.map((f) => f.testId);
+  const passedSet = new Set(passedIds);
   let resolvedSinceLastRun = [];
   let newlyRegressed = [];
 
-  if (lastRun) {
-    const prevFailedSet = new Set(lastRun.failedIds || []);
-    const prevPassedSet = new Set(lastRun.passedIds || []);
-    resolvedSinceLastRun = passedIds.filter((id) => prevFailedSet.has(id));
-    newlyRegressed = currentFailedIds.filter((id) => prevPassedSet.has(id));
+  if (prev) {
+    const prevFailedSet = new Set(prev.failedIds || []);
+    resolvedSinceLastRun = [...prevFailedSet].filter((id) => passedSet.has(id));
+    newlyRegressed = currentFailedIds.filter((id) => !prevFailedSet.has(id));
   }
 
-  const runRecord = {
+  lastRuns[gate] = {
     timestamp: new Date().toISOString(),
-    gate,
     passedCount: passedIds.length,
     failedCount: currentFailedIds.length,
-    passedIds,
-    failedIds: currentFailedIds,
-    behavioralContrast: {
-      resolvedSinceLastRun,
-      newlyRegressed
-    }
+    failedIds: currentFailedIds
   };
 
-  history.runs = [...history.runs.slice(-19), runRecord];
-  fs.writeFileSync(traceHistoryPath, JSON.stringify(history, null, 2), "utf-8");
-  return runRecord.behavioralContrast;
+  fs.writeFileSync(lastRunPath, JSON.stringify(lastRuns, null, 2), "utf-8");
+  return { resolvedSinceLastRun, newlyRegressed };
 }
 
 /**
- * Synchronizes gate failures to .agent/failures.json and runs Behavioral Contrast.
+ * Synchronizes gate failures to .agent/failures.json and records regression contrast.
  */
 export function saveGateResult(gate, gateFailures, passedIds = []) {
   const contrast = recordBehavioralContrast(gate, passedIds, gateFailures);
@@ -104,7 +120,7 @@ export function saveGateResult(gate, gateFailures, passedIds = []) {
 
   ensureAgentDir();
   const payload = {
-    harnessVersion: "Harness2-2026.2",
+    harnessVersion: "PayTaxHub-v3",
     timestamp: new Date().toISOString(),
     totalFailed: combinedFailures.length,
     behavioralContrast: contrast,
@@ -132,8 +148,8 @@ export function computeNumericDiff(expected, actual) {
 
 /**
  * 다국어 2-gram 셔블 생성기 (pSEO 고유율 검증용)
- * - 한글 어절: 기존 2음절 문자 바이그램 유지 (형태소 밀도 보존)
- * - 영문·라틴 단어: 2단어 바이그램(word 2-gram) 적용 (26자 알파벳 중복 착시 제거)
+ * - 한글 어절: 2음절 문자 바이그램
+ * - 영문·라틴 단어: 2단어 바이그램(word 2-gram)
  */
 export function getKoreanBigrams(text) {
   const clean = text

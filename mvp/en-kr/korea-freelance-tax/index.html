@@ -5,16 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
   <title>Korea 3.3% Freelance Tax, May Refund & 19% Flat Tax Simulator (2026)</title>
-  <meta name="description" content="2026 Korean tax simulator built for foreign residents, E-2/F-visa instructors, and remote contractors. Calculate May 3.3% refunds, KRW 20M NHIS surcharges, and the 19% Foreigner Flat Tax option.">
+  <meta name="description" content="2026 Korean tax simulator for foreign residents, E-2/F-visa contractors, and freelancers. Model 3.3% May refunds, 7.19% NHIS, and 19% flat tax.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Korea 3.3% Freelance Tax, May Refund & 19% Flat Tax Simulator (2026)">
-  <meta property="og:description" content="2026 Korean tax simulator built for foreign residents, E-2/F-visa instructors, and remote contractors. Calculate May 3.3% refunds, KRW 20M NHIS surcharges, and the 19% Foreigner Flat Tax option.">
+  <meta property="og:description" content="2026 Korean tax simulator for foreign residents, E-2/F-visa contractors, and freelancers. Model 3.3% May refunds, 7.19% NHIS, and 19% flat tax.">
   <meta property="og:url" content="https://paytaxhub.com/en-kr/korea-freelance-tax/">
   <meta property="og:site_name" content="PayTaxHub">
+  <meta property="og:image" content="https://paytaxhub.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Korea 3.3% Freelance Tax, May Refund & 19% Flat Tax Simulator (2026)">
+  <meta name="twitter:description" content="2026 Korean tax simulator for foreign residents, E-2/F-visa contractors, and freelancers. Model 3.3% May refunds, 7.19% NHIS, and 19% flat tax.">
+  <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="https://paytaxhub.com/en-kr/korea-freelance-tax/">
   <link rel="alternate" hreflang="en" href="https://paytaxhub.com/en-kr/korea-freelance-tax/">
   <link rel="stylesheet" href="/styles.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2ZXZLXMC13"></script>
+  <script src="/ga-init.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3734423172731921" crossorigin="anonymous"></script>
   <script type="application/ld+json">
   {
@@ -56,7 +65,7 @@
             "name": "When does extra National Health Insurance (NHIS) apply to freelance income?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Workplace NHIS subscribers only face an extra monthly surcharge if annual net non-salary income after deducting expenses exceeds KRW 20,000,000. The 7.09% health insurance and 12.95% long-term care surcharge apply strictly to the amount above KRW 20,000,000."
+              "text": "Workplace NHIS subscribers only face an extra monthly surcharge if annual net non-salary income after deducting expenses exceeds KRW 20,000,000. Under 2026 statutory rates, the 7.19% health insurance and 13.14% long-term care surcharge apply strictly to the amount above KRW 20,000,000."
             }
           }
         ]
@@ -139,7 +148,13 @@
             <option value="it_creator" selected>IT Developer / Content Creator / Designer (64.1%)</option>
             <option value="delivery_rider">Delivery / Courier / Mobility Contractor (79.4%)</option>
             <option value="ecommerce_resell">E-Commerce / Online Retail Seller (86.0%)</option>
+            <option value="custom">Custom Expense Ratio (%)</option>
           </select>
+        </div>
+
+        <div class="form-group" id="customExpenseGroup" hidden>
+          <label for="customExpenseInput">Custom Deductible Expense Ratio (%)</label>
+          <input type="number" inputmode="decimal" id="customExpenseInput" class="input-control tabular-nums" value="60.0" min="0" max="95" step="0.1">
         </div>
 
         <div class="form-group">
@@ -271,7 +286,7 @@
         </details>
         <details>
           <summary>Q2. Does this calculator include National Pension (NPS) contributions?</summary>
-          <p>No. National Pension (9% total, split 4.5% employee / 4.5% employer for workplace subscribers) depends on bilateral social security totalization agreements between Korea and your home country (for example, US, UK, Canada, and Australia nationals often qualify for lump-sum refunds upon permanent departure).</p>
+          <p>No. National Pension (9.5% total in 2026, split 4.75% employee / 4.75% employer for workplace subscribers) depends on bilateral social security totalization agreements between Korea and your home country (for example, US, UK, Canada, and Australia nationals often qualify for lump-sum refunds upon permanent departure).</p>
         </details>
         <details>
           <summary>Q3. Why are Korean tax figures rounded down to the nearest KRW 10?</summary>

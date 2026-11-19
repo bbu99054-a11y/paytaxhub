@@ -6,7 +6,7 @@ export const globalRootPage = {
   extraMeta: '<meta name="naver-site-verification" content="aacc8631b7926c86037db5bebb57e091bb89a065" />',
   title: "PayTaxHub · Global Freelance Hourly Rate & Cross-Country Tax Benchmark (2026)",
   description:
-    "Free 100% client-side freelance rate and take-home tax simulator. Compare 2026 net income across the United States, United Kingdom, and South Korea with zero server uploads.",
+    "Free client-side freelance rate and take-home tax simulator. Compare 2026 net income across the US, UK, and South Korea locally with zero uploads.",
   jsonLd: JSON.stringify(
     {
       "@context": "https://schema.org",
@@ -126,11 +126,11 @@ export const globalRootPage = {
         <div class="kpi-grid">
           <div class="kpi-box highlight-refund">
             <div class="kpi-label">Estimated Annual Net Take-Home</div>
-            <div id="glNetAnnualOut" class="kpi-value tabular-nums">$82,450</div>
+            <div id="glNetAnnualOut" class="kpi-value tabular-nums">$77,595</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-label">True Net Hourly Pay</div>
-            <div id="glNetHourlyOut" class="kpi-value tabular-nums">$49.08 / hr</div>
+            <div id="glNetHourlyOut" class="kpi-value tabular-nums">$46.19 / hr</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Annual Gross Revenue</div>
@@ -138,7 +138,7 @@ export const globalRootPage = {
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Estimated Tax Burden</div>
-            <div id="glActiveTaxOut" class="kpi-value tabular-nums">$24,650 (19.6%)</div>
+            <div id="glActiveTaxOut" class="kpi-value tabular-nums">$29,505 (23.4%)</div>
           </div>
         </div>
 
@@ -155,21 +155,21 @@ export const globalRootPage = {
             <tbody>
               <tr>
                 <th>United States (Ref)</th>
-                <td id="glBenchUsTax" class="tabular-nums">$24,650</td>
-                <td id="glBenchUsPct" class="tabular-nums">23.0%</td>
-                <td id="glBenchUsNet" class="tabular-nums">$82,450</td>
+                <td id="glBenchUsTax" class="tabular-nums">$29,505</td>
+                <td id="glBenchUsPct" class="tabular-nums">27.5%</td>
+                <td id="glBenchUsNet" class="tabular-nums">$77,595</td>
               </tr>
               <tr>
                 <th>United Kingdom (Ref)</th>
-                <td id="glBenchUkTax" class="tabular-nums">$30,210</td>
-                <td id="glBenchUkPct" class="tabular-nums">28.2%</td>
-                <td id="glBenchUkNet" class="tabular-nums">$76,890</td>
+                <td id="glBenchUkTax" class="tabular-nums">$30,664</td>
+                <td id="glBenchUkPct" class="tabular-nums">28.6%</td>
+                <td id="glBenchUkNet" class="tabular-nums">$76,436</td>
               </tr>
               <tr>
                 <th>South Korea (Ref)</th>
-                <td id="glBenchKrTax" class="tabular-nums">$19,840</td>
-                <td id="glBenchKrPct" class="tabular-nums">18.5%</td>
-                <td id="glBenchKrNet" class="tabular-nums">$87,260</td>
+                <td id="glBenchKrTax" class="tabular-nums">$37,402</td>
+                <td id="glBenchKrPct" class="tabular-nums">34.9%</td>
+                <td id="glBenchKrNet" class="tabular-nums">$69,698</td>
               </tr>
             </tbody>
           </table>

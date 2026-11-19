@@ -5,7 +5,7 @@
  */
 
 import { simulateUsSideHustleTax } from "../us/usTaxEngine.mjs";
-import { simulateSideJobTax, KRW_PER_USD_REFERENCE } from "../kr/taxEngine.mjs";
+import { simulateSideJobTax, calculateRegionalNhis2026, KRW_PER_USD_REFERENCE } from "../kr/taxEngine.mjs";
 
 const GBP_PER_USD_REFERENCE = 0.79;
 
@@ -56,7 +56,12 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
   const benchmarkCountry = ["us", "uk", "kr", "custom"].includes(rawInput.benchmarkCountry)
     ? rawInput.benchmarkCountry
     : "us";
-  const customTaxRate = Math.min(0.6, Math.max(0, Number(rawInput.customTaxRate) || 0.25));
+  const rawCustom = rawInput.customTaxRate;
+  const parsedCustom =
+    rawCustom === undefined || rawCustom === null || rawCustom === ""
+      ? 0.25
+      : Number(rawCustom);
+  const customTaxRate = Math.min(0.6, Math.max(0, Number.isFinite(parsedCustom) ? parsedCustom : 0.25));
 
   const totalBillableHours = Math.round(hoursPerWeek * weeksPerYear);
   const annualGrossUsd = Math.round(hourlyRate * totalBillableHours);
@@ -89,7 +94,7 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
     effectiveTaxOnProfitPct: ukEst.effectiveRate
   };
 
-  // 3. South Korea Benchmark (3.3% / Global Income Tax + NHIS estimate via KR engine)
+  // 3. South Korea Benchmark (Global Income Tax + 2026 Regional NHIS for full-time solo freelancer)
   const grossKrw = annualGrossUsd * KRW_PER_USD_REFERENCE;
   const krSim = simulateSideJobTax({
     annualSalaryGross: 0,
@@ -99,8 +104,9 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
     dependentsCount: 1,
     locale: "en"
   });
+  const krRegionalNhis = calculateRegionalNhis2026(krSim.netSideIncome);
   const krTotalTaxUsd = Math.round(
-    (krSim.incrementalTotalTax + krSim.healthInsurance.additionalAnnualTotal) / KRW_PER_USD_REFERENCE
+    (krSim.incrementalTotalTax + krRegionalNhis.annualTotal) / KRW_PER_USD_REFERENCE
   );
   const krBenchmark = {
     country: "South Korea",
@@ -197,17 +203,30 @@ export function serializeGlobalShareQuery(params = {}) {
   if (params.weeksPerYear !== undefined) s.set("wks", String(params.weeksPerYear));
   if (params.expenseRatio !== undefined) s.set("exp", String(params.expenseRatio));
   if (params.benchmarkCountry) s.set("cc", String(params.benchmarkCountry));
+  if (params.benchmarkCountry === "custom" && Number.isFinite(Number(params.customTaxRate))) {
+    s.set("ctr", String(Number((Number(params.customTaxRate) * 100).toFixed(1))));
+  }
   return s.toString();
 }
 
 export function deserializeGlobalShareQuery(queryString = "") {
   const clean = queryString.startsWith("?") ? queryString.slice(1) : queryString;
   const s = new URLSearchParams(clean);
+  const readNum = (key, fallback) => {
+    const v = s.get(key);
+    return v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : fallback;
+  };
+  const ctrRaw = s.get("ctr");
+  const customTaxRate =
+    ctrRaw !== null && ctrRaw !== "" && Number.isFinite(Number(ctrRaw))
+      ? Math.min(0.6, Math.max(0, Number(ctrRaw) / 100))
+      : 0.25;
   return {
-    hourlyRate: Number(s.get("rate") || 75),
-    hoursPerWeek: Number(s.get("hrs") || 35),
-    weeksPerYear: Number(s.get("wks") || 48),
-    expenseRatio: Number(s.get("exp") || 0.15),
-    benchmarkCountry: s.get("cc") || "us"
+    hourlyRate: readNum("rate", 75),
+    hoursPerWeek: readNum("hrs", 35),
+    weeksPerYear: readNum("wks", 48),
+    expenseRatio: readNum("exp", 0.15),
+    benchmarkCountry: s.get("cc") || "us",
+    customTaxRate
   };
 }

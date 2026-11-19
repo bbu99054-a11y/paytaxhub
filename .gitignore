@@ -5,3 +5,9 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Runtime harness artifacts (regenerated on build/test)
+.agent/trace_history.json
+.agent/failures.json
+.agent/.last_run.json
+.agent/route_manifest.json

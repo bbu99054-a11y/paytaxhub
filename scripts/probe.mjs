@@ -1,18 +1,14 @@
 #!/usr/bin/env node
 /**
- * [HARNESS² PROBER - google-research/harness2 (arXiv:2610.14224)]
- * Gate 1: 직장인 N잡·부업 합산 세금 & 건보료 임계점 시뮬레이터 10대 수학적 계약 프로브
- * 실패 시 .agent/failures.json에 오차 금액(Delta)과 법령 근거 힌트를 자동 발행하고,
- * .agent/trace_history.json에 실행 궤적 대조(Behavioral Contrast)를 기록합니다.
+ * Gate 1: Core Tax, NHIS, US 1099 & Global Mathematical Contract Probe
+ * Quiet-first output: prints failures + compact summary by default (--verbose for all pass lines).
  */
 
 import fs from "node:fs";
 import path from "node:path";
-import { saveGateResult, computeNumericDiff } from "./harnessHelper.mjs";
+import { saveGateResult, computeNumericDiff, isVerboseMode } from "./harnessHelper.mjs";
 
-console.log("\x1b[36m%s\x1b[0m", "=========================================================");
-console.log("\x1b[36m%s\x1b[0m", " 🚀 GATE 1: N-JOB TAX & NHIS SIMULATOR CONTRACT PROBE");
-console.log("\x1b[36m%s\x1b[0m", "=========================================================");
+const verbose = isVerboseMode();
 
 let passed = 0;
 let failed = 0;
@@ -21,17 +17,19 @@ const failures = [];
 
 function assert(testId, description, condition, details = "", expected = true, actual = false, hint = "") {
   const numDiff = computeNumericDiff(expected, actual);
-  const enrichedDetails = numDiff.delta !== null && !condition
-    ? `${details ? details + " | " : ""}기대값: ${expected}, 실제값: ${actual} (${numDiff.formattedDelta})`
-    : details;
+  const enrichedDetails =
+    numDiff.delta !== null && !condition
+      ? `${details ? details + " | " : ""}기대값: ${expected}, 실제값: ${actual} (${numDiff.formattedDelta})`
+      : details;
 
   if (condition) {
-    console.log(` \x1b[32m✔ PASS\x1b[0m : [${testId}] ${description}`);
+    if (verbose) console.log(` \x1b[32m✔ PASS\x1b[0m : [${testId}] ${description}`);
     passed++;
     passedIds.push(testId);
   } else {
     console.error(` \x1b[31m✖ FAIL\x1b[0m : [${testId}] ${description}`);
     if (enrichedDetails) console.error(`   \x1b[33mDetail: ${enrichedDetails}\x1b[0m`);
+    if (hint) console.error(`   \x1b[36mHint: ${hint}\x1b[0m`);
     failed++;
     failures.push({
       gate: "PROBE",
@@ -57,7 +55,7 @@ if (!fs.existsSync(coreEnginePath)) {
     "src/core/taxEngine.mjs 파일이 아직 생성되지 않았습니다.",
     "src/core/taxEngine.mjs 존재",
     "파일 없음",
-    ".agent/SPEC.md 계약에 정의된 simulateSideJobTax, calculateHealthInsuranceAlert, calculateWithholding33, calculateSeverancePay 함수를 구현하세요."
+    ".agent/SPEC.md 계약에 정의된 코어 함수를 구현하세요."
   );
 } else {
   try {
@@ -65,6 +63,9 @@ if (!fs.existsSync(coreEnginePath)) {
       truncateWon,
       calculateEarnedIncomeDeduction,
       calculateHealthInsuranceAlert,
+      calculateRegionalNhis2026,
+      NHIS_MONTHLY_CAP_2026,
+      NHIS_MONTHLY_FLOOR_2026,
       calculateForeignerFlatTax19,
       simulateSideJobTax,
       calculateWithholding33,
@@ -97,14 +98,12 @@ if (!fs.existsSync(coreEnginePath)) {
       `산출값: ${truncated}`,
       14580,
       truncated,
-      "Lesson 03: Math.floor(amount / 10) * 10 수식으로 10원 미만 단수를 버림 처리하세요."
+      "Math.floor(amount / 10) * 10 수식으로 10원 미만 단수를 절사하세요."
     );
 
     // PROBE-02: 근로소득공제 5단계 구간 및 2,000만 원 상한 한도 검증 (소득세법 제47조)
     const deduct50M = calculateEarnedIncomeDeduction(50_000_000);
-    // 4,500만 원 초과 ~ 1억 이하: 1,200만 + (500만 * 5%) = 12,250,000원
     const deduct400M = calculateEarnedIncomeDeduction(400_000_000);
-    // 1억 초과 시 2,000만 원 한도 캡 적용
     assert(
       "PROBE-02",
       "근로소득공제 산출 정확도 (연봉 5,000만 -> 1,225만 공제, 4억 -> 2,000만 상한 캡)",
@@ -112,11 +111,10 @@ if (!fs.existsSync(coreEnginePath)) {
       `5,000만 공제액: ${deduct50M}, 4억 공제액: ${deduct400M}`,
       12_250_000,
       deduct50M,
-      "SPEC.md 3.1항 근로소득공제 5단계 구간 및 최대 2,000만 원 한도를 적용하세요."
+      "SPEC.md 2.2항 근로소득공제 5단계 구간 및 최대 2,000만 원 한도를 적용하세요."
     );
 
-    // PROBE-03: 건보료 보수외 소득 2,000만 원 임계점 — 매출(2,500만) vs 순소득(897.5만) 구분 검증 (Lesson 01)
-    // IT/크리에이터 단순경비율 64.1% 적용 시 매출 2,500만 원 -> 필요경비 16,025,000원 -> 순소득 8,975,000원 (임계점 미달!)
+    // PROBE-03: 건보료 보수외 소득 2,000만 원 임계점 — 매출(2,500만) vs 순소득(897.5만) 구분 검증
     const nhisSafe = calculateHealthInsuranceAlert(25_000_000, 0.641);
     assert(
       "PROBE-03",
@@ -128,30 +126,36 @@ if (!fs.existsSync(coreEnginePath)) {
       `순소득: ${nhisSafe.netSideIncome}, 추가건보료: ${nhisSafe.additionalMonthlyTotal}`,
       0,
       nhisSafe.additionalMonthlyTotal,
-      "Lesson 01: 매출이 2,000만 원을 넘더라도 필요경비 차감 후 순소득이 2,000만 원 이하면 추가 건보료는 0원이어야 합니다."
+      "매출이 2,000만 원을 넘더라도 필요경비 차감 후 순소득이 2,000만 원 이하면 추가 건보료는 0원이어야 합니다."
     );
 
-    // PROBE-04: 건보료 보수외 소득 2,000만 원 초과 시 초과분 월할 부과 및 장기요양보험료 산식 검증 (Lesson 02)
-    // 순소득이 3,200만 원이 되도록 경비율 0%로 3,200만 원 입력 -> 초과분 1,200만 원 -> 월 소득월액 100만 원
-    // 월 건보료 = floor(1,000,000 * 0.0709 / 10) * 10 = 70,900원
-    // 월 장기요양보험료 = floor(70,900 * 0.1295 / 10) * 10 = 9,180원 -> 월 합계 80,080원
+    // PROBE-04: 건보료 보수외 소득 2,000만 원 초과 시 2026 확정 요율(7.19% + 장기요양 13.14%) 및 월 상한액(4,591,740원) 검증
+    // 순소득 3,200만 -> 초과분 1,200만 -> 월 소득월액 100만
+    // 월 건보료 = floor(1,000,000 * 0.0719 / 10) * 10 = 71,900원
+    // 월 장기요양보험료 = floor(71,900 * 0.1314 / 10) * 10 = 9,440원 -> 월 합계 81,340원
     const nhisExceeded = calculateHealthInsuranceAlert(32_000_000, 0);
+    const nhisCapped = calculateHealthInsuranceAlert(1_000_000_000, 0);
+    const regFloor = calculateRegionalNhis2026(1_000_000);
+    const regCap = calculateRegionalNhis2026(1_000_000_000);
     assert(
       "PROBE-04",
-      "건보료 2,000만 원 초과 시 초과분(1,200만)에 대해서만 월 건보료(70,900원)+요양(9,180원) 산출",
+      "건보료 2026 요율(7.19%+장기요양 13.14% -> 월 81,340원) 및 법정 월 상한(4,591,740원)·지역 하한(20,160원) 검증",
       nhisExceeded.isExceeded === true &&
         nhisExceeded.excessIncomeAnnual === 12_000_000 &&
-        nhisExceeded.additionalMonthlyHealthIns === 70_900 &&
-        nhisExceeded.additionalMonthlyLongTermCare === 9_180 &&
-        nhisExceeded.additionalMonthlyTotal === 80_080 &&
-        nhisExceeded.companyNotificationRisk === "SELF_BILLED_ONLY",
-      `월 건보료: ${nhisExceeded.additionalMonthlyHealthIns}, 월 요양: ${nhisExceeded.additionalMonthlyLongTermCare}`,
-      80_080,
+        nhisExceeded.additionalMonthlyHealthIns === 71_900 &&
+        nhisExceeded.additionalMonthlyLongTermCare === 9_440 &&
+        nhisExceeded.additionalMonthlyTotal === 81_340 &&
+        nhisExceeded.companyNotificationRisk === "SELF_BILLED_ONLY" &&
+        nhisCapped.additionalMonthlyHealthIns === NHIS_MONTHLY_CAP_2026 &&
+        regFloor.monthlyHealthIns === NHIS_MONTHLY_FLOOR_2026 &&
+        regCap.monthlyHealthIns === NHIS_MONTHLY_CAP_2026,
+      `월 건보료: ${nhisExceeded.additionalMonthlyHealthIns}, 월 요양: ${nhisExceeded.additionalMonthlyLongTermCare}, 캡: ${nhisCapped.additionalMonthlyHealthIns}`,
+      81_340,
       nhisExceeded.additionalMonthlyTotal,
-      "Lesson 02: (보수외 순소득 - 2,000만) / 12 * 7.09% 및 장기요양 12.95% 원 단위 절사 산식을 확인하세요."
+      "(보수외 순소득 - 2,000만) / 12 * 7.19%, 장기요양 13.14%, 월 상한 4,591,740원 및 지역 하한 20,160원 산식을 확인하세요."
     );
 
-    // PROBE-05: 본업 연봉 + 부업 합산 시 종합소득세 과세표준 구간 점프(15% -> 24%) 및 5월 정산 검증 (Lesson 04)
+    // PROBE-05: 본업 연봉 + 부업 합산 시 종합소득세 과세표준 구간 점프(15% -> 24%) 및 5월 정산 검증
     const simJump = simulateSideJobTax({
       annualSalaryGross: 60_000_000,
       sideAnnualRevenueGross: 30_000_000,
@@ -170,14 +174,14 @@ if (!fs.existsSync(coreEnginePath)) {
       `단독세율: ${simJump.salaryBracketRate}, 합산세율: ${simJump.combinedBracketRate}, 5월정산: ${simJump.mayFinalSettlementTax}`,
       0.24,
       simJump.combinedBracketRate,
-      "Lesson 04: 합산 과세표준이 5,000만 원을 초과할 때 한계세율이 15%에서 24%로 상승해야 합니다."
+      "합산 과세표준이 5,000만 원을 초과할 때 한계세율이 15%에서 24%로 상승해야 합니다."
     );
 
     // PROBE-06: 소액 부업 및 저연봉 구간에서의 5월 3.3% 원천징수 환급(Refund) 판정 검증
     const simRefund = simulateSideJobTax({
       annualSalaryGross: 24_000_000,
       sideAnnualRevenueGross: 6_000_000,
-      category: "delivery_rider", // 경비율 79.4% -> 순소득 1,236,000원 (6% 세율 구간)
+      category: "delivery_rider",
       dependentsCount: 1,
       isWithheld33: true
     });
@@ -211,14 +215,14 @@ if (!fs.existsSync(coreEnginePath)) {
       "SPEC.md 2.2항 3.3% 정방향 공제 및 세후 실수령액 기준 역산 수식을 확인하세요."
     );
 
-    // PROBE-08: 근로기준법 제2조 제2항 퇴직금 통상임금 > 평균임금 역전 특례 자동 적용 검증 (Lesson 05)
+    // PROBE-08: 근로기준법 제2조 제2항 퇴직금 통상임금 > 평균임금 역전 특례 자동 적용 검증
     const sevRes = calculateSeverancePay({
-      serviceDays: 730, // 2년 재직
-      last3MonthsSalaryTotal: 6_000_000, // 최근 3개월 급여 감소 (1일 평균임금 약 66,666원)
+      serviceDays: 730,
+      last3MonthsSalaryTotal: 6_000_000,
       last3MonthsDays: 90,
       annualBonusTotal: 0,
       unusedAnnualLeavePay: 0,
-      monthlyOrdinaryWage: 3_135_000, // 월 통상임금 313.5만 원 / 209시간 * 8시간 = 1일 통상임금 120,000원
+      monthlyOrdinaryWage: 3_135_000,
       monthlyPaidHours: 209
     });
     assert(
@@ -230,10 +234,10 @@ if (!fs.existsSync(coreEnginePath)) {
       `채택 1일 임금: ${sevRes.appliedDailyWage}, 통상임금 특례 차액: ${sevRes.ordinaryAdvantageAmount}`,
       120_000,
       sevRes.appliedDailyWage,
-      "Lesson 05: 1일 평균임금이 1일 통상임금보다 적으면 통상임금을 기준임금으로 채택해야 합니다."
+      "1일 평균임금이 1일 통상임금보다 적으면 통상임금을 기준임금으로 채택해야 합니다."
     );
 
-    // PROBE-09: 엑셀 한글 깨짐 방지 UTF-8 BOM(\uFEFF) 포함 CSV 생성 및 마크다운 백링크 검증 (Lesson 06)
+    // PROBE-09: 엑셀 한글 깨짐 방지 UTF-8 BOM(\uFEFF) 포함 CSV 생성 및 마크다운 백링크 검증
     const csvStr = buildCsvWithBom(simJump);
     const hasBom = csvStr.charCodeAt(0) === 0xfeff;
     const hasBacklink = simJump.markdownReport.includes("> Powered by");
@@ -244,26 +248,33 @@ if (!fs.existsSync(coreEnginePath)) {
       `BOM 포함: ${hasBom}, 백링크 포함: ${hasBacklink}`,
       true,
       hasBom && hasBacklink,
-      "Lesson 06 및 제7조 3항: CSV 문자열 선두에 \\uFEFF를 붙이고 마크다운 하단에 > Powered by 출처를 포함하세요."
+      "CSV 문자열 선두에 \\uFEFF를 붙이고 마크다운 하단에 > Powered by 출처를 포함하세요."
     );
 
-    // PROBE-10: 공유 퍼머링크 쿼리 직렬화 및 역직렬화 무결성 검증
+    // PROBE-10: 공유 퍼머링크 쿼리 직렬화 및 역직렬화 무결성 검증 (직접 경비율 custom/0% 포함)
     const queryStr = serializeShareQuery({
       annualSalaryGross: 55_000_000,
       sideAnnualRevenueGross: 18_000_000,
-      category: "lecturer_writer"
+      category: "custom",
+      customExpenseRate: 0.425
     });
     const restored = deserializeShareQuery(queryStr);
+    const zeroExpRestored = deserializeShareQuery(
+      serializeShareQuery({ annualSalaryGross: 0, sideAnnualRevenueGross: 10_000_000, category: "custom", customExpenseRate: 0 })
+    );
     assert(
       "PROBE-10",
-      "공유 링크 URL 파라미터 직렬화·역직렬화 왕복 무결성",
+      "공유 링크 URL 파라미터 직렬화·역직렬화 왕복 무결성 (custom 경비율 및 0값 보존)",
       restored.annualSalaryGross === 55_000_000 &&
         restored.sideAnnualRevenueGross === 18_000_000 &&
-        restored.category === "lecturer_writer",
-      `복원 결과: ${JSON.stringify(restored)}`,
+        restored.category === "custom" &&
+        restored.customExpenseRate === 0.425 &&
+        zeroExpRestored.annualSalaryGross === 0 &&
+        zeroExpRestored.customExpenseRate === 0,
+      `복원 결과: ${JSON.stringify(restored)} | 0복원: ${JSON.stringify(zeroExpRestored)}`,
       55_000_000,
       restored.annualSalaryGross,
-      "serializeShareQuery와 deserializeShareQuery 간 파라미터 키 매핑을 확인하세요."
+      "serializeShareQuery와 deserializeShareQuery의 custom expRate 및 0값 파싱을 확인하세요."
     );
 
     // PROBE-11: 미국 2026 W-2 + 1099-NEC (IRS Rev. Proc. 2025-32, SSA $184,500 Cap, QBI 20%) 검증
@@ -285,8 +296,9 @@ if (!fs.existsSync(coreEnginePath)) {
     const usRestored = deserializeUsShareQuery(serializeUsShareQuery(usSim.input));
     assert(
       "PROBE-11",
-      "미국 2026 W-2 + 1099-NEC 합산 (Single $16,100 / MFJ $32,200 / SSA $184,500 Cap / QBI 20% / CSV BOM)",
+      "미국 2026 W-2 + 1099-NEC 합산 (Single $16,100 / QBI $201,775 / SSA $184,500 Cap / CSV BOM)",
       US_TAX_2026.oasdiWageCap === 184_500 &&
+        US_TAX_2026.qbiThresholds.single.start === 201_775 &&
         usSim.standardDeduction === 16_100 &&
         usMfjSim.standardDeduction === 32_200 &&
         usSim.remainingOasdiCap === 24_500 &&
@@ -334,7 +346,7 @@ if (!fs.existsSync(coreEnginePath)) {
       "calculateUsHourlyEquivalent의 고용주 FICA 7.65% 및 복리후생 버퍼 산식을 확인하세요."
     );
 
-    // PROBE-13: 글로벌 프리랜서 시급 & US·UK·KR 3개국 실효세율 벤치마크 검증
+    // PROBE-13: 글로벌 프리랜서 시급 & US·UK·KR 3개국 실효세율 벤치마크 + Custom 0% 세율 검증
     const globalRes = simulateGlobalFreelanceRate({
       hourlyRate: 75,
       hoursPerWeek: 35,
@@ -342,11 +354,19 @@ if (!fs.existsSync(coreEnginePath)) {
       expenseRatio: 0.15,
       benchmarkCountry: "us"
     });
+    const globalZeroTax = simulateGlobalFreelanceRate({
+      hourlyRate: 100,
+      hoursPerWeek: 35,
+      weeksPerYear: 48,
+      expenseRatio: 0.1,
+      benchmarkCountry: "custom",
+      customTaxRate: 0
+    });
     const globalCsv = buildGlobalCsv(globalRes);
-    const globalRestored = deserializeGlobalShareQuery(serializeGlobalShareQuery(globalRes.input));
+    const globalRestored = deserializeGlobalShareQuery(serializeGlobalShareQuery(globalZeroTax.input));
     assert(
       "PROBE-13",
-      "글로벌 루트(/) 시급·US·UK·KR 실효세율 비교 및 CSV/공유링크 왕복 검증",
+      "글로벌 루트(/) 시급·US·UK·KR 벤치마크 및 Custom 0% 세율·공유링크(ctr) 왕복 검증",
       globalRes.totalBillableHours === 1680 &&
         globalRes.annualGrossUsd === 126_000 &&
         globalRes.businessExpensesUsd === 18_900 &&
@@ -354,13 +374,16 @@ if (!fs.existsSync(coreEnginePath)) {
         globalRes.benchmarks.us.totalTaxUsd > 0 &&
         globalRes.benchmarks.uk.totalTaxUsd > 0 &&
         globalRes.benchmarks.kr.totalTaxUsd > 0 &&
+        globalZeroTax.activeTaxUsd === 0 &&
+        globalZeroTax.netAnnualTakeHomeUsd === globalZeroTax.netProfitUsd &&
+        globalRestored.benchmarkCountry === "custom" &&
+        globalRestored.customTaxRate === 0 &&
         globalRes.markdownReport.includes("https://paytaxhub.com/?") &&
-        globalCsv.charCodeAt(0) === 0xfeff &&
-        globalRestored.hourlyRate === 75,
-      `Gross: $${globalRes.annualGrossUsd}, US Tax: $${globalRes.benchmarks.us.totalTaxUsd}, UK Tax: $${globalRes.benchmarks.uk.totalTaxUsd}, KR Tax: $${globalRes.benchmarks.kr.totalTaxUsd}`,
-      107_100,
-      globalRes.netProfitUsd,
-      "src/core/global/globalRateEngine.mjs의 3개국 세율 벤치마크 및 공유 쿼리 로직을 점검하세요."
+        globalCsv.charCodeAt(0) === 0xfeff,
+      `Gross: $${globalRes.annualGrossUsd}, KR Tax: $${globalRes.benchmarks.kr.totalTaxUsd}, Custom0% Tax: $${globalZeroTax.activeTaxUsd}`,
+      0,
+      globalZeroTax.activeTaxUsd,
+      "src/core/global/globalRateEngine.mjs의 3개국 세율 벤치마크, customTaxRate=0 처리 및 ctr 쿼리 복원을 점검하세요."
     );
 
     // PROBE-14: 외국인 근로자 19% 단일세율(지방세 포함 20.9%) vs 일반 누진세율 분기 검증
@@ -401,10 +424,12 @@ if (!fs.existsSync(coreEnginePath)) {
       `Hangul detected: ${hasHangulInEn}`,
       false,
       hasHangulInEn,
-      "Lesson 14: locale === 'en'일 때 마크다운과 CSV에 한글이 단 한 글자도 포함되지 않아야 합니다."
+      "locale === 'en'일 때 마크다운과 CSV에 한글이 단 한 글자도 포함되지 않아야 합니다."
     );
 
-    // PROBE-16: 한국어(/ko-kr/) 및 영문 한국(/en-kr/) 정적 SSR 초기 수치와 코어 엔진 산출값 정합성 검증
+    // PROBE-16: 전 8개 계산기 정적 SSR 초기 KPI 수치가 2026 코어 엔진 기본 계산 결과와 100% 일치하는지 검증
+    const fmtUsd = (n, d = 0) =>
+      "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
     const koDefaultSim = simulateSideJobTax({
       annualSalaryGross: 50_000_000,
       sideAnnualRevenueGross: 15_000_000,
@@ -413,23 +438,62 @@ if (!fs.existsSync(coreEnginePath)) {
       isWithheld33: true,
       locale: "ko"
     });
-    const koHtml = fs.readFileSync(path.join(rootDir, "mvp", "ko-kr", "index.html"), "utf-8");
-    const enKrHtml = fs.readFileSync(path.join(rootDir, "mvp", "en-kr", "korea-freelance-tax", "index.html"), "utf-8");
-    const koExpectedSettlement = `${Math.abs(koDefaultSim.mayFinalSettlementTax).toLocaleString("ko-KR")}원 추가 납부`;
-    const koExpectedTakeHome = `${koDefaultSim.realNetSideTakeHome.toLocaleString("ko-KR")}원`;
-    const enKrExpectedSettlement = `- KRW ${Math.abs(enKrSim.mayFinalSettlementTax).toLocaleString("en-US")} (Refund)`;
-    const enKrExpectedTakeHome = `KRW ${enKrSim.realNetSideTakeHome.toLocaleString("en-US")}`;
+    const usDefaultSim = simulateUsSideHustleTax({
+      w2Gross: 95_000,
+      gross1099: 35_000,
+      expenses1099: 5_000,
+      filingStatus: "single",
+      stateTaxRate: 0.05
+    });
+    const usHrDefaultSim = calculateUsHourlyEquivalent({
+      mode: "hourly_to_w2",
+      amount: 85,
+      billableHoursPerWeek: 35,
+      billableWeeksPerYear: 48,
+      annualExpenses: 4_000,
+      stateTaxRate: 0.05
+    });
+    const nhisDefaultSim = calculateHealthInsuranceAlert(35_000_000, 0.641);
+    const w33DefaultSim = calculateWithholding33({ amount: 1_000_000, direction: "gross_to_net" });
+    const sevDefaultSim = calculateSeverancePay({
+      serviceDays: 730,
+      last3MonthsSalaryTotal: 6_000_000,
+      last3MonthsDays: 90,
+      annualBonusTotal: 0,
+      unusedAnnualLeavePay: 0,
+      monthlyOrdinaryWage: 3_135_000,
+      monthlyPaidHours: 209
+    });
+
+    const readMvp = (...segs) => fs.readFileSync(path.join(rootDir, "mvp", ...segs), "utf-8");
+    const rootHtml = readMvp("index.html");
+    const usHtml = readMvp("en-us", "index.html");
+    const usHrHtml = readMvp("en-us", "1099-hourly-rate", "index.html");
+    const enKrHtml = readMvp("en-kr", "korea-freelance-tax", "index.html");
+    const koHtml = readMvp("ko-kr", "index.html");
+    const koNhisHtml = readMvp("ko-kr", "health-insurance", "index.html");
+    const ko33Html = readMvp("ko-kr", "33-tax", "index.html");
+    const koSevHtml = readMvp("ko-kr", "severance", "index.html");
+
+    const ssrChecks = [
+      ["/", rootHtml.includes(`>${fmtUsd(globalRes.netAnnualTakeHomeUsd)}<`) && rootHtml.includes(`>${fmtUsd(globalRes.benchmarks.kr.totalTaxUsd)}<`)],
+      ["/en-us/", usHtml.includes(`>${fmtUsd(usDefaultSim.total1099TaxLiability)}<`) && usHtml.includes(`>${fmtUsd(usDefaultSim.incrementalFederalTax)}<`) && usHtml.includes(`>${fmtUsd(usDefaultSim.net1099TakeHome)}<`)],
+      ["/en-us/1099-hourly-rate/", usHrHtml.includes(`>${fmtUsd(usHrDefaultSim.equivalentW2Salary)}<`) && usHrHtml.includes(`>${fmtUsd(usHrDefaultSim.net1099TakeHome)}<`) && usHrHtml.includes(`>${fmtUsd(usHrDefaultSim.quarterlySetAside)} / qtr<`)],
+      ["/en-kr/korea-freelance-tax/", enKrHtml.includes(`>- KRW ${Math.abs(enKrSim.mayFinalSettlementTax).toLocaleString("en-US")} (Refund)<`) && enKrHtml.includes(`>KRW ${enKrSim.realNetSideTakeHome.toLocaleString("en-US")}<`)],
+      ["/ko-kr/", koHtml.includes(`>${Math.abs(koDefaultSim.mayFinalSettlementTax).toLocaleString("ko-KR")}원 추가 납부<`) && koHtml.includes(`>${koDefaultSim.realNetSideTakeHome.toLocaleString("ko-KR")}원<`)],
+      ["/ko-kr/health-insurance/", koNhisHtml.includes(`>${nhisDefaultSim.netSideIncome.toLocaleString("ko-KR")}원<`) && koNhisHtml.includes(`>${nhisDefaultSim.gaugePercentage}%<`)],
+      ["/ko-kr/33-tax/", ko33Html.includes(`>${w33DefaultSim.netPayoutAmount.toLocaleString("ko-KR")}원<`) && ko33Html.includes(`>${w33DefaultSim.totalWithheld33.toLocaleString("ko-KR")}원<`)],
+      ["/ko-kr/severance/", koSevHtml.includes(`>${sevDefaultSim.grossSeverancePay.toLocaleString("ko-KR")}원<`) && koSevHtml.includes(`>${sevDefaultSim.dailyOrdinaryWage.toLocaleString("ko-KR")}원<`)]
+    ];
+    const mismatchedRoutes = ssrChecks.filter(([, ok]) => !ok).map(([r]) => r);
     assert(
       "PROBE-16",
-      "/ko-kr/ 및 /en-kr/ 초기 SSR HTML KPI 수치가 taxEngine 기본 계산 결과와 일치",
-      koHtml.includes(`>${koExpectedSettlement}<`) &&
-        koHtml.includes(`>${koExpectedTakeHome}<`) &&
-        enKrHtml.includes(`>${enKrExpectedSettlement}<`) &&
-        enKrHtml.includes(`>${enKrExpectedTakeHome}<`),
-      `KO: ${koExpectedSettlement} / ${koExpectedTakeHome} | EN-KR: ${enKrExpectedSettlement} / ${enKrExpectedTakeHome}`,
-      true,
-      koHtml.includes(koExpectedSettlement) && enKrHtml.includes(enKrExpectedSettlement),
-      "src/site/ko/koPages.json과 src/site/en/enKrPage.mjs의 초기 HTML KPI 수치를 엔진 결과와 맞춘 뒤 npm run build를 실행하세요."
+      "전 8개 계산기 정적 SSR 초기 KPI 수치가 2026 코어 엔진 기본 계산 결과와 100% 일치",
+      mismatchedRoutes.length === 0,
+      mismatchedRoutes.length > 0 ? `불일치 라우트: ${mismatchedRoutes.join(", ")}` : "All 8 calculators matched",
+      "0 mismatched routes",
+      `${mismatchedRoutes.length} mismatched (${mismatchedRoutes.join(", ") || "none"})`,
+      "src/site/ 내 해당 계산기의 초기 HTML KPI 수치를 코어 엔진 출력값과 맞춘 뒤 npm run build를 실행하세요."
     );
   } catch (err) {
     assert(
@@ -445,21 +509,19 @@ if (!fs.existsSync(coreEnginePath)) {
 }
 
 const contrast = saveGateResult("PROBE", failures, passedIds);
+const total = passed + failed;
 
-console.log("\n---------------------------------------------------------");
-console.log(`프로브 결과 요약: 통과 ${passed}건 / 실패 ${failed}건`);
 if (contrast.resolvedSinceLastRun.length > 0) {
-  console.log(`\x1b[32m[Behavioral Contrast] 직전 실행 대비 해결된 항목: ${contrast.resolvedSinceLastRun.join(", ")}\x1b[0m`);
+  console.log(`\x1b[32m[PROBE Delta] Resolved: ${contrast.resolvedSinceLastRun.join(", ")}\x1b[0m`);
 }
 if (contrast.newlyRegressed.length > 0) {
-  console.log(`\x1b[31m[Behavioral Contrast] 직전 실행 대비 신규 퇴행 항목: ${contrast.newlyRegressed.join(", ")}\x1b[0m`);
+  console.error(`\x1b[31m[PROBE Delta] Regressed: ${contrast.newlyRegressed.join(", ")}\x1b[0m`);
 }
-console.log("---------------------------------------------------------");
 
 if (failed > 0) {
-  console.error("\x1b[31m✖ 코어 수학 프로브 실패! .agent/failures.json 페이로드를 확인하고 수식을 교정하세요.\x1b[0m\n");
+  console.error(`\x1b[31m✖ [Gate 1 PROBE] FAIL: ${passed}/${total} passed, ${failed} failed (see .agent/failures.json)\x1b[0m`);
   process.exit(1);
 } else {
-  console.log("\x1b[32m✔ 10대 세무·건보료 코어 수학 프로브를 100% 통과했습니다.\x1b[0m\n");
+  console.log(`\x1b[32m✔ [Gate 1 PROBE] PASS: ${passed}/${total} math & contract probes verified\x1b[0m`);
   process.exit(0);
 }

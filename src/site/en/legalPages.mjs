@@ -6,7 +6,7 @@ export const enLegalPages = [
     kind: "policy",
     title: "About PayTaxHub · Methodology & Zero-Server Privacy Architecture",
     description:
-      "Learn how PayTaxHub builds deterministic, 100% browser-local tax and freelance rate calculators across the US, South Korea, and global benchmarks using primary tax law sources.",
+      "How PayTaxHub builds 100% browser-local US, South Korea, and global freelance tax calculators backed by primary government statutes.",
     mainClass: "main-container content-article",
     mainInner: `
       <section class="content-section">
@@ -31,12 +31,12 @@ export const enLegalPages = [
     kind: "policy",
     title: "Methodology & Statutory Verification Pipeline | PayTaxHub",
     description:
-      "How PayTaxHub verifies 2026 US, South Korea, and cross-border tax formulas against primary government statutes, automated probes, and explicit calculation scope exclusions.",
+      "How PayTaxHub verifies 2026 US, Korea, and global tax formulas against official statutes, automated boundary probes, and scope exclusions.",
     mainClass: "main-container content-article",
     mainInner: `
       <section class="content-section">
         <h1>Methodology &amp; Statutory Verification Pipeline</h1>
-        <p>Last Verified · November 16, 2026 · Editorial &amp; Engineering Review by PayTaxHub Tax Formula Maintainers</p>
+        <p>Last Verified · November 19, 2026 · Editorial &amp; Engineering Review by PayTaxHub Tax Formula Maintainers</p>
         <p>Every tax rate, social contribution ceiling, deduction threshold, and rounding rule inside PayTaxHub is traced directly to published government legislation rather than third-party summaries or crowdsourced estimates.</p>
 
         <h2>1. Six-Step Formula Verification Workflow</h2>
@@ -71,7 +71,7 @@ export const enLegalPages = [
               <tr>
                 <th>Korea NHIS &amp; Expat 19%</th>
                 <td>NHIS Enforcement Decree Art. 41; RSTA Art. 18-2</td>
-                <td>KRW 20M net non-salary threshold, 7.09% + 12.95% LTC, 19% flat tax</td>
+                <td>KRW 20M net threshold, 7.19% + 13.14% LTC (KRW 4,591,740/mo cap), 19% flat tax</td>
               </tr>
               <tr>
                 <th>Korea Severance Pay</th>
@@ -94,18 +94,19 @@ export const enLegalPages = [
     kind: "policy",
     title: "Privacy Policy | PayTaxHub",
     description:
-      "PayTaxHub Privacy Policy explaining 100% local browser calculation, zero server collection of financial inputs, share-link parameters, and Google AdSense cookie controls.",
+      "PayTaxHub Privacy Policy: 100% local browser calculation, zero financial data uploads, sanitized GA4 analytics, and AdSense cookie controls.",
     mainClass: "main-container content-article",
     mainInner: `
       <section class="content-section">
         <h1>Privacy Policy</h1>
-        <p>Effective Date · January 1, 2026 (Last Updated · November 14, 2026)</p>
+        <p>Effective Date · January 1, 2026 (Last Updated · November 19, 2026)</p>
         <p>PayTaxHub prioritizes the protection of your financial privacy. All income, wage, freelance revenue, and expense inputs entered into our simulators are processed exclusively in your browser's local memory and are never transmitted to or stored on our servers.</p>
 
         <h2>1. Local-Only Calculation & Anonymous Share Links</h2>
         <p>PayTaxHub does not require registration, passwords, or tax-portal logins. When you click the Copy Share Link button, the generated URL stores only numeric simulation parameters (such as hourly rate, W-2 wages, or filing status) in the URL query string and never includes names, email addresses, Social Security numbers, or bank details.</p>
 
-        <h2>2. Cookies, Analytics & Google AdSense Notice</h2>
+        <h2>2. Cookies, Google Analytics 4 & Google AdSense Notice</h2>
+        <p>We use Google Analytics 4 (GA4) to understand aggregate page traffic and anonymous tool feature usage (such as button clicks or CSV exports). Before any analytics hit is transmitted, PayTaxHub strips all calculator query parameters (such as salary, freelance revenue, or tax inputs) from the reported URL so your financial figures are never sent to Google Analytics.</p>
         <p>To keep PayTaxHub free without paywalls, we may display third-party advertisements through Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on prior visits to this website or other websites. Visitors in the EEA, UK, Switzerland, and applicable US states are presented with a Google-certified Consent Management Platform (CMP aligned with IAB TCF v2.3 and Consent Mode v2) to accept, reject, or customize advertising cookies.</p>
         <p>You may opt out of personalized advertising at any time via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or manage cookies directly through your browser preferences.</p>
 

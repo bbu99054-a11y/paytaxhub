@@ -6,7 +6,7 @@ export const usPages = [
     kind: "tool",
     title: "2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator",
     description:
-      "Free 100% client-side 2026 US side-hustle tax simulator. Calculates IRS Rev. Proc. 2025-32 marginal bracket jumps, the $184,500 Social Security OASDI wage cap across W-2 and 1099 income, QBI 20% deduction, and quarterly 1040-ES targets.",
+      "Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -39,7 +39,7 @@ export const usPages = [
                 "name": "How much is the 2026 federal standard deduction and QBI threshold?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Under IRS Rev. Proc. 2025-32 for tax year 2026, the standard deduction is $16,100 for Single filers, $32,200 for Married Filing Jointly, and $24,150 for Head of Household. The IRC Section 199A 20% QBI deduction phase-in begins at $201,750 (Single/HoH) and $403,500 (MFJ)."
+                  "text": "Under IRS Rev. Proc. 2025-32 for tax year 2026, the standard deduction is $16,100 for Single filers, $32,200 for Married Filing Jointly, and $24,150 for Head of Household. The IRC Section 199A 20% QBI deduction phase-in begins at $201,775 (Single), $201,750 (HoH), and $403,500 (MFJ)."
                 }
               },
               {
@@ -121,7 +121,7 @@ export const usPages = [
 
           <div class="form-group" id="usCustomStateGroup" hidden>
             <label for="usCustomStateInput">Custom Effective State Tax Rate (%)</label>
-            <input type="number" inputmode="numeric" id="usCustomStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.1">
+            <input type="number" inputmode="decimal" id="usCustomStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.1">
           </div>
 
           <div class="action-row">
@@ -137,19 +137,19 @@ export const usPages = [
           <div class="kpi-grid">
             <div class="kpi-box highlight-pay">
               <div class="kpi-label">Total Extra Tax Due on 1099 Profit</div>
-              <div id="usTotalTaxOut" class="kpi-value tabular-nums">$10,132</div>
+              <div id="usTotalTaxOut" class="kpi-value tabular-nums">$10,539</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Quarterly 1040-ES Reserve</div>
-              <div id="usQuarterlyOut" class="kpi-value tabular-nums">$2,533 / qtr</div>
+              <div id="usQuarterlyOut" class="kpi-value tabular-nums">$2,635 / qtr</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Self-Employment Tax (SE)</div>
-              <div id="usSeTaxOut" class="kpi-value tabular-nums">$4,239</div>
+              <div id="usSeTaxOut" class="kpi-value tabular-nums">$4,238</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Net 1099 Take-Home</div>
-              <div id="usTakeHomeOut" class="kpi-value tabular-nums">$19,868</div>
+              <div id="usTakeHomeOut" class="kpi-value tabular-nums">$19,461</div>
             </div>
           </div>
 
@@ -161,7 +161,7 @@ export const usPages = [
             <div class="gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
               <div id="usCapFill" class="gauge-fill"></div>
             </div>
-            <p id="usCapCaption" class="gauge-caption">Remaining $89,500 cap before 12.4% Social Security portion stops.</p>
+            <p id="usCapCaption" class="gauge-caption">$61,795 remaining below the $184,500 2026 OASDI wage base limit.</p>
           </div>
 
           <div tabindex="0" role="region" aria-label="2026 US 1099 Tax Breakdown" class="data-table-wrapper">
@@ -173,7 +173,7 @@ export const usPages = [
                 </tr>
                 <tr>
                   <th>Incremental Federal Income Tax</th>
-                  <td id="usFedTaxOut" class="tabular-nums">$4,500</td>
+                  <td id="usFedTaxOut" class="tabular-nums">$4,907</td>
                 </tr>
                 <tr>
                   <th>QBI 20% Deduction (IRC §199A)</th>
@@ -276,7 +276,7 @@ export const usPages = [
           </details>
           <details>
             <summary>Q2. Does the 20% QBI deduction phase out for high-earning consultants?</summary>
-            <p>Yes. For 2026 under Rev. Proc. 2025-32, Specified Service Trades or Businesses (SSTBs) such as consulting, law, software contracting, and health services begin phasing out at $201,750 taxable income (Single) or $403,500 (MFJ), reaching zero at $276,750 (Single) or $553,500 (MFJ).</p>
+            <p>Yes. For 2026 under Rev. Proc. 2025-32, Specified Service Trades or Businesses (SSTBs) such as consulting, law, software contracting, and health services begin phasing out at $201,775 taxable income (Single) or $403,500 (MFJ), reaching zero at $276,775 (Single) or $553,500 (MFJ).</p>
           </details>
           <details>
             <summary>Q3. Can I cover 1099 taxes through my W-2 paycheck instead of paying Form 1040-ES?</summary>
@@ -305,7 +305,7 @@ export const usPages = [
             </a>
             <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
               <div class="mesh-card-title">2026 QBI 20% Deduction &amp; SSTB</div>
-              <p class="mesh-card-desc">See when W-2 income triggers the $201,750 / $403,500 QBI phase-out.</p>
+              <p class="mesh-card-desc">See when W-2 income triggers the $201,775 / $403,500 QBI phase-out.</p>
             </a>
             <a href="/en-us/guides/state-tax-1099-comparison/" class="mesh-card">
               <div class="mesh-card-title">State Tax 1099 Comparison</div>
@@ -327,7 +327,7 @@ export const usPages = [
     kind: "tool",
     title: "2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter",
     description:
-      "Convert a 1099 independent contractor hourly rate into an equivalent W-2 salary and net annual take-home after 2026 FICA self-employment tax, benefits buffer, and quarterly reserves.",
+      "Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026 SE tax, benefits buffer, and quarterly reserves.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -418,7 +418,7 @@ export const usPages = [
 
           <div class="form-group">
             <label for="usHrStateInput">State Income Tax Rate (%)</label>
-            <input type="number" inputmode="numeric" id="usHrStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.5">
+            <input type="number" inputmode="decimal" id="usHrStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.5">
           </div>
 
           <div class="action-row">
@@ -440,11 +440,11 @@ export const usPages = [
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Net Annual 1099 Take-Home</div>
-              <div id="usHrNetOut" class="kpi-value tabular-nums">$97,320</div>
+              <div id="usHrNetOut" class="kpi-value tabular-nums">$98,157</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Quarterly 1040-ES Reserve</div>
-              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,370 / qtr</div>
+              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,161 / qtr</div>
             </div>
           </div>
 
@@ -575,7 +575,7 @@ export const usPages = [
     kind: "guide_hub",
     title: "2026 US Self-Employed & Side-Hustle Tax Guides | PayTaxHub",
     description:
-      "In-depth 2026 guides for US W-2 employees earning 1099-NEC side income, covering the $184,500 Social Security cap, IRC 199A QBI phase-outs, and Form 1040-ES Safe Harbor rules.",
+      "2026 IRS guides for W-2 employees with 1099-NEC side income: $184,500 Social Security cap, IRC 199A QBI phase-outs, and Form 1040-ES Safe Harbor.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -678,7 +678,7 @@ export const usPages = [
                 </tr>
                 <tr>
                   <th>QBI 20% Deduction Phase-In Start</th>
-                  <td>$201,750</td>
+                  <td>$201,775</td>
                   <td>$403,500</td>
                   <td>IRC Section 199A</td>
                 </tr>
@@ -716,7 +716,7 @@ export const usPages = [
             </a>
             <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
               <div class="mesh-card-title">QBI 20% Deduction &amp; SSTB Phase-Out</div>
-              <p class="mesh-card-desc">How W-2 salaries push side businesses through the $201,750 / $403,500 phase-out.</p>
+              <p class="mesh-card-desc">How W-2 salaries push side businesses through the $201,775 / $403,500 phase-out.</p>
             </a>
             <a href="/en-us/guides/schedule-c-deductions-1099/" class="mesh-card">
               <div class="mesh-card-title">Schedule C &amp; SE Health Deductions</div>
@@ -760,7 +760,7 @@ export const usPages = [
     kind: "guide",
     title: "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
     description:
-      "Learn how the 2026 SSA $184,500 OASDI wage base limit interacts when you hold both a W-2 job and 1099-NEC consulting income, including Medicare and Additional Medicare thresholds.",
+      "How the 2026 SSA $184,500 OASDI wage cap works when you have W-2 wages plus 1099-NEC profit, including 2.9% Medicare and 0.9% surtax rules.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -770,7 +770,7 @@ export const usPages = [
             "headline": "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
             "datePublished": "2026-11-14",
             "dateModified": "2026-11-14",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team" },
+            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" }
           },
           {
@@ -818,8 +818,9 @@ export const usPages = [
     mainInner: `
       <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>2026 OASDI Wage Cap</span></nav>
       <section class="hero-section">
-        <span class="badge-pill">Schedule SE Deep Dive · Reviewed Nov 14, 2026</span>
+        <span class="badge-pill">Schedule SE Deep Dive · 2026 SSA Cap</span>
         <h1>How W-2 Wages Shield 1099 Profits at the 2026 $184,500 Social Security Cap</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -934,7 +935,7 @@ export const usPages = [
     kind: "guide",
     title: "IRS Form 1040-ES Quarterly Tax Deadlines & Safe Harbor Rules (2026)",
     description:
-      "Complete 2026 guide to IRS Form 1040-ES payment deadlines, the 90% current-year vs 100%/110% prior-year Safe Harbor thresholds, and using Form W-4 extra withholding to bypass quarterly filings.",
+      "2026 guide to IRS Form 1040-ES quarterly due dates, 90% current-year vs. 100%/110% Safe Harbor rules, and avoiding Form 2210 penalties.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -944,7 +945,7 @@ export const usPages = [
             "headline": "IRS Form 1040-ES Quarterly Tax Deadlines & Safe Harbor Rules (2026)",
             "datePublished": "2026-11-14",
             "dateModified": "2026-11-14",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team" },
+            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" }
           },
           {
@@ -992,8 +993,9 @@ export const usPages = [
     mainInner: `
       <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>Form 1040-ES Safe Harbor</span></nav>
       <section class="hero-section">
-        <span class="badge-pill">IRS Form 1040-ES &amp; Form 2210 · Reviewed Nov 14, 2026</span>
+        <span class="badge-pill">IRS Form 1040-ES &amp; Form 2210 · 2026 Calendar</span>
         <h1>Quarterly Form 1040-ES Deadlines &amp; Safe Harbor Rules (2026)</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1110,7 +1112,7 @@ export const usPages = [
     kind: "guide",
     title: "2026 QBI 20% Deduction Guide for W-2 + 1099 Earners | PayTaxHub",
     description:
-      "Understand how IRC Section 199A Qualified Business Income (QBI) cuts federal tax by 20% on 1099-NEC profits, why W-2 wages reduce the deduction above $201,750, and how SSTB rules work.",
+      "How IRC Section 199A cuts federal tax by 20% on 1099-NEC profits, why W-2 wages trigger phase-outs above $201,775, and how SSTB rules apply.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -1120,7 +1122,7 @@ export const usPages = [
             "headline": "2026 QBI 20% Deduction Guide for W-2 + 1099 Earners",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-16",
-            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/qbi-20-deduction-w2-1099/"
           },
@@ -1148,7 +1150,7 @@ export const usPages = [
                 "name": "What are the 2026 QBI phase-out thresholds for Single and Joint filers?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "In 2026, the QBI phase-in range begins at $201,750 of taxable income for Single and Head of Household filers (phasing out completely at $276,750) and $403,500 for Married Filing Jointly (phasing out completely at $553,500)."
+                  "text": "In 2026, the QBI phase-in range begins at $201,775 of taxable income for Single filers ($201,750 HoH), phasing out completely at $276,775, and $403,500 for Married Filing Jointly (phasing out completely at $553,500)."
                 }
               },
               {
@@ -1171,10 +1173,11 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRC §199A · Form 8995 · 2026 Phase-Out Rules</span>
         <h1>2026 QBI 20% Deduction Guide for W-2 &amp; 1099 Side Earners</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
-        <p>Under Internal Revenue Code Section 199A, sole proprietors and 1099-NEC contractors can deduct up to 20% of qualified business income from federal taxable income—even when claiming the standard deduction. For hybrid W-2 employees in 2026, your day-job wages determine whether you stay below the $201,750 Single ($403,500 Joint) threshold or lose the deduction inside the Specified Service Trade or Business (SSTB) phase-out.</p>
+        <p>Under Internal Revenue Code Section 199A, sole proprietors and 1099-NEC contractors can deduct up to 20% of qualified business income from federal taxable income—even when claiming the standard deduction. For hybrid W-2 employees in 2026, your day-job wages determine whether you stay below the $201,775 Single ($403,500 Joint) threshold or lose the deduction inside the Specified Service Trade or Business (SSTB) phase-out.</p>
       </section>
 
       <article class="content-article">
@@ -1183,12 +1186,12 @@ export const usPages = [
           <p>Before multiplying Schedule C profit by 20%, remember that IRS Form 8995 reduces qualified profit by the deductible half of self-employment tax and any solo retirement contributions first.</p>
           <p>Step 1 · Compute Adjusted QBI: Take net Schedule C profit, subtract half of your Schedule SE tax, and subtract any Solo 401(k) employer contribution or self-employed health insurance deduction tied to that business.</p>
           <p>Step 2 · Measure Total Taxable Income: Add your W-2 Box 1 wages and adjusted 1099 profit, then subtract your 2026 standard deduction ($16,100 Single or $32,200 Married Filing Jointly) before taking QBI.</p>
-          <p>Step 3 · Apply SSTB Phase-Out Rules: Below $201,750 (Single) or $403,500 (MFJ), every consulting, software, design, or medical freelancer receives the full 20% write-off. Inside the $75,000 Single ($150,000 MFJ) phase-out span, SSTB deductions shrink proportionally until hitting zero.</p>
+          <p>Step 3 · Apply SSTB Phase-Out Rules: Below $201,775 (Single) or $403,500 (MFJ), every consulting, software, design, or medical freelancer receives the full 20% write-off. Inside the $75,000 Single ($150,000 MFJ) phase-out span, SSTB deductions shrink proportionally until hitting zero.</p>
         </section>
 
         <section class="content-section">
           <h2>How Rising W-2 Income Alters QBI on $40,000 Net 1099 Profit</h2>
-          <p>Notice the subtle interaction between the $184,500 Social Security cap and the $201,750 QBI cliff for a Single consultant earning $40,000 net 1099 profit (assuming 5% state tax and SSTB status):</p>
+          <p>Notice the subtle interaction between the $184,500 Social Security cap and the $201,775 QBI cliff for a Single consultant earning $40,000 net 1099 profit (assuming 5% state tax and SSTB status):</p>
           <div tabindex="0" role="region" aria-label="2026 QBI Phase-Out Worked Examples" class="data-table-wrapper">
             <table class="data-table">
               <thead>
@@ -1211,14 +1214,14 @@ export const usPages = [
                 <tr>
                   <th>$180,000</th>
                   <td>$1,781</td>
-                  <td>$7,698</td>
-                  <td>$7,557</td>
+                  <td>$7,700</td>
+                  <td>$7,556</td>
                   <td>28.2%</td>
                 </tr>
                 <tr>
                   <th>$210,000</th>
                   <td>$1,403</td>
-                  <td>$4,566</td>
+                  <td>$4,568</td>
                   <td>$10,537</td>
                   <td>34.8%</td>
                 </tr>
@@ -1232,20 +1235,20 @@ export const usPages = [
               </tbody>
             </table>
           </div>
-          <p>At $180,000 in W-2 wages, the $184,500 OASDI wage cap slashes self-employment tax to $1,781 while taxable income before QBI ($203,009) barely grazes the $201,750 ceiling, leaving a $7,698 QBI deduction and a 28.2% effective rate on the side business. Once W-2 salary hits $260,000, taxable income exceeds the $276,750 SSTB cutoff, erasing the QBI shield completely and pushing the side-hustle effective burden to 42.0%.</p>
+          <p>At $180,000 in W-2 wages, the $184,500 OASDI wage cap slashes self-employment tax to $1,781 while taxable income before QBI ($203,085) barely grazes the $201,775 ceiling, leaving a $7,700 QBI deduction and a 28.2% effective rate on the side business. Once W-2 salary hits $260,000, taxable income exceeds the $276,775 SSTB cutoff, erasing the QBI shield completely and pushing the side-hustle effective burden to 42.0%.</p>
         </section>
 
         <section class="content-section">
           <h2>SSTB Classifications &amp; Planning Levers Near the Threshold</h2>
           <p>The IRS defines a Specified Service Trade or Business under IRC Section 199A(d)(2) as fields where the principal asset is the reputation or skill of its owners—covering software consulting, freelance writing, accounting, legal services, financial advisory, healthcare, and athletics. Architecture and engineering firms are explicitly excluded from the SSTB restriction, though non-SSTB businesses above the threshold still face separate W-2 wage and qualified property (UBIA) caps on Form 8995-A.</p>
-          <p>If your combined W-2 and 1099 taxable income lands inside the $201,750 to $276,750 Single zone ($403,500 to $553,500 Joint), every dollar contributed to a pre-tax employer 401(k), Health Savings Account (HSA), or Solo 401(k) performs double duty: it lowers ordinary marginal tax at 32% or 35% and simultaneously restores lost QBI deduction room.</p>
+          <p>If your combined W-2 and 1099 taxable income lands inside the $201,775 to $276,775 Single zone ($403,500 to $553,500 Joint), every dollar contributed to a pre-tax employer 401(k), Health Savings Account (HSA), or Solo 401(k) performs double duty: it lowers ordinary marginal tax at 32% or 35% and simultaneously restores lost QBI deduction room.</p>
         </section>
 
         <section class="content-section faq-accordion-section">
           <h2>Frequently Asked Questions</h2>
           <details open>
             <summary>Q1. Which IRS form do I file to claim the 20% QBI deduction?</summary>
-            <p>Filers below $201,750 Single ($403,500 MFJ) use the streamlined Form 8995, which takes less than ten lines. Filers inside or above the phase-out range must complete the longer Form 8995-A.</p>
+            <p>Filers below $201,775 Single ($403,500 MFJ) use the streamlined Form 8995, which takes less than ten lines. Filers inside or above the phase-out range must complete the longer Form 8995-A.</p>
           </details>
           <details>
             <summary>Q2. Can a 401(k) contribution bring me back under the QBI phase-out threshold?</summary>
@@ -1298,7 +1301,7 @@ export const usPages = [
     kind: "guide",
     title: "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
     description:
-      "Learn which expenses reduce 1099-NEC Schedule C profit (cutting both 15.3% SE tax and income tax) versus above-the-line adjustments like Self-Employed Health Insurance and Solo 401(k).",
+      "Which 1099-NEC expenses cut both 15.3% SE tax and income tax on Schedule C vs. Schedule 1 write-offs like SE health insurance and Solo 401(k).",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -1308,7 +1311,7 @@ export const usPages = [
             "headline": "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-16",
-            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/schedule-c-deductions-1099/"
           },
@@ -1359,6 +1362,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRS Schedule C · Form 8829 · Schedule 1 Adjustments</span>
         <h1>1099 Schedule C Deductions &amp; Self-Employed Health Rules (2026)</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1479,7 +1483,7 @@ export const usPages = [
     kind: "guide",
     title: "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
     description:
-      "Compare covering 1099-NEC side-hustle taxes through Form W-4 Line 4(c) paycheck withholding versus sending quarterly Form 1040-ES payments, including IRS Form 2210 penalty mechanics.",
+      "Compare covering 1099 side-hustle taxes via Form W-4 Line 4(c) paycheck withholding vs. quarterly Form 1040-ES vouchers and Form 2210 rules.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -1489,7 +1493,7 @@ export const usPages = [
             "headline": "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-16",
-            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w4-extra-withholding-vs-1040es/"
           },
@@ -1540,6 +1544,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRS Form W-4 Line 4(c) · IRC §6654(g) · Cash-Flow Comparison</span>
         <h1>Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1660,7 +1665,7 @@ export const usPages = [
     kind: "guide",
     title: "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
     description:
-      "Compare 2026 net take-home pay for W-2 + 1099 freelancers across zero-tax states (TX, FL, WA) versus Illinois, Massachusetts, New York, and California—including property tax and local surtax tradeoffs.",
+      "Compare 2026 net take-home for W-2 + 1099 freelancers across zero-tax states (TX, FL, WA) vs. IL, MA, NY, and CA including local tax rules.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -1670,7 +1675,7 @@ export const usPages = [
             "headline": "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-16",
-            "author": { "@type": "Organization", "name": "PayTaxHub Editorial Team" },
+            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/"
           },
@@ -1721,6 +1726,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">2026 State Tax Benchmark · TX / FL / WA vs. IL / MA / NY / CA</span>
         <h1>US State Tax Comparison for 1099 Freelancers (TX vs. CA vs. NY)</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">

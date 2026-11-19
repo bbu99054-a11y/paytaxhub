@@ -22,7 +22,7 @@ export const US_TAX_2026 = {
     hoh: 200_000
   },
   qbiThresholds: {
-    single: { start: 201_750, span: 75_000 },
+    single: { start: 201_775, span: 75_000 },
     mfj: { start: 403_500, span: 150_000 },
     hoh: { start: 201_750, span: 75_000 }
   },
@@ -139,18 +139,15 @@ export function simulateUsSideHustleTax(rawInput = {}) {
     w2Gross + net1099Profit - deductibleHalfSeTax - standardDeduction
   );
 
-  // IRC §199A QBI 20% Deduction (2026 thresholds)
+  // IRC §199A QBI 20% Deduction (2026 thresholds, conservative SSTB linear phase-out across span)
   const qbiBase = Math.max(0, net1099Profit - deductibleHalfSeTax);
   const qbiCfg = US_TAX_2026.qbiThresholds[filingStatus];
   let qbiPhaseFactor = 1;
   if (combinedTaxableBeforeQbi > qbiCfg.start) {
-    if (combinedTaxableBeforeQbi >= qbiCfg.start + qbiCfg.span) {
-      qbiPhaseFactor = 0;
-    } else if (isSstb) {
-      qbiPhaseFactor = 1 - (combinedTaxableBeforeQbi - qbiCfg.start) / qbiCfg.span;
-    } else {
-      qbiPhaseFactor = 1 - (combinedTaxableBeforeQbi - qbiCfg.start) / qbiCfg.span;
-    }
+    qbiPhaseFactor =
+      combinedTaxableBeforeQbi >= qbiCfg.start + qbiCfg.span
+        ? 0
+        : 1 - (combinedTaxableBeforeQbi - qbiCfg.start) / qbiCfg.span;
   }
   const qbiDeduction = roundDollars(
     Math.min(qbiBase * 0.2 * qbiPhaseFactor, combinedTaxableBeforeQbi * 0.2)

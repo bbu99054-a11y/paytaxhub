@@ -5,16 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
   <title>2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator</title>
-  <meta name="description" content="Free 100% client-side 2026 US side-hustle tax simulator. Calculates IRS Rev. Proc. 2025-32 marginal bracket jumps, the $184,500 Social Security OASDI wage cap across W-2 and 1099 income, QBI 20% deduction, and quarterly 1040-ES targets.">
+  <meta name="description" content="Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator">
-  <meta property="og:description" content="Free 100% client-side 2026 US side-hustle tax simulator. Calculates IRS Rev. Proc. 2025-32 marginal bracket jumps, the $184,500 Social Security OASDI wage cap across W-2 and 1099 income, QBI 20% deduction, and quarterly 1040-ES targets.">
+  <meta property="og:description" content="Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.">
   <meta property="og:url" content="https://paytaxhub.com/en-us/">
   <meta property="og:site_name" content="PayTaxHub">
+  <meta property="og:image" content="https://paytaxhub.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator">
+  <meta name="twitter:description" content="Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.">
+  <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="https://paytaxhub.com/en-us/">
   <link rel="alternate" hreflang="en-US" href="https://paytaxhub.com/en-us/">
   <link rel="stylesheet" href="/styles.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2ZXZLXMC13"></script>
+  <script src="/ga-init.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3734423172731921" crossorigin="anonymous"></script>
   <script type="application/ld+json">
   {
@@ -48,7 +57,7 @@
             "name": "How much is the 2026 federal standard deduction and QBI threshold?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Under IRS Rev. Proc. 2025-32 for tax year 2026, the standard deduction is $16,100 for Single filers, $32,200 for Married Filing Jointly, and $24,150 for Head of Household. The IRC Section 199A 20% QBI deduction phase-in begins at $201,750 (Single/HoH) and $403,500 (MFJ)."
+              "text": "Under IRS Rev. Proc. 2025-32 for tax year 2026, the standard deduction is $16,100 for Single filers, $32,200 for Married Filing Jointly, and $24,150 for Head of Household. The IRC Section 199A 20% QBI deduction phase-in begins at $201,775 (Single), $201,750 (HoH), and $403,500 (MFJ)."
             }
           },
           {
@@ -160,7 +169,7 @@
 
           <div class="form-group" id="usCustomStateGroup" hidden>
             <label for="usCustomStateInput">Custom Effective State Tax Rate (%)</label>
-            <input type="number" inputmode="numeric" id="usCustomStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.1">
+            <input type="number" inputmode="decimal" id="usCustomStateInput" class="input-control tabular-nums" value="5.0" min="0" max="15" step="0.1">
           </div>
 
           <div class="action-row">
@@ -176,19 +185,19 @@
           <div class="kpi-grid">
             <div class="kpi-box highlight-pay">
               <div class="kpi-label">Total Extra Tax Due on 1099 Profit</div>
-              <div id="usTotalTaxOut" class="kpi-value tabular-nums">$10,132</div>
+              <div id="usTotalTaxOut" class="kpi-value tabular-nums">$10,539</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Quarterly 1040-ES Reserve</div>
-              <div id="usQuarterlyOut" class="kpi-value tabular-nums">$2,533 / qtr</div>
+              <div id="usQuarterlyOut" class="kpi-value tabular-nums">$2,635 / qtr</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Self-Employment Tax (SE)</div>
-              <div id="usSeTaxOut" class="kpi-value tabular-nums">$4,239</div>
+              <div id="usSeTaxOut" class="kpi-value tabular-nums">$4,238</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Net 1099 Take-Home</div>
-              <div id="usTakeHomeOut" class="kpi-value tabular-nums">$19,868</div>
+              <div id="usTakeHomeOut" class="kpi-value tabular-nums">$19,461</div>
             </div>
           </div>
 
@@ -200,7 +209,7 @@
             <div class="gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
               <div id="usCapFill" class="gauge-fill"></div>
             </div>
-            <p id="usCapCaption" class="gauge-caption">Remaining $89,500 cap before 12.4% Social Security portion stops.</p>
+            <p id="usCapCaption" class="gauge-caption">$61,795 remaining below the $184,500 2026 OASDI wage base limit.</p>
           </div>
 
           <div tabindex="0" role="region" aria-label="2026 US 1099 Tax Breakdown" class="data-table-wrapper">
@@ -212,7 +221,7 @@
                 </tr>
                 <tr>
                   <th>Incremental Federal Income Tax</th>
-                  <td id="usFedTaxOut" class="tabular-nums">$4,500</td>
+                  <td id="usFedTaxOut" class="tabular-nums">$4,907</td>
                 </tr>
                 <tr>
                   <th>QBI 20% Deduction (IRC §199A)</th>
@@ -315,7 +324,7 @@
           </details>
           <details>
             <summary>Q2. Does the 20% QBI deduction phase out for high-earning consultants?</summary>
-            <p>Yes. For 2026 under Rev. Proc. 2025-32, Specified Service Trades or Businesses (SSTBs) such as consulting, law, software contracting, and health services begin phasing out at $201,750 taxable income (Single) or $403,500 (MFJ), reaching zero at $276,750 (Single) or $553,500 (MFJ).</p>
+            <p>Yes. For 2026 under Rev. Proc. 2025-32, Specified Service Trades or Businesses (SSTBs) such as consulting, law, software contracting, and health services begin phasing out at $201,775 taxable income (Single) or $403,500 (MFJ), reaching zero at $276,775 (Single) or $553,500 (MFJ).</p>
           </details>
           <details>
             <summary>Q3. Can I cover 1099 taxes through my W-2 paycheck instead of paying Form 1040-ES?</summary>
@@ -344,7 +353,7 @@
             </a>
             <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
               <div class="mesh-card-title">2026 QBI 20% Deduction &amp; SSTB</div>
-              <p class="mesh-card-desc">See when W-2 income triggers the $201,750 / $403,500 QBI phase-out.</p>
+              <p class="mesh-card-desc">See when W-2 income triggers the $201,775 / $403,500 QBI phase-out.</p>
             </a>
             <a href="/en-us/guides/state-tax-1099-comparison/" class="mesh-card">
               <div class="mesh-card-title">State Tax 1099 Comparison</div>

@@ -6,7 +6,8 @@
  * - /en-us/ (US 1099+W2, Hourly Converter, US Guides)
  * - /en-kr/ (Korea Freelance & Expat 3.3% / 19% Flat Tax)
  * - /ko-kr/ (Korean N-Job, NHIS, 3.3%, Severance, Guides, KO legal pages)
- * Also regenerates mvp/sitemap.xml automatically.
+ * Also regenerates mvp/sitemap.xml and .agent/route_manifest.json automatically.
+ * Supports optional page.status = "draft" (adds noindex + excludes from sitemap).
  */
 
 import fs from "node:fs";
@@ -15,6 +16,7 @@ import { globalRootPage } from "../src/site/en/globalRoot.mjs";
 import { enLegalPages } from "../src/site/en/legalPages.mjs";
 import { usPages } from "../src/site/en/usPages.mjs";
 import { enKrPage } from "../src/site/en/enKrPage.mjs";
+import { saveRouteManifest } from "./harnessHelper.mjs";
 
 const rootDir = process.cwd();
 const mvpDir = path.join(rootDir, "mvp");
@@ -22,8 +24,9 @@ const koPagesPath = path.join(rootDir, "src", "site", "ko", "koPages.json");
 const koPagesRaw = JSON.parse(fs.readFileSync(koPagesPath, "utf-8"));
 
 const ORIGIN = "https://paytaxhub.com";
-const TODAY = "2026-11-16";
+const TODAY = "2026-11-19";
 const ADSENSE_CLIENT = "ca-pub-3734423172731921";
+const GA4_MEASUREMENT_ID = "G-2ZXZLXMC13";
 
 const NAV_CONFIG = {
   global: {
@@ -181,6 +184,8 @@ ${regionRow}
 function renderHtml(page) {
   const canonical = `${ORIGIN}${page.route}`;
   const mainClass = page.mainClass || "main-container";
+  const isDraft = page.status === "draft";
+  const draftMeta = isDraft ? '\n  <meta name="robots" content="noindex, nofollow">' : "";
   const extraMeta = page.extraMeta ? `\n  ${page.extraMeta}` : "";
   const jsonLdBlock = page.jsonLd
     ? `\n  <script type="application/ld+json">\n${page.jsonLd
@@ -195,7 +200,7 @@ function renderHtml(page) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="google-adsense-account" content="${ADSENSE_CLIENT}">${extraMeta}
+  <meta name="google-adsense-account" content="${ADSENSE_CLIENT}">${draftMeta}${extraMeta}
   <title>${page.title}</title>
   <meta name="description" content="${escapeAttr(page.description)}">
   <meta property="og:type" content="website">
@@ -203,10 +208,19 @@ function renderHtml(page) {
   <meta property="og:description" content="${escapeAttr(page.description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:site_name" content="PayTaxHub">
+  <meta property="og:image" content="${ORIGIN}/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeAttr(page.title)}">
+  <meta name="twitter:description" content="${escapeAttr(page.description)}">
+  <meta name="twitter:image" content="${ORIGIN}/og-image.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="${canonical}">
 ${buildHreflangTags(page)}
   <link rel="stylesheet" href="/styles.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
+  <script src="/ga-init.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>${jsonLdBlock}
 </head>
 <body>
@@ -244,7 +258,7 @@ const koPages = koPagesRaw.map((p) => ({
 }));
 
 // Remove legacy Korean & old /en/ directories in mvp/ before rebuilding cleanly
-const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr", "methodology"];
+const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr", "methodology", "core"];
 for (const dirName of obsoleteDirs) {
   const target = path.join(mvpDir, dirName);
   if (fs.existsSync(target)) {
@@ -252,14 +266,29 @@ for (const dirName of obsoleteDirs) {
   }
 }
 
+// Copy pure browser math engines from src/core -> mvp/core so Vercel outputDirectory="mvp" is 100% self-contained
+const srcCoreDir = path.join(rootDir, "src", "core");
+const mvpCoreDir = path.join(mvpDir, "core");
+fs.cpSync(srcCoreDir, mvpCoreDir, { recursive: true });
+
 const allPages = [globalRootPage, ...enLegalPages, ...usPages, enKrPage, ...koPages];
+const manifestPages = [];
 
 for (const page of allPages) {
-  writePageFile(page);
+  const outPath = writePageFile(page);
+  manifestPages.push({
+    route: page.route,
+    file: path.relative(rootDir, outPath).replace(/\\/g, "/"),
+    kind: page.kind || "tool",
+    lang: page.lang,
+    silo: page.silo,
+    status: page.status === "draft" ? "draft" : "published"
+  });
 }
 
-// Generate sitemap.xml
-const sitemapEntries = allPages
+// Generate sitemap.xml (published pages only)
+const publishedPages = allPages.filter((p) => p.status !== "draft");
+const sitemapEntries = publishedPages
   .map((p) => {
     const loc = `${ORIGIN}${p.route}`;
     const priority =
@@ -298,4 +327,54 @@ ${sitemapEntries}
 
 fs.writeFileSync(path.join(mvpDir, "sitemap.xml"), sitemapXml, "utf-8");
 
-console.log(`Built ${allPages.length} static pages and updated mvp/sitemap.xml`);
+// Generate branded custom 404.html (noindex, excluded from sitemap & manifest)
+const notFoundPage = {
+  route: "/404.html",
+  lang: "en",
+  silo: "global",
+  kind: "error",
+  status: "draft",
+  title: "404 · Page Not Found | PayTaxHub",
+  description: "The requested PayTaxHub calculator or guide URL could not be found. Return to a regional tax hub below.",
+  mainClass: "main-container content-article",
+  mainInner: `
+    <section class="content-section">
+      <span class="badge-pill">HTTP 404 · Page Not Found</span>
+      <h1>Page Not Found / 페이지를 찾을 수 없습니다</h1>
+      <p>The URL you requested may have moved to a regional ISO hub or no longer exists. Choose a PayTaxHub simulator below to continue.</p>
+      <p>요청하신 주소가 이동되었거나 존재하지 않습니다. 아래 국가별 세무·소득 계산기 허브에서 원하시는 도구를 바로 이용하실 수 있습니다.</p>
+      <div class="crawl-mesh-grid">
+        <a href="/" class="mesh-card">
+          <div class="mesh-card-title">Global Freelance Rate Hub (EN)</div>
+          <p class="mesh-card-desc">Compare 2026 net freelance take-home across the US, UK, and South Korea.</p>
+        </a>
+        <a href="/en-us/" class="mesh-card">
+          <div class="mesh-card-title">US W-2 + 1099-NEC Tax Hub (EN-US)</div>
+          <p class="mesh-card-desc">2026 IRS brackets, $184,500 OASDI cap, QBI 20%, and Form 1040-ES quarterly reserve.</p>
+        </a>
+        <a href="/en-kr/korea-freelance-tax/" class="mesh-card">
+          <div class="mesh-card-title">Korea Expat 3.3% &amp; 19% Flat Tax (EN-KR)</div>
+          <p class="mesh-card-desc">English simulator for foreign residents, E-2/F-visa contractors, and May Hometax refunds.</p>
+        </a>
+        <a href="/ko-kr/" class="mesh-card">
+          <div class="mesh-card-title">대한민국 N잡·건보료·3.3%·퇴직금 허브 (KO-KR)</div>
+          <p class="mesh-card-desc">2026 소득세·건보료 2,000만 임계점(7.19%)·3.3% 역산·퇴직금 통상임금 비교.</p>
+        </a>
+      </div>
+    </section>
+  `
+};
+writePageFile(notFoundPage);
+
+saveRouteManifest({
+  generatedAt: new Date().toISOString(),
+  origin: ORIGIN,
+  adsenseClient: ADSENSE_CLIENT,
+  ga4MeasurementId: GA4_MEASUREMENT_ID,
+  pages: manifestPages
+});
+
+const draftCount = manifestPages.length - publishedPages.length;
+console.log(
+  `Built ${manifestPages.length} static pages (${publishedPages.length} published${draftCount > 0 ? `, ${draftCount} draft` : ""}), updated mvp/sitemap.xml & .agent/route_manifest.json`
+);

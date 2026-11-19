@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * [ZERO-DEPENDENCY LOCAL SERVER]
- * Serves the MVP web tool on http://localhost:3000 using Node.js built-in HTTP.
+ * Serves strictly from mvp/ (mirroring Vercel outputDirectory: "mvp") on http://localhost:3005.
  */
 
 import http from "node:http";
@@ -18,6 +18,8 @@ const MIME_TYPES = {
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".svg": "image/svg+xml",
@@ -25,29 +27,31 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  let reqPath = req.url.split("?")[0];
-  const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
+  const reqPath = (req.url || "/").split("?")[0];
+  const decodedPath = decodeURIComponent(reqPath);
+  const safePath = path.normalize(decodedPath).replace(/^(\.\.[/\\])+/, "");
 
-  // 1. mvp 디렉토리 우선 탐색 (정적 라우팅)
-  let fullPath = path.join(baseDir, safePath);
+  let fullPath = path.resolve(baseDir, "." + (safePath.startsWith(path.sep) ? safePath : path.sep + safePath));
+  if (!fullPath.startsWith(baseDir)) {
+    res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("403 Forbidden");
+    return;
+  }
+
   if (fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory()) {
     fullPath = path.join(fullPath, "index.html");
   }
 
-  // 2. 루트 디렉토리 탐색 (src/core 등 모듈 임포트 지원)
-  if (!fs.existsSync(fullPath)) {
-    const rootCandidate = path.join(rootDir, safePath);
-    if (fs.existsSync(rootCandidate)) {
-      fullPath = rootCandidate;
-      if (fs.statSync(fullPath).isDirectory()) {
-        fullPath = path.join(fullPath, "index.html");
-      }
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    const custom404 = path.join(baseDir, "404.html");
+    if (fs.existsSync(custom404)) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(fs.readFileSync(custom404));
+      return;
     }
-  }
-
-  // 3. 존재하지 않는 경우 기본 메인 페이지로 폴백
-  if (!fs.existsSync(fullPath)) {
-    fullPath = path.join(baseDir, "index.html");
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("404 Not Found");
+    return;
   }
 
   const ext = path.extname(fullPath).toLowerCase();
@@ -55,8 +59,8 @@ const server = http.createServer((req, res) => {
 
   fs.readFile(fullPath, (err, data) => {
     if (err) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("404 Not Found");
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("500 Internal Server Error");
       return;
     }
     res.writeHead(200, { "Content-Type": contentType });
@@ -65,7 +69,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log("\x1b[32m%s\x1b[0m", `\n🚀 로컬 프리뷰 서버가 실행되었습니다!`);
+  console.log("\x1b[32m%s\x1b[0m", `\n🚀 로컬 프리뷰 서버가 실행되었습니다! (mvp/ 전용)`);
   console.log(` 👉 브라우저 주소: \x1b[36mhttp://localhost:${PORT}\x1b[0m`);
   console.log(` 💡 종료하려면 터미널에서 Ctrl + C 를 누르세요.\n`);
 });

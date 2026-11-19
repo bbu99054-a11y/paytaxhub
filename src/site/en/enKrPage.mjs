@@ -5,7 +5,7 @@ export const enKrPage = {
   kind: "tool",
   title: "Korea 3.3% Freelance Tax, May Refund & 19% Flat Tax Simulator (2026)",
   description:
-    "2026 Korean tax simulator built for foreign residents, E-2/F-visa instructors, and remote contractors. Calculate May 3.3% refunds, KRW 20M NHIS surcharges, and the 19% Foreigner Flat Tax option.",
+    "2026 Korean tax simulator for foreign residents, E-2/F-visa contractors, and freelancers. Model 3.3% May refunds, 7.19% NHIS, and 19% flat tax.",
   jsonLd: JSON.stringify(
     {
       "@context": "https://schema.org",
@@ -46,7 +46,7 @@ export const enKrPage = {
               "name": "When does extra National Health Insurance (NHIS) apply to freelance income?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Workplace NHIS subscribers only face an extra monthly surcharge if annual net non-salary income after deducting expenses exceeds KRW 20,000,000. The 7.09% health insurance and 12.95% long-term care surcharge apply strictly to the amount above KRW 20,000,000."
+                "text": "Workplace NHIS subscribers only face an extra monthly surcharge if annual net non-salary income after deducting expenses exceeds KRW 20,000,000. Under 2026 statutory rates, the 7.19% health insurance and 13.14% long-term care surcharge apply strictly to the amount above KRW 20,000,000."
               }
             }
           ]
@@ -100,7 +100,13 @@ export const enKrPage = {
             <option value="it_creator" selected>IT Developer / Content Creator / Designer (64.1%)</option>
             <option value="delivery_rider">Delivery / Courier / Mobility Contractor (79.4%)</option>
             <option value="ecommerce_resell">E-Commerce / Online Retail Seller (86.0%)</option>
+            <option value="custom">Custom Expense Ratio (%)</option>
           </select>
+        </div>
+
+        <div class="form-group" id="customExpenseGroup" hidden>
+          <label for="customExpenseInput">Custom Deductible Expense Ratio (%)</label>
+          <input type="number" inputmode="decimal" id="customExpenseInput" class="input-control tabular-nums" value="60.0" min="0" max="95" step="0.1">
         </div>
 
         <div class="form-group">
@@ -232,7 +238,7 @@ export const enKrPage = {
         </details>
         <details>
           <summary>Q2. Does this calculator include National Pension (NPS) contributions?</summary>
-          <p>No. National Pension (9% total, split 4.5% employee / 4.5% employer for workplace subscribers) depends on bilateral social security totalization agreements between Korea and your home country (for example, US, UK, Canada, and Australia nationals often qualify for lump-sum refunds upon permanent departure).</p>
+          <p>No. National Pension (9.5% total in 2026, split 4.75% employee / 4.75% employer for workplace subscribers) depends on bilateral social security totalization agreements between Korea and your home country (for example, US, UK, Canada, and Australia nationals often qualify for lump-sum refunds upon permanent departure).</p>
         </details>
         <details>
           <summary>Q3. Why are Korean tax figures rounded down to the nearest KRW 10?</summary>

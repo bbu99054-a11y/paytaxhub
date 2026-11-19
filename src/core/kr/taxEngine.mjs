@@ -50,8 +50,10 @@ export const TAX_BRACKETS_2026 = [
 ];
 
 export const NHIS_THRESHOLD_ANNUAL = 20_000_000;
-export const NHIS_RATE_2026 = 0.0709;
-export const LONG_TERM_CARE_RATE_2026 = 0.1295;
+export const NHIS_RATE_2026 = 0.0719;
+export const LONG_TERM_CARE_RATE_2026 = 0.1314;
+export const NHIS_MONTHLY_CAP_2026 = 4_591_740;
+export const NHIS_MONTHLY_FLOOR_2026 = 20_160;
 export const KRW_PER_USD_REFERENCE = 1400;
 
 /**
@@ -133,7 +135,7 @@ export function calculateHealthInsuranceAlert(sideAnnualRevenueGross, expenseRat
 
   const monthlyIncomeBase = isExceeded ? Math.floor(excessIncomeAnnual / 12) : 0;
   const additionalMonthlyHealthIns = isExceeded
-    ? truncateWon(monthlyIncomeBase * NHIS_RATE_2026)
+    ? Math.min(NHIS_MONTHLY_CAP_2026, truncateWon(monthlyIncomeBase * NHIS_RATE_2026))
     : 0;
   const additionalMonthlyLongTermCare = isExceeded
     ? truncateWon(additionalMonthlyHealthIns * LONG_TERM_CARE_RATE_2026)
@@ -159,6 +161,33 @@ export function calculateHealthInsuranceAlert(sideAnnualRevenueGross, expenseRat
     additionalAnnualTotal,
     gaugePercentage,
     companyNotificationRisk: isExceeded ? "SELF_BILLED_ONLY" : "SAFE_NO_NOTIFY"
+  };
+}
+
+/**
+ * 2026 지역가입자(전업 프리랜서) 소득 기반 건보료 + 장기요양보험료 추정치
+ * (재산 점수 제외, 2026 법정 월 하한 20,160원 / 월 상한 4,591,740원 적용)
+ */
+export function calculateRegionalNhis2026(netAnnualIncome) {
+  const net = Math.max(0, Number(netAnnualIncome) || 0);
+  if (net <= 0) {
+    return {
+      monthlyHealthIns: 0,
+      monthlyLongTermCare: 0,
+      monthlyTotal: 0,
+      annualTotal: 0
+    };
+  }
+  const monthlyBase = Math.floor(net / 12);
+  const rawHi = truncateWon(monthlyBase * NHIS_RATE_2026);
+  const monthlyHealthIns = Math.min(NHIS_MONTHLY_CAP_2026, Math.max(NHIS_MONTHLY_FLOOR_2026, rawHi));
+  const monthlyLongTermCare = truncateWon(monthlyHealthIns * LONG_TERM_CARE_RATE_2026);
+  const monthlyTotal = monthlyHealthIns + monthlyLongTermCare;
+  return {
+    monthlyHealthIns,
+    monthlyLongTermCare,
+    monthlyTotal,
+    annualTotal: monthlyTotal * 12
   };
 }
 
@@ -510,6 +539,9 @@ export function serializeShareQuery(params = {}) {
   if (params.annualSalaryGross !== undefined) search.set("salary", String(params.annualSalaryGross));
   if (params.sideAnnualRevenueGross !== undefined) search.set("side", String(params.sideAnnualRevenueGross));
   if (params.category) search.set("cat", String(params.category));
+  if (params.category === "custom" && Number.isFinite(Number(params.customExpenseRate))) {
+    search.set("expRate", String(Number((Number(params.customExpenseRate) * 100).toFixed(1))));
+  }
   if (params.dependentsCount !== undefined) search.set("dep", String(params.dependentsCount));
   return search.toString();
 }
@@ -517,10 +549,18 @@ export function serializeShareQuery(params = {}) {
 export function deserializeShareQuery(queryString = "") {
   const clean = queryString.startsWith("?") ? queryString.slice(1) : queryString;
   const search = new URLSearchParams(clean);
+  const rawSalary = search.get("salary");
+  const rawSide = search.get("side");
+  const rawDep = search.get("dep");
+  const rawExpRate = search.get("expRate");
+  const parsedExpPct = rawExpRate !== null && rawExpRate !== "" && Number.isFinite(Number(rawExpRate))
+    ? Math.min(95, Math.max(0, Number(rawExpRate)))
+    : null;
   return {
-    annualSalaryGross: Number(search.get("salary") || 50_000_000),
-    sideAnnualRevenueGross: Number(search.get("side") || 15_000_000),
+    annualSalaryGross: rawSalary !== null && rawSalary !== "" && Number.isFinite(Number(rawSalary)) ? Number(rawSalary) : 50_000_000,
+    sideAnnualRevenueGross: rawSide !== null && rawSide !== "" && Number.isFinite(Number(rawSide)) ? Number(rawSide) : 15_000_000,
     category: search.get("cat") || "it_creator",
-    dependentsCount: Number(search.get("dep") || 1)
+    customExpenseRate: parsedExpPct !== null ? parsedExpPct / 100 : undefined,
+    dependentsCount: rawDep !== null && rawDep !== "" && Number.isFinite(Number(rawDep)) ? Number(rawDep) : 1
   };
 }

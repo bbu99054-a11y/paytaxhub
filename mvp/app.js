@@ -12,7 +12,7 @@ import {
   buildCsvWithBom,
   deserializeShareQuery,
   KRW_PER_USD_REFERENCE
-} from "../src/core/kr/taxEngine.mjs";
+} from "./core/kr/taxEngine.mjs";
 
 import {
   simulateUsSideHustleTax,
@@ -20,16 +20,37 @@ import {
   buildUsCsv,
   deserializeUsShareQuery,
   US_TAX_2026
-} from "../src/core/us/usTaxEngine.mjs";
+} from "./core/us/usTaxEngine.mjs";
 
 import {
   simulateGlobalFreelanceRate,
   buildGlobalCsv,
   deserializeGlobalShareQuery
-} from "../src/core/global/globalRateEngine.mjs";
+} from "./core/global/globalRateEngine.mjs";
 
 function isEnglishPage() {
   return document.documentElement.lang.toLowerCase().startsWith("en");
+}
+
+function detectSilo() {
+  const p = window.location.pathname || "/";
+  if (p.startsWith("/ko-kr")) return "ko-kr";
+  if (p.startsWith("/en-us")) return "en-us";
+  if (p.startsWith("/en-kr")) return "en-kr";
+  return "global";
+}
+
+/**
+ * Privacy-safe GA4 custom telemetry: strictly structural metadata (tool_id, silo, action).
+ * Never transmits user salary, revenue, expense, or tax amounts.
+ */
+function trackToolEvent(eventName, params = {}) {
+  if (typeof window.gtag !== "function") return;
+  window.gtag("event", eventName, {
+    silo: detectSilo(),
+    page_path: window.location.pathname,
+    ...params
+  });
 }
 
 function formatWon(n, isEn = false) {
@@ -154,12 +175,14 @@ async function copyToClipboard(text, successMsg) {
 
 function triggerCsvDownload(csvText, filename) {
   const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+  const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
+  link.href = objectUrl;
   link.download = filename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
 function closeMobileNavMenu() {
@@ -282,6 +305,9 @@ function initGlobalRatePage() {
       const hasOpt = Array.from(ccEl.options).some((o) => o.value === r.benchmarkCountry);
       if (hasOpt) ccEl.value = r.benchmarkCountry;
     }
+    if (sp.has("ctr") && customInput && Number.isFinite(r.customTaxRate)) {
+      customInput.value = String(Number((r.customTaxRate * 100).toFixed(1)));
+    }
   }
 
   let latest = null;
@@ -293,13 +319,17 @@ function initGlobalRatePage() {
     const hourlyRate = Math.min(2500, Math.max(0, Number(rateEl.value) || 0));
     syncPresetChips("data-gl-rate", hourlyRate);
 
+    const rawCtr = customInput ? customInput.value.trim() : "";
+    const parsedCtr = rawCtr === "" ? 25 : Number(rawCtr);
+    const customTaxRate = Math.min(60, Math.max(0, Number.isFinite(parsedCtr) ? parsedCtr : 25)) / 100;
+
     latest = simulateGlobalFreelanceRate({
       hourlyRate,
       hoursPerWeek: Number(hrsEl.value) || 35,
       weeksPerYear: Number(wksEl.value) || 48,
       expenseRatio: Math.min(80, Math.max(0, Number(expEl?.value) || 0)) / 100,
       benchmarkCountry: cc,
-      customTaxRate: Math.min(60, Math.max(0, Number(customInput?.value) || 25)) / 100
+      customTaxRate
     });
 
     const netOut = document.getElementById("glNetAnnualOut");
@@ -331,11 +361,17 @@ function initGlobalRatePage() {
     btn.addEventListener("click", () => {
       rateEl.value = btn.getAttribute("data-gl-rate");
       renderGlobal();
+      trackToolEvent("calc_action", { tool_id: "global_rate", action: "preset_click" });
     });
   });
 
   const calcBtn = document.getElementById("glCalcBtn");
-  if (calcBtn) calcBtn.addEventListener("click", renderGlobal);
+  if (calcBtn) {
+    calcBtn.addEventListener("click", () => {
+      renderGlobal();
+      trackToolEvent("calc_action", { tool_id: "global_rate", action: "calculate" });
+    });
+  }
 
   const resetBtn = document.getElementById("glResetBtn");
   if (resetBtn) {
@@ -345,8 +381,10 @@ function initGlobalRatePage() {
       wksEl.value = "48";
       if (expEl) expEl.value = "15";
       if (ccEl) ccEl.value = "us";
+      if (customInput) customInput.value = "25";
       renderGlobal();
       showFeedback("Reset to default freelance benchmark values.");
+      trackToolEvent("calc_action", { tool_id: "global_rate", action: "reset" });
     });
   }
 
@@ -356,6 +394,7 @@ function initGlobalRatePage() {
       if (!latest) renderGlobal();
       triggerCsvDownload(buildGlobalCsv(latest), "paytaxhub-global-freelance-benchmark-2026.csv");
       showFeedback("CSV report downloaded.");
+      trackToolEvent("csv_download", { tool_id: "global_rate" });
     });
   }
 
@@ -364,6 +403,7 @@ function initGlobalRatePage() {
     shareBtn.addEventListener("click", () => {
       if (!latest) renderGlobal();
       copyToClipboard(`${window.location.origin}/?${latest.shareUrlQuery}`, "Share link copied to clipboard.");
+      trackToolEvent("share_copy", { tool_id: "global_rate", share_type: "permalink" });
     });
   }
 
@@ -372,6 +412,7 @@ function initGlobalRatePage() {
     mdBtn.addEventListener("click", () => {
       if (!latest) renderGlobal();
       copyToClipboard(latest.markdownReport, "Markdown benchmark report copied.");
+      trackToolEvent("share_copy", { tool_id: "global_rate", share_type: "markdown" });
     });
   }
 
@@ -487,17 +528,24 @@ function initUsSideHustlePage() {
     btn.addEventListener("click", () => {
       w2El.value = btn.getAttribute("data-us-w2");
       renderUs();
+      trackToolEvent("calc_action", { tool_id: "us_w2_1099", action: "preset_click" });
     });
   });
   document.querySelectorAll("[data-us-g1099]").forEach((btn) => {
     btn.addEventListener("click", () => {
       g1099El.value = btn.getAttribute("data-us-g1099");
       renderUs();
+      trackToolEvent("calc_action", { tool_id: "us_w2_1099", action: "preset_click" });
     });
   });
 
   const calcBtn = document.getElementById("usCalcBtn");
-  if (calcBtn) calcBtn.addEventListener("click", renderUs);
+  if (calcBtn) {
+    calcBtn.addEventListener("click", () => {
+      renderUs();
+      trackToolEvent("calc_action", { tool_id: "us_w2_1099", action: "calculate" });
+    });
+  }
 
   const resetBtn = document.getElementById("usResetBtn");
   if (resetBtn) {
@@ -509,6 +557,7 @@ function initUsSideHustlePage() {
       if (stateEl) stateEl.value = "0.05";
       renderUs();
       showFeedback("Reset to 2026 US W-2 + 1099 baseline.");
+      trackToolEvent("calc_action", { tool_id: "us_w2_1099", action: "reset" });
     });
   }
 
@@ -518,6 +567,7 @@ function initUsSideHustlePage() {
       if (!latest) renderUs();
       triggerCsvDownload(buildUsCsv(latest), "paytaxhub-us-1099-tax-2026.csv");
       showFeedback("2026 US 1099 CSV downloaded.");
+      trackToolEvent("csv_download", { tool_id: "us_w2_1099" });
     });
   }
 
@@ -526,6 +576,7 @@ function initUsSideHustlePage() {
     shareBtn.addEventListener("click", () => {
       if (!latest) renderUs();
       copyToClipboard(`${window.location.origin}/en-us/?${latest.shareUrlQuery}`, "Share link copied to clipboard.");
+      trackToolEvent("share_copy", { tool_id: "us_w2_1099", share_type: "permalink" });
     });
   }
 
@@ -534,6 +585,7 @@ function initUsSideHustlePage() {
     mdBtn.addEventListener("click", () => {
       if (!latest) renderUs();
       copyToClipboard(latest.markdownReport, "Markdown tax summary copied.");
+      trackToolEvent("share_copy", { tool_id: "us_w2_1099", share_type: "markdown" });
     });
   }
 
@@ -605,13 +657,19 @@ function initUsHourlyPage() {
   [amtEl, wksEl, hrsEl, expEl, stEl].forEach((el) => el && el.addEventListener("input", renderHr));
 
   const calcBtn = document.getElementById("usHrCalcBtn");
-  if (calcBtn) calcBtn.addEventListener("click", renderHr);
+  if (calcBtn) {
+    calcBtn.addEventListener("click", () => {
+      renderHr();
+      trackToolEvent("calc_action", { tool_id: "us_1099_hourly", action: "calculate" });
+    });
+  }
 
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", () => {
       const q = `mode=${modeEl.value}&amt=${amtEl.value}&wks=${wksEl?.value || 48}&hrs=${hrsEl?.value || 35}&exp=${expEl?.value || 4000}&st=${stEl?.value || 5}`;
       copyToClipboard(`${window.location.origin}${window.location.pathname}?${q}`, "Share link copied to clipboard.");
+      trackToolEvent("share_copy", { tool_id: "us_1099_hourly", share_type: "permalink" });
     });
   }
 
@@ -633,6 +691,7 @@ function initUsHourlyPage() {
         "> Powered by [PayTaxHub US 1099 Hourly Converter](https://paytaxhub.com/en-us/1099-hourly-rate/)"
       ].join("\n");
       copyToClipboard(md, "Markdown rate summary copied.");
+      trackToolEvent("share_copy", { tool_id: "us_1099_hourly", share_type: "markdown" });
     });
   }
 
@@ -646,6 +705,8 @@ function initCombinedSimulator() {
   const salaryEl = document.getElementById("annualSalaryInput");
   const sideEl = document.getElementById("sideRevenueInput");
   const catEl = document.getElementById("expenseCategorySelect");
+  const customExpGroup = document.getElementById("customExpenseGroup");
+  const customExpInput = document.getElementById("customExpenseInput");
   const depEl = document.getElementById("dependentsInput");
   if (!salaryEl || !sideEl) return;
 
@@ -664,6 +725,9 @@ function initCombinedSimulator() {
       const hasOption = Array.from(catEl.options).some((opt) => opt.value === restored.category);
       if (hasOption) catEl.value = restored.category;
     }
+    if (customExpInput && sp.has("expRate") && Number.isFinite(restored.customExpenseRate)) {
+      customExpInput.value = String(Number((restored.customExpenseRate * 100).toFixed(1)));
+    }
     if (depEl && sp.has("dep") && Number.isFinite(restored.dependentsCount)) {
       depEl.value = String(Math.min(15, Math.max(1, Math.floor(restored.dependentsCount))));
     }
@@ -679,6 +743,14 @@ function initCombinedSimulator() {
     const salary = Math.min(1_000_000_000, Math.max(0, Number(salaryEl.value) || 0));
     const side = Math.min(1_000_000_000, Math.max(0, Number(sideEl.value) || 0));
     const category = catEl ? catEl.value : "it_creator";
+    const isCustomCat = category === "custom";
+    if (customExpGroup) customExpGroup.hidden = !isCustomCat;
+
+    const rawCustomExp = customExpInput ? customExpInput.value.trim() : "";
+    const parsedExpPct = rawCustomExp === "" ? 60 : Number(rawCustomExp);
+    const customExpenseRate = isCustomCat
+      ? Math.min(95, Math.max(0, Number.isFinite(parsedExpPct) ? parsedExpPct : 60)) / 100
+      : undefined;
     const dependentsCount = depEl ? Math.max(1, Number(depEl.value) || 1) : 1;
 
     if (updateSalaryBadge) updateSalaryBadge();
@@ -692,6 +764,7 @@ function initCombinedSimulator() {
       annualSalaryGross: salary,
       sideAnnualRevenueGross: side,
       category,
+      customExpenseRate,
       dependentsCount,
       isWithheld33: true,
       locale: isEn ? "en" : "ko"
@@ -772,20 +845,34 @@ function initCombinedSimulator() {
   salaryEl.addEventListener("input", render);
   sideEl.addEventListener("input", render);
   if (catEl) catEl.addEventListener("change", render);
+  if (customExpInput) customExpInput.addEventListener("input", render);
   if (depEl) depEl.addEventListener("input", render);
 
+  const combinedToolId = isEn
+    ? "en_kr_tax"
+    : window.location.pathname.includes("health-insurance")
+    ? "ko_nhis"
+    : "ko_njob";
+
   const calcBtn = document.getElementById("calcTriggerBtn");
-  if (calcBtn) calcBtn.addEventListener("click", render);
+  if (calcBtn) {
+    calcBtn.addEventListener("click", () => {
+      render();
+      trackToolEvent("calc_action", { tool_id: combinedToolId, action: "calculate" });
+    });
+  }
 
   const resetBtn = document.getElementById("resetBtn");
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
-      salaryEl.value = isEn ? "0" : "50000000";
-      sideEl.value = isEn ? "36000000" : "15000000";
+      salaryEl.value = salaryEl.defaultValue !== "" ? salaryEl.defaultValue : isEn ? "0" : "50000000";
+      sideEl.value = sideEl.defaultValue !== "" ? sideEl.defaultValue : isEn ? "36000000" : "15000000";
       if (catEl) catEl.value = "it_creator";
-      if (depEl) depEl.value = "1";
+      if (customExpInput) customExpInput.value = customExpInput.defaultValue || "60.0";
+      if (depEl) depEl.value = depEl.defaultValue || "1";
       render();
       showFeedback(isEn ? "Reset to default values." : "기본 시뮬레이션 값으로 초기화했습니다.");
+      trackToolEvent("calc_action", { tool_id: combinedToolId, action: "reset" });
     });
   }
 
@@ -793,6 +880,7 @@ function initCombinedSimulator() {
     btn.addEventListener("click", () => {
       salaryEl.value = btn.getAttribute("data-preset-salary");
       render();
+      trackToolEvent("calc_action", { tool_id: combinedToolId, action: "preset_click" });
     });
   });
 
@@ -800,6 +888,7 @@ function initCombinedSimulator() {
     btn.addEventListener("click", () => {
       sideEl.value = btn.getAttribute("data-preset-side");
       render();
+      trackToolEvent("calc_action", { tool_id: combinedToolId, action: "preset_click" });
     });
   });
 
@@ -809,6 +898,7 @@ function initCombinedSimulator() {
       if (!latestResult) render();
       const url = `${window.location.origin}${window.location.pathname}?${latestResult.shareUrlQuery}`;
       copyToClipboard(url, isEn ? "Share link copied to clipboard!" : "현재 입력 조건이 담긴 공유 링크를 복사했습니다.");
+      trackToolEvent("share_copy", { tool_id: combinedToolId, share_type: "permalink" });
     });
   }
 
@@ -817,6 +907,7 @@ function initCombinedSimulator() {
     mdBtn.addEventListener("click", () => {
       if (!latestResult) render();
       copyToClipboard(latestResult.markdownReport, isEn ? "Markdown report copied!" : "노션·슬랙용 마크다운 리포트와 출처 링크를 복사했습니다.");
+      trackToolEvent("share_copy", { tool_id: combinedToolId, share_type: "markdown" });
     });
   }
 
@@ -828,6 +919,7 @@ function initCombinedSimulator() {
       const filename = isEn ? "korea-freelance-tax-2026.csv" : "njob-tax-simulation-2026.csv";
       triggerCsvDownload(buildCsvWithBom(latestResult, locale), filename);
       showFeedback(isEn ? "UTF-8 CSV downloaded." : "엑셀 한글 깨짐 방지(UTF-8 BOM) CSV 파일을 저장했습니다.");
+      trackToolEvent("csv_download", { tool_id: combinedToolId });
     });
   }
 
@@ -886,6 +978,7 @@ function initWithholding33Page() {
     shareBtn.addEventListener("click", () => {
       const url = `${window.location.origin}${window.location.pathname}?amt=${amountEl.value}&dir=${dirEl.value}`;
       copyToClipboard(url, "3.3% 역산 결과 공유 링크를 복사했습니다.");
+      trackToolEvent("share_copy", { tool_id: "ko_33_tax", share_type: "permalink" });
     });
   }
 
@@ -907,6 +1000,7 @@ function initWithholding33Page() {
         "> Powered by [3.3% 원천징수 양방향 역산기](https://paytaxhub.com/ko-kr/33-tax/)"
       ].join("\n");
       copyToClipboard(md, "3.3% 정산 마크다운 표를 복사했습니다.");
+      trackToolEvent("share_copy", { tool_id: "ko_33_tax", share_type: "markdown" });
     });
   }
 
@@ -982,6 +1076,7 @@ function initSeverancePage() {
       const bonusVal = bonusEl ? bonusEl.value : "0";
       const url = `${window.location.origin}${window.location.pathname}?days=${daysEl.value}&sal3m=${sal3mEl.value}&bonus=${bonusVal}&ord=${ordEl.value}`;
       copyToClipboard(url, "퇴직금 비교 시뮬레이션 공유 링크를 복사했습니다.");
+      trackToolEvent("share_copy", { tool_id: "ko_severance", share_type: "permalink" });
     });
   }
 
@@ -1002,6 +1097,7 @@ function initSeverancePage() {
         "> Powered by [통상임금·평균임금 자동 비교 퇴직금 계산기](https://paytaxhub.com/ko-kr/severance/)"
       ].join("\n");
       copyToClipboard(md, "퇴직금 비교 마크다운 리포트를 복사했습니다.");
+      trackToolEvent("share_copy", { tool_id: "ko_severance", share_type: "markdown" });
     });
   }
 
@@ -1032,6 +1128,7 @@ function initGuideGenericViralLoop() {
         url,
         isEn ? "Guide permalink copied to clipboard." : "이 세무 가이드의 고유 퍼머링크를 클립보드에 복사했습니다."
       );
+      trackToolEvent("share_copy", { tool_id: "guide", share_type: "permalink" });
     });
   }
 
@@ -1051,6 +1148,7 @@ function initGuideGenericViralLoop() {
         md,
         isEn ? "Markdown summary copied!" : "노션·슬랙 공유용 마크다운 요약 리포트와 출처 링크를 복사했습니다."
       );
+      trackToolEvent("share_copy", { tool_id: "guide", share_type: "markdown" });
     });
   }
 }

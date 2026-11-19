@@ -11,10 +11,19 @@
   <meta property="og:description" content="국민건강보험법 시행령 제41조에 따른 직장가입자 보수외 소득(소득월액 보험료) 연 2,000만 원 초과 기준과 회사 인사팀 통보 여부를 순소득 기준으로 정밀 판독합니다.">
   <meta property="og:url" content="https://paytaxhub.com/ko-kr/health-insurance/">
   <meta property="og:site_name" content="PayTaxHub">
+  <meta property="og:image" content="https://paytaxhub.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="건강보험 보수외 소득 2,000만 원 임계점 & 직장 통보 진위 판독기 (2026)">
+  <meta name="twitter:description" content="국민건강보험법 시행령 제41조에 따른 직장가입자 보수외 소득(소득월액 보험료) 연 2,000만 원 초과 기준과 회사 인사팀 통보 여부를 순소득 기준으로 정밀 판독합니다.">
+  <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="https://paytaxhub.com/ko-kr/health-insurance/">
   <link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/health-insurance/">
   <link rel="stylesheet" href="/styles.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2ZXZLXMC13"></script>
+  <script src="/ga-init.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3734423172731921" crossorigin="anonymous"></script>
   <script type="application/ld+json">
   {
@@ -103,7 +112,7 @@
     </section>
 
     <section class="aeo-summary-box" aria-label="핵심 요약">
-      <p>직장가입자가 본업 월급 외에 벌어들이는 사업·기타·이자·배당·연금소득의 연간 합계액(필요경비를 차감한 순소득금액 기준)이 2,000만 원을 초과하면, 2,000만 원을 공제한 초과 금액을 12개월로 나눈 소득월액에 건보료율(7.09%)과 장기요양보험료율(건보료의 12.95%)을 곱해 매월 개별 고지합니다. 이 소득월액 보험료는 회사 보수월액과 행정적으로 분리되어 자택으로만 청구되므로 인사팀에 통보되지 않습니다.</p>
+      <p>직장가입자가 본업 월급 외에 벌어들이는 사업·기타·이자·배당·연금소득의 연간 합계액(필요경비를 차감한 순소득금액 기준)이 2,000만 원을 초과하면, 2,000만 원을 공제한 초과 금액을 12개월로 나눈 소득월액에 2026년 확정 건보료율(7.19%)과 장기요양보험료율(건보료의 13.14%)을 곱해 매월 개별 고지합니다. 이 소득월액 보험료는 회사 보수월액과 행정적으로 분리되어 자택으로만 청구되므로 인사팀에 통보되지 않습니다.</p>
     </section>
 
     <section class="simulator-grid" aria-label="건보료 임계점 계산기">
@@ -128,7 +137,13 @@
             <option value="lecturer_writer">강연료·원고료·번역·자문 (경비율 61.7%)</option>
             <option value="delivery_rider">배달라이더·대리운전·운송 (경비율 79.4%)</option>
             <option value="ecommerce_resell">오픈마켓·통신판매 도소매 (경비율 86.0%)</option>
+            <option value="custom">직접 필요경비율 입력 (기준경비율·장부 %)</option>
           </select>
+        </div>
+
+        <div class="form-group" id="customExpenseGroup" hidden>
+          <label for="customExpenseInput">직접 필요경비율 입력 (%)</label>
+          <input type="number" inputmode="decimal" id="customExpenseInput" class="input-control tabular-nums" value="60.0" min="0" max="95" step="0.1" placeholder="0~95 범위의 필요경비율을 입력하세요">
         </div>
 
         <input type="hidden" id="annualSalaryInput" value="50000000">
@@ -178,8 +193,8 @@
     <article class="content-article">
       <section class="content-section step-guide">
         <h2>3단계로 끝내는 건강보험 소득월액 보험료 안전 마진 확인법</h2>
-        <p>커뮤니티에서 가장 많이 퍼져 있는 오해가 부업 통장에 찍힌 연 매출이 2,000만 원을 넘기는 순간 회사로 건보료 폭탄 통지서가 날아간다는 괴담이거든요. 실제 국민건강보험공단의 행정 전산이 어떻게 돌아가는지 3단계로 정확히 짚어드립니다.</p>
-        <p>Step 1 · 1년간 발생한 부업 총수입금액을 입력하고 업종 경비율을 선택합니다. 건강보험공단은 국세청으로부터 매년 10월경에 전년도 확정 종합소득금액(총수입에서 필요경비를 뺀 금액) 자료를 넘겨받아 11월분 보험료부터 다음 해 10월분까지 반영하거든요.</p>
+        <p>커뮤니티에서 가장 많이 퍼져 있는 오해가 부업 통장에 찍힌 연 매출이 2,000만 원을 넘기는 순간 회사로 건보료 폭탄 통지서가 발송된다는 오해입니다. 실제 국민건강보험공단의 행정 전산이 어떻게 돌아가는지 3단계로 정확히 짚어드립니다.</p>
+        <p>Step 1 · 1년간 발생한 부업 총수입금액을 입력하고 업종 경비율을 선택합니다. 건강보험공단은 국세청으로부터 매년 10월경에 전년도 확정 종합소득금액(총수입에서 필요경비를 뺀 금액) 자료를 넘겨받아 11월분 보험료부터 다음 해 10월분까지 반영합니다.</p>
         <p>Step 2 · 공단이 보는 숫자인 보수외 순소득금액이 2,000만 원 이하인지 확인합니다. 경비율이 64.1%인 업종이라면 연 매출 5,571만 원까지는 필요경비를 제하고 남은 순소득이 2,000만 원 이하이므로 추가 보험료가 단 1원도 나오지 않습니다.</p>
         <p>Step 3 · 만약 순소득이 2,000만 원을 넘더라도 초과분에 대해서만 월할 계산된 금액이 자택 우편이나 모바일 고지서로 조용히 청구되는지 확인하세요.</p>
       </section>
@@ -274,7 +289,7 @@
             </tbody>
           </table>
         </div>
-        <p>특히 다른 매장에서 주 15시간 이상 근무하며 4대보험 직장가입자로 이중 신고가 들어가면, 고용보험은 한 곳에서만 자격을 유지할 수 있다는 원칙 때문에 근로복지공단에서 가입 조정 통지가 나갈 수 있거든요. 따라서 직장 내 겸직 규정이 엄격한 곳이라면 4대보험 근로계약 형태가 아닌 3.3% 인적용역이나 1인 무점포 사업자 형태를 유지하는 것이 핵심입니다.</p>
+        <p>특히 다른 매장에서 주 15시간 이상 근무하며 4대보험 직장가입자로 이중 신고가 들어가면, 고용보험은 한 곳에서만 자격을 유지할 수 있다는 원칙 때문에 근로복지공단에서 가입 조정 통지가 발송될 수 있습니다. 따라서 직장 내 겸직 규정이 엄격한 곳이라면 4대보험 근로계약 형태가 아닌 3.3% 인적용역이나 1인 무점포 사업자 형태를 유지하는 것이 핵심입니다.</p>
       </section>
 
       <section class="content-section faq-accordion-section">
@@ -285,11 +300,11 @@
         </details>
         <details>
           <summary>Q2. 부업을 그만두어 현재는 수입이 없는데도 작년도 소득 기준으로 건보료가 나오면 어떻게 하나요?</summary>
-          <p>폐업 사실증명원이나 해촉증명서(용역 계약 종료 확인서)를 발급받아 국민건강보험공단에 소득 정산부과 조정 신청을 하면 즉시 보수외 소득월액 보험료를 감면·조정받을 수 있거든요.</p>
+          <p>폐업 사실증명원이나 해촉증명서(용역 계약 종료 확인서)를 발급받아 국민건강보험공단에 소득 정산부과 조정 신청을 하면 즉시 보수외 소득월액 보험료를 감면·조정받을 수 있습니다.</p>
         </details>
         <details>
           <summary>Q3. 본업 연봉이 오르면 보수외 소득 임계점(2,000만 원)도 함께 줄어드나요?</summary>
-          <p>줄어들지 않습니다. 본업 연봉은 보수월액 보험료로 이미 회사에서 정산하고 있으므로, 본업 연봉이 3,000만 원이든 1억 원이든 보수외 소득의 면제 기준선은 동일하게 연 2,000만 원으로 고정되어 있거든요.</p>
+          <p>줄어들지 않습니다. 본업 연봉은 보수월액 보험료로 이미 회사에서 정산하고 있으므로, 본업 연봉이 3,000만 원이든 1억 원이든 보수외 소득의 면제 기준선은 동일하게 연 2,000만 원으로 동일하게 적용됩니다.</p>
         </details>
       </section>
 
