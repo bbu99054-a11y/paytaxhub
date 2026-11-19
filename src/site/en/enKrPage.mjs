@@ -3,6 +3,7 @@ export const enKrPage = {
   lang: "en",
   silo: "en-kr",
   kind: "tool",
+  updatedAt: "2026-11-19",
   title: "Korea 3.3% Freelance Tax, May Refund & 19% Flat Tax Simulator (2026)",
   description:
     "2026 Korean tax simulator for foreign residents, E-2/F-visa contractors, and freelancers. Model 3.3% May refunds, 7.19% NHIS, and 19% flat tax.",

@@ -4,6 +4,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "tool",
+    updatedAt: "2026-11-19",
     title: "2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator",
     description:
       "Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.",
@@ -325,6 +326,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "tool",
+    updatedAt: "2026-11-19",
     title: "2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter",
     description:
       "Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026 SE tax, benefits buffer, and quarterly reserves.",
@@ -573,6 +575,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide_hub",
+    updatedAt: "2026-11-16",
     title: "2026 US Self-Employed & Side-Hustle Tax Guides | PayTaxHub",
     description:
       "2026 IRS guides for W-2 employees with 1099-NEC side income: $184,500 Social Security cap, IRC 199A QBI phase-outs, and Form 1040-ES Safe Harbor.",
@@ -758,6 +761,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
+    updatedAt: "2026-11-19",
     title: "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
     description:
       "How the 2026 SSA $184,500 OASDI wage cap works when you have W-2 wages plus 1099-NEC profit, including 2.9% Medicare and 0.9% surtax rules.",
@@ -769,9 +773,10 @@ export const usPages = [
             "@type": "Article",
             "headline": "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
             "datePublished": "2026-11-14",
-            "dateModified": "2026-11-14",
+            "dateModified": "2026-11-19",
             "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
-            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" }
+            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
+            "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w2-1099-social-security-cap/"
           },
           {
             "@type": "BreadcrumbList",
@@ -786,26 +791,42 @@ export const usPages = [
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Do W-2 wages or 1099 earnings fill the $184,500 Social Security cap first?",
+                "name": "Does the OASDI cap apply per spouse or per household on a joint return?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "On IRS Schedule SE, W-2 Social Security wages are subtracted from the $184,500 annual limit before any 1099 net earnings are tested, meaning W-2 income always uses the cap first."
+                  "text": "Per individual taxpayer. On a Married Filing Jointly return where Spouse A earns $200,000 W-2 and Spouse B earns $50,000 net 1099 profit, Spouse B still owes full 12.4% OASDI on their own Schedule SE up to their own $184,500 limit."
                 }
               },
               {
                 "@type": "Question",
-                "name": "What if I work two W-2 jobs that together exceed $184,500?",
+                "name": "Can half of Additional Medicare 0.9% tax be deducted on Schedule 1?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Each W-2 employer withholds 6.2% independently up to $184,500, and you reclaim any excess Social Security withholding on Schedule 3 Line 11 of Form 1040."
+                  "text": "No. Under IRC Section 164(f), only half of the regular 12.4% OASDI and 2.9% base Medicare tax qualifies as an above-the-line adjustment to gross income."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Does the $184,500 cap stop Medicare tax too?",
+                "name": "How do I avoid overpaying quarterly estimates if I cross the cap mid-year?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Base Medicare (2.9% for self-employed) has no upper cap, and an extra 0.9% Additional Medicare Tax applies above $200,000 for Single filers or $250,000 for Joint filers."
+                  "text": "Enter both your full-year projected W-2 wages and 1099 profit in our US W-2 + 1099 simulator so the cap reduction spreads evenly across all four quarterly installments."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do traditional 401(k) contributions open extra $184,500 OASDI cap room on Schedule SE?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Elective 401(k) deferrals reduce Box 1 taxable wages, not Box 3 Social Security wages. By contrast, Section 125 pre-tax health, dental, and payroll HSA deductions lower Box 3 directly and expand remaining OASDI room."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does saving 12.4% OASDI tax raise my regular Form 1040 income tax slightly?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Slightly, yes. Because you pay less Schedule SE tax, your deductible half-SE adjustment on Schedule 1 shrinks (for example from $3,533 down to $670 on $50,000 net 1099 profit), though you still keep roughly 65% to 78% of the OASDI savings net after income tax."
                 }
               }
             ]
@@ -838,7 +859,7 @@ export const usPages = [
 
         <section class="content-section">
           <h2>Worked 2026 Schedule SE Comparison on $50,000 Net 1099 Profit</h2>
-          <p>Net earnings from self-employment equal $50,000 times 0.9235, or $46,175. Watch how total SE tax drops sharply as W-2 wages climb toward $184,500.</p>
+          <p>Net earnings from self-employment equal $50,000 times 0.9235, or $46,175. Watch how total SE tax, deductible half-SE adjustments, and OASDI savings shift for a Single filer as W-2 wages climb toward and past $184,500.</p>
           <div tabindex="0" role="region" aria-label="Schedule SE OASDI Cap Worked Examples" class="data-table-wrapper">
             <table class="data-table">
               <thead>
@@ -848,6 +869,8 @@ export const usPages = [
                   <th>12.4% OASDI Tax</th>
                   <th>2.9% + 0.9% Medicare</th>
                   <th>Total 1099 SE Tax</th>
+                  <th>Half-SE Deduction</th>
+                  <th>OASDI Saved</th>
                 </tr>
               </thead>
               <tbody>
@@ -857,6 +880,8 @@ export const usPages = [
                   <td>$5,726</td>
                   <td>$1,339</td>
                   <td>$7,065</td>
+                  <td>$3,533</td>
+                  <td>$0</td>
                 </tr>
                 <tr>
                   <th>$160,000</th>
@@ -864,18 +889,84 @@ export const usPages = [
                   <td>$3,038</td>
                   <td>$1,395</td>
                   <td>$4,433</td>
+                  <td>$2,189</td>
+                  <td>$2,688</td>
+                </tr>
+                <tr>
+                  <th>$184,500</th>
+                  <td>$0 (Capped)</td>
+                  <td>$0</td>
+                  <td>$1,615</td>
+                  <td>$1,615</td>
+                  <td>$670</td>
+                  <td>$5,726</td>
                 </tr>
                 <tr>
                   <th>$190,000</th>
                   <td>$0 (Capped)</td>
                   <td>$0</td>
+                  <td>$1,665</td>
+                  <td>$1,665</td>
+                  <td>$670</td>
+                  <td>$5,726</td>
+                </tr>
+                <tr>
+                  <th>$220,000</th>
+                  <td>$0 (Capped)</td>
+                  <td>$0</td>
                   <td>$1,755</td>
                   <td>$1,755</td>
+                  <td>$670</td>
+                  <td>$5,726</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>Moving from $60,000 to $190,000 in W-2 pay cuts self-employment tax on the exact same $50,000 side-hustle profit from $7,065 down to $1,755—a $5,310 payroll tax savings that should be reflected in your quarterly Form 1040-ES budget.</p>
+          <p>Moving from $60,000 to $190,000 in W-2 pay cuts total self-employment tax on the exact same $50,000 side-hustle profit from $7,065 down to $1,665—a net payroll tax savings of $5,400 ($5,310 saved at $220,000 where all $46,175 of net self-employment earnings sits above the $200,000 Single Additional Medicare threshold). Notice the secondary income-tax offset: cutting OASDI to zero shrinks your IRC Section 164(f) Schedule 1 Half-SE deduction from $3,533 down to $670, slightly raising federal taxable income while still leaving most of the OASDI savings intact.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>W-2 Box 1 vs. Box 3 vs. Box 5 &amp; Multi-Employer Excess Credit</h2>
+          <p>Employees often read Box 1 (Federal taxable wages) instead of Box 3 (Social Security wages) when estimating Schedule SE room. Because payroll deductions follow different FICA rules, two workers with identical Box 1 salaries can have materially different remaining OASDI cap space.</p>
+          <div tabindex="0" role="region" aria-label="W-2 Payroll Deduction Box 1 3 5 Impact" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pre-Tax Payroll Deduction</th>
+                  <th>Reduces Box 1 (Income Tax)?</th>
+                  <th>Reduces Box 3 (OASDI Cap)?</th>
+                  <th>Reduces Box 5 (Medicare)?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Traditional 401(k) / 403(b) Deferral</th>
+                  <td>Yes</td>
+                  <td>No (counts toward $184,500)</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <th>Section 125 Medical, Dental &amp; Vision</th>
+                  <td>Yes</td>
+                  <td>Yes (frees OASDI cap room)</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th>Payroll Cafeteria HSA Contribution</th>
+                  <td>Yes</td>
+                  <td>Yes (frees OASDI cap room)</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th>Dependent Care FSA (IRC §129)</th>
+                  <td>Yes</td>
+                  <td>Yes (frees OASDI cap room)</td>
+                  <td>Yes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>If you switched W-2 employers mid-year and combined Box 3 wages across both W-2 forms exceeded $184,500, each employer independently withheld 6.2% OASDI without knowing about the other job. Do not try to adjust Schedule SE below zero; instead, report exact Box 3 totals on Schedule SE (leaving zero OASDI owed on 1099 profits) and claim the over-withheld W-2 employee Social Security tax above $11,439 directly on Form 1040 Schedule 3, Line 11.</p>
         </section>
 
         <section class="content-section faq-accordion-section">
@@ -892,6 +983,14 @@ export const usPages = [
             <summary>Q3. How do I avoid overpaying quarterly estimates if I cross the cap mid-year?</summary>
             <p>Enter both your full-year projected W-2 wages and 1099 profit in our US W-2 + 1099 simulator so the cap reduction spreads evenly across all four quarterly installments.</p>
           </details>
+          <details>
+            <summary>Q4. Do traditional 401(k) contributions open extra $184,500 OASDI cap room on Schedule SE?</summary>
+            <p>No. Elective 401(k) deferrals reduce Box 1 taxable income while leaving Box 3 Social Security wages untouched. Only Section 125 cafeteria deductions—such as employer medical premiums, payroll HSA deferrals, and FSAs—lower Box 3 and expand remaining OASDI room.</p>
+          </details>
+          <details>
+            <summary>Q5. Does saving 12.4% OASDI tax raise my regular Form 1040 income tax slightly?</summary>
+            <p>Slightly, yes. Lower Schedule SE tax reduces your deductible Half-SE adjustment on Schedule 1 (for example shrinking from $3,533 down to $670 on $50,000 net 1099 profit). Even after that $2,863 smaller deduction at a 24% or 32% marginal federal bracket, you retain 68% to 76% of the pure OASDI savings.</p>
+          </details>
         </section>
 
         <section class="content-section">
@@ -901,9 +1000,17 @@ export const usPages = [
               <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
               <p class="mesh-card-desc">Calculate exact OASDI cap savings and half-SE tax adjustments live.</p>
             </a>
+            <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
+              <div class="mesh-card-title">QBI 20% Deduction &amp; SSTB Guide</div>
+              <p class="mesh-card-desc">See how $184.5K OASDI savings interact with the $201,775 QBI phase-out.</p>
+            </a>
             <a href="/en-us/guides/quarterly-1040es-safe-harbor/" class="mesh-card">
               <div class="mesh-card-title">Form 1040-ES Safe Harbor Guide</div>
-              <p class="mesh-card-desc">Learn 100% / 110% prior-year protection and W-4 Line 4(c) strategies.</p>
+              <p class="mesh-card-desc">Size quarterly installments around 90% and 100%/110% Safe Harbor targets.</p>
+            </a>
+            <a href="/en-us/guides/w4-extra-withholding-vs-1040es/" class="mesh-card">
+              <div class="mesh-card-title">Form W-4 Line 4(c) vs. 1040-ES</div>
+              <p class="mesh-card-desc">Route extra federal withholding through your W-2 paycheck without vouchers.</p>
             </a>
             <a href="/en-us/1099-hourly-rate/" class="mesh-card">
               <div class="mesh-card-title">1099 vs W-2 Hourly Converter</div>
@@ -933,6 +1040,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
+    updatedAt: "2026-11-19",
     title: "IRS Form 1040-ES Quarterly Tax Deadlines & Safe Harbor Rules (2026)",
     description:
       "2026 guide to IRS Form 1040-ES quarterly due dates, 90% current-year vs. 100%/110% Safe Harbor rules, and avoiding Form 2210 penalties.",
@@ -944,9 +1052,10 @@ export const usPages = [
             "@type": "Article",
             "headline": "IRS Form 1040-ES Quarterly Tax Deadlines & Safe Harbor Rules (2026)",
             "datePublished": "2026-11-14",
-            "dateModified": "2026-11-14",
+            "dateModified": "2026-11-19",
             "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
-            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" }
+            "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
+            "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/quarterly-1040es-safe-harbor/"
           },
           {
             "@type": "BreadcrumbList",
@@ -961,26 +1070,42 @@ export const usPages = [
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "What are the IRS Form 1040-ES Safe Harbor percentages?",
+                "name": "What if my 1099 freelance income only started in October?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "You generally avoid the Form 2210 underpayment penalty if timely withholding plus estimated payments cover at least 90% of your current-year tax or 100% of your prior-year total tax (110% if prior-year AGI exceeded $150,000)."
+                  "text": "You can use the Annualized Income Installment Method on Form 2210 Schedule AI to prove to the IRS that the income was earned late in the year, avoiding penalties for skipping April and June payments—or use W-4 Line 4(c) withholding on your W-2 job."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Why are IRS quarterly payment periods unequal in length?",
+                "name": "Do I have to pay quarterly if I owe under $1,000 at filing?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "IRS payment windows cover Jan 1–Mar 31 (3 months), Apr 1–May 31 (2 months), Jun 1–Aug 31 (3 months), and Sep 1–Dec 31 (4 months), with installments due on the 15th of April, June, September, and January."
+                  "text": "No. The IRS waives estimated tax penalties automatically if the balance remaining after subtracting W-2 withholding and refundable credits is under $1,000."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Does Form W-4 extra withholding really prevent missed-quarter penalties?",
+                "name": "How do I pay Form 1040-ES online without paper vouchers?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. By statute, federal tax withheld from W-2 paychecks is deemed paid ratably across all four quarters even if you increase withholding late in the autumn."
+                  "text": "Use IRS Direct Pay directly from a checking or savings account at zero fee, selecting Estimated Tax and the current tax year, and save the confirmation PDF for your records."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does meeting the federal Form 1040-ES Safe Harbor protect me from state underpayment penalties?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. State revenue departments enforce independent estimated tax percentages, AGI surtaxes, and uneven voucher schedules such as California's 30%/40%/0%/30% split, so you must test state safe harbors separately."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I skip the January 15 Q4 Form 1040-ES payment by filing early?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Under IRS rules, if you file your full Form 1040 tax return and pay the entire remaining balance due by January 31 (or the next business day), you do not have to send the January 15 Q4 estimated installment."
                 }
               }
             ]
@@ -1008,12 +1133,12 @@ export const usPages = [
           <p>Missing the April or June installment cannot always be erased by making one giant payment in January, because IRS penalties calculate interest quarter by quarter.</p>
           <p>Step 1 · Pull Line 24 (Total Tax) and Line 11 (Adjusted Gross Income) from last year's Form 1040. Multiply Line 24 by 1.00 if AGI was $150,000 or less, or by 1.10 if AGI topped $150,000.</p>
           <p>Step 2 · Compare that Safe Harbor target against your projected current-year tax from our W-2 + 1099 Simulator. When freelance income spikes sharply in a growth year, paying the lower prior-year Safe Harbor amount preserves cash until April.</p>
-          <p>Step 3 · Either schedule four equal transfers via IRS Direct Pay / EFTPS or enter one-fourth of the shortfall divided by remaining pay periods onto Form W-4 Line 4(c).</p>
+          <p>Step 3 · Schedule four timely transfers via IRS Direct Pay or EFTPS, or use Form 2210 Schedule AI if your 1099 consulting revenue concentrates heavily in the second half of the year.</p>
         </section>
 
         <section class="content-section">
-          <h2>IRS Form 1040-ES Payment Calendar &amp; Safe Harbor Matrix</h2>
-          <p>If a due date falls on a weekend or federal holiday, the deadline shifts to the next business day.</p>
+          <h2>IRS Form 1040-ES Payment Calendar &amp; Cumulative Targets</h2>
+          <p>Notice that IRS quarterly payment periods are unequal in length (two, three, and four months). Whenever a due date lands on a weekend or federal holiday, the legal deadline shifts to the next business day.</p>
           <div tabindex="0" role="region" aria-label="Form 1040-ES Quarterly Deadlines Table" class="data-table-wrapper">
             <table class="data-table">
               <thead>
@@ -1052,7 +1177,55 @@ export const usPages = [
               </tbody>
             </table>
           </div>
-          <p>Remember that state tax agencies enforce their own separate quarterly voucher schedules (such as California Form 540-ES or New York IT-2105), with California notably requiring 30% in Q1, 40% in Q2, 0% in Q3, and 30% in Q4 rather than four equal 25% installments.</p>
+          <p>Each cumulative checkpoint counts both W-2 withholding credited up to that date and timely Form 1040-ES vouchers. Sending extra money in Q3 or Q4 stops daily interest from compounding further on an earlier shortfall, though it does not erase interest already accrued between Q1 and Q3.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>Worked 2026 Safe Harbor Scenarios: 90% Current-Year vs. 100% / 110% Prior-Year</h2>
+          <p>Under IRC Section 6654, taxpayers only need to satisfy the smaller of the current-year 90% test or the applicable prior-year Safe Harbor percentage. Compare three common 1099 income trajectories below:</p>
+          <div tabindex="0" role="region" aria-label="2026 Safe Harbor Dollar Scenarios" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Income Scenario (Prior AGI)</th>
+                  <th>Prior-Year Tax (100% / 110% Rule)</th>
+                  <th>Current Projected Tax (90% Rule)</th>
+                  <th>Minimum Penalty-Free Target</th>
+                  <th>Cash-Flow Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Case A · Growth Year (Prior AGI $110,000)</th>
+                  <td>$18,000 ($18,000 at 100%)</td>
+                  <td>$28,000 ($25,200 at 90%)</td>
+                  <td>$18,000 ($4,500 / qtr)</td>
+                  <td>Defers $7,200 until April 15</td>
+                </tr>
+                <tr>
+                  <th>Case B · Growth Year (Prior AGI $185,000)</th>
+                  <td>$36,000 ($39,600 at 110%)</td>
+                  <td>$52,000 ($46,800 at 90%)</td>
+                  <td>$39,600 ($9,900 / qtr)</td>
+                  <td>Defers $7,200 until April 15</td>
+                </tr>
+                <tr>
+                  <th>Case C · Income Drop Year (Prior AGI $185,000)</th>
+                  <td>$36,000 ($39,600 at 110%)</td>
+                  <td>$26,000 ($23,400 at 90%)</td>
+                  <td>$23,400 ($5,850 / qtr)</td>
+                  <td>Avoids $16,200 overpayment</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Remember that Safe Harbor only protects against Form 2210 underpayment penalties—never tax owed. In Case A and Case B, you still owe the remaining balance ($10,000 in Case A, $12,400 in Case B) on April 15, so keep that delta parked in a dedicated savings reserve rather than spending it.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>Form 2210 Underpayment Interest, Schedule AI &amp; State Voucher Divergences</h2>
+          <p>When quarterly installments fall short, the IRS assesses a variable quarterly underpayment interest rate (the federal short-term rate plus 3 percentage points, compounded daily) on Form 2210. Because the IRS assumes income arrived evenly across all four periods by default, missing April 15 triggers interest even if your consulting contract did not begin until September—unless you file Form 2210 Schedule AI (Annualized Income Installment Method) to calculate exact cumulative tax earned through March 31, May 31, August 31, and December 31.</p>
+          <p>State tax agencies impose separate estimated tax calendars and non-uniform percentages. California Franchise Tax Board Form 540-ES requires 30% in Q1, 40% in Q2, 0% in Q3, and 30% in Q4 (and strips the prior-year Safe Harbor entirely once California AGI tops $1 million). New York Form IT-2105 uses four 25% dates matching federal quarters, while flat-tax states like Illinois adjust thresholds independently—always verify state vouchers alongside federal 1040-ES.</p>
         </section>
 
         <section class="content-section faq-accordion-section">
@@ -1069,6 +1242,14 @@ export const usPages = [
             <summary>Q3. How do I pay Form 1040-ES online without paper vouchers?</summary>
             <p>Use IRS Direct Pay directly from a checking or savings account at zero fee, selecting Estimated Tax and the current tax year, and save the confirmation PDF for your records.</p>
           </details>
+          <details>
+            <summary>Q4. Does meeting the federal Form 1040-ES Safe Harbor protect me from state underpayment penalties?</summary>
+            <p>No. State revenue agencies run separate underpayment calculations, AGI surtaxes, and installment percentages (such as California's 30%/40%/0%/30% Form 540-ES schedule), so check state safe harbor thresholds independently.</p>
+          </details>
+          <details>
+            <summary>Q5. Can I skip the January 15 Q4 Form 1040-ES payment by filing early?</summary>
+            <p>Yes. Under IRS rules, if you file your final Form 1040 return and pay 100% of the remaining tax due on or before January 31 (or the next business day), no Q4 estimated installment is required on January 15.</p>
+          </details>
         </section>
 
         <section class="content-section">
@@ -1078,17 +1259,25 @@ export const usPages = [
               <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
               <p class="mesh-card-desc">Get an instant quarterly Form 1040-ES reserve figure for your combined income.</p>
             </a>
-            <a href="/en-us/1099-hourly-rate/" class="mesh-card">
-              <div class="mesh-card-title">1099 vs W-2 Hourly Converter</div>
-              <p class="mesh-card-desc">Bake quarterly tax reserves directly into your hourly consulting quote.</p>
+            <a href="/en-us/guides/w4-extra-withholding-vs-1040es/" class="mesh-card">
+              <div class="mesh-card-title">Form W-4 Line 4(c) vs. 1040-ES</div>
+              <p class="mesh-card-desc">Use W-2 paycheck withholding to cure missed Q1/Q2 deadlines retroactively.</p>
             </a>
             <a href="/en-us/guides/w2-1099-social-security-cap/" class="mesh-card">
               <div class="mesh-card-title">2026 OASDI $184,500 Cap Guide</div>
               <p class="mesh-card-desc">See how high W-2 salaries shrink your required 1099 SE tax reserve.</p>
             </a>
-            <a href="/" class="mesh-card">
-              <div class="mesh-card-title">Global Freelance Rate Hub</div>
-              <p class="mesh-card-desc">Benchmark US take-home pay alongside UK and South Korea freelance tax curves.</p>
+            <a href="/en-us/guides/schedule-c-deductions-1099/" class="mesh-card">
+              <div class="mesh-card-title">Schedule C &amp; SEHI Deductions</div>
+              <p class="mesh-card-desc">Lower quarterly liabilities by separating business overhead from Schedule 1.</p>
+            </a>
+            <a href="/en-us/1099-hourly-rate/" class="mesh-card">
+              <div class="mesh-card-title">1099 vs W-2 Hourly Converter</div>
+              <p class="mesh-card-desc">Bake quarterly tax reserves directly into your hourly consulting quote.</p>
+            </a>
+            <a href="/en-us/guides/" class="mesh-card">
+              <div class="mesh-card-title">All US Tax Guides</div>
+              <p class="mesh-card-desc">Browse every 2026 IRS Rev. Proc. 2025-32 guide in the archive.</p>
             </a>
           </div>
         </section>
@@ -1110,6 +1299,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
+    updatedAt: "2026-11-16",
     title: "2026 QBI 20% Deduction Guide for W-2 + 1099 Earners | PayTaxHub",
     description:
       "How IRC Section 199A cuts federal tax by 20% on 1099-NEC profits, why W-2 wages trigger phase-outs above $201,775, and how SSTB rules apply.",
@@ -1299,6 +1489,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
+    updatedAt: "2026-11-16",
     title: "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
     description:
       "Which 1099-NEC expenses cut both 15.3% SE tax and income tax on Schedule C vs. Schedule 1 write-offs like SE health insurance and Solo 401(k).",
@@ -1481,6 +1672,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
+    updatedAt: "2026-11-16",
     title: "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
     description:
       "Compare covering 1099 side-hustle taxes via Form W-4 Line 4(c) paycheck withholding vs. quarterly Form 1040-ES vouchers and Form 2210 rules.",
@@ -1663,6 +1855,7 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
+    updatedAt: "2026-11-16",
     title: "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
     description:
       "Compare 2026 net take-home for W-2 + 1099 freelancers across zero-tax states (TX, FL, WA) vs. IL, MA, NY, and CA including local tax rules.",

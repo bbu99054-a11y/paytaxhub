@@ -3,6 +3,7 @@ export const globalRootPage = {
   lang: "en",
   silo: "global",
   kind: "tool",
+  updatedAt: "2026-11-19",
   extraMeta: '<meta name="naver-site-verification" content="aacc8631b7926c86037db5bebb57e091bb89a065" />',
   title: "PayTaxHub · Global Freelance Hourly Rate & Cross-Country Tax Benchmark (2026)",
   description:

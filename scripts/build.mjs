@@ -24,7 +24,7 @@ const koPagesPath = path.join(rootDir, "src", "site", "ko", "koPages.json");
 const koPagesRaw = JSON.parse(fs.readFileSync(koPagesPath, "utf-8"));
 
 const ORIGIN = "https://paytaxhub.com";
-const TODAY = "2026-11-19";
+const DEFAULT_LASTMOD = "2026-11-19";
 const ADSENSE_CLIENT = "ca-pub-3734423172731921";
 const GA4_MEASUREMENT_ID = "G-P0EMMVV0F3";
 
@@ -185,6 +185,15 @@ function renderHtml(page) {
   const canonical = `${ORIGIN}${page.route}`;
   const mainClass = page.mainClass || "main-container";
   const isDraft = page.status === "draft";
+  const isErrorOrDraft = isDraft || page.kind === "error";
+  const shouldIncludeAdsenseMeta = !isErrorOrDraft;
+  const shouldLoadAdsenseScript = !isErrorOrDraft && page.kind !== "policy";
+  const adsenseMetaLine = shouldIncludeAdsenseMeta
+    ? `\n  <meta name="google-adsense-account" content="${ADSENSE_CLIENT}">`
+    : "";
+  const adsenseScriptLine = shouldLoadAdsenseScript
+    ? `\n  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`
+    : "";
   const draftMeta = isDraft ? '\n  <meta name="robots" content="noindex, nofollow">' : "";
   const extraMeta = page.extraMeta ? `\n  ${page.extraMeta}` : "";
   const jsonLdBlock = page.jsonLd
@@ -199,8 +208,7 @@ function renderHtml(page) {
 <html lang="${page.lang}">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="google-adsense-account" content="${ADSENSE_CLIENT}">${draftMeta}${extraMeta}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">${adsenseMetaLine}${draftMeta}${extraMeta}
   <title>${page.title}</title>
   <meta name="description" content="${escapeAttr(page.description)}">
   <meta property="og:type" content="website">
@@ -220,8 +228,7 @@ function renderHtml(page) {
 ${buildHreflangTags(page)}
   <link rel="stylesheet" href="/styles.css">
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
-  <script src="/ga-init.js"></script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>${jsonLdBlock}
+  <script src="/ga-init.js"></script>${adsenseScriptLine}${jsonLdBlock}
 </head>
 <body>
 ${buildHeader(page)}
@@ -282,7 +289,8 @@ for (const page of allPages) {
     kind: page.kind || "tool",
     lang: page.lang,
     silo: page.silo,
-    status: page.status === "draft" ? "draft" : "published"
+    status: page.status === "draft" ? "draft" : "published",
+    updatedAt: page.updatedAt || DEFAULT_LASTMOD
   });
 }
 
@@ -311,7 +319,7 @@ const sitemapEntries = publishedPages
 
     return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${p.updatedAt || DEFAULT_LASTMOD}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>${altLines}
   </url>`;

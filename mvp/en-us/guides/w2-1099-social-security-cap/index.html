@@ -33,7 +33,7 @@
         "@type": "Article",
         "headline": "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
         "datePublished": "2026-11-14",
-        "dateModified": "2026-11-14",
+        "dateModified": "2026-11-19",
         "author": {
           "@type": "Organization",
           "name": "PayTaxHub Research Team",
@@ -43,7 +43,8 @@
           "@type": "Organization",
           "name": "PayTaxHub",
           "url": "https://paytaxhub.com/"
-        }
+        },
+        "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w2-1099-social-security-cap/"
       },
       {
         "@type": "BreadcrumbList",
@@ -73,26 +74,42 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Do W-2 wages or 1099 earnings fill the $184,500 Social Security cap first?",
+            "name": "Does the OASDI cap apply per spouse or per household on a joint return?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "On IRS Schedule SE, W-2 Social Security wages are subtracted from the $184,500 annual limit before any 1099 net earnings are tested, meaning W-2 income always uses the cap first."
+              "text": "Per individual taxpayer. On a Married Filing Jointly return where Spouse A earns $200,000 W-2 and Spouse B earns $50,000 net 1099 profit, Spouse B still owes full 12.4% OASDI on their own Schedule SE up to their own $184,500 limit."
             }
           },
           {
             "@type": "Question",
-            "name": "What if I work two W-2 jobs that together exceed $184,500?",
+            "name": "Can half of Additional Medicare 0.9% tax be deducted on Schedule 1?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Each W-2 employer withholds 6.2% independently up to $184,500, and you reclaim any excess Social Security withholding on Schedule 3 Line 11 of Form 1040."
+              "text": "No. Under IRC Section 164(f), only half of the regular 12.4% OASDI and 2.9% base Medicare tax qualifies as an above-the-line adjustment to gross income."
             }
           },
           {
             "@type": "Question",
-            "name": "Does the $184,500 cap stop Medicare tax too?",
+            "name": "How do I avoid overpaying quarterly estimates if I cross the cap mid-year?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Base Medicare (2.9% for self-employed) has no upper cap, and an extra 0.9% Additional Medicare Tax applies above $200,000 for Single filers or $250,000 for Joint filers."
+              "text": "Enter both your full-year projected W-2 wages and 1099 profit in our US W-2 + 1099 simulator so the cap reduction spreads evenly across all four quarterly installments."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do traditional 401(k) contributions open extra $184,500 OASDI cap room on Schedule SE?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Elective 401(k) deferrals reduce Box 1 taxable wages, not Box 3 Social Security wages. By contrast, Section 125 pre-tax health, dental, and payroll HSA deductions lower Box 3 directly and expand remaining OASDI room."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does saving 12.4% OASDI tax raise my regular Form 1040 income tax slightly?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Slightly, yes. Because you pay less Schedule SE tax, your deductible half-SE adjustment on Schedule 1 shrinks (for example from $3,533 down to $670 on $50,000 net 1099 profit), though you still keep roughly 65% to 78% of the OASDI savings net after income tax."
             }
           }
         ]
@@ -155,7 +172,7 @@
 
         <section class="content-section">
           <h2>Worked 2026 Schedule SE Comparison on $50,000 Net 1099 Profit</h2>
-          <p>Net earnings from self-employment equal $50,000 times 0.9235, or $46,175. Watch how total SE tax drops sharply as W-2 wages climb toward $184,500.</p>
+          <p>Net earnings from self-employment equal $50,000 times 0.9235, or $46,175. Watch how total SE tax, deductible half-SE adjustments, and OASDI savings shift for a Single filer as W-2 wages climb toward and past $184,500.</p>
           <div tabindex="0" role="region" aria-label="Schedule SE OASDI Cap Worked Examples" class="data-table-wrapper">
             <table class="data-table">
               <thead>
@@ -165,6 +182,8 @@
                   <th>12.4% OASDI Tax</th>
                   <th>2.9% + 0.9% Medicare</th>
                   <th>Total 1099 SE Tax</th>
+                  <th>Half-SE Deduction</th>
+                  <th>OASDI Saved</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,6 +193,8 @@
                   <td>$5,726</td>
                   <td>$1,339</td>
                   <td>$7,065</td>
+                  <td>$3,533</td>
+                  <td>$0</td>
                 </tr>
                 <tr>
                   <th>$160,000</th>
@@ -181,18 +202,84 @@
                   <td>$3,038</td>
                   <td>$1,395</td>
                   <td>$4,433</td>
+                  <td>$2,189</td>
+                  <td>$2,688</td>
+                </tr>
+                <tr>
+                  <th>$184,500</th>
+                  <td>$0 (Capped)</td>
+                  <td>$0</td>
+                  <td>$1,615</td>
+                  <td>$1,615</td>
+                  <td>$670</td>
+                  <td>$5,726</td>
                 </tr>
                 <tr>
                   <th>$190,000</th>
                   <td>$0 (Capped)</td>
                   <td>$0</td>
+                  <td>$1,665</td>
+                  <td>$1,665</td>
+                  <td>$670</td>
+                  <td>$5,726</td>
+                </tr>
+                <tr>
+                  <th>$220,000</th>
+                  <td>$0 (Capped)</td>
+                  <td>$0</td>
                   <td>$1,755</td>
                   <td>$1,755</td>
+                  <td>$670</td>
+                  <td>$5,726</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>Moving from $60,000 to $190,000 in W-2 pay cuts self-employment tax on the exact same $50,000 side-hustle profit from $7,065 down to $1,755—a $5,310 payroll tax savings that should be reflected in your quarterly Form 1040-ES budget.</p>
+          <p>Moving from $60,000 to $190,000 in W-2 pay cuts total self-employment tax on the exact same $50,000 side-hustle profit from $7,065 down to $1,665—a net payroll tax savings of $5,400 ($5,310 saved at $220,000 where all $46,175 of net self-employment earnings sits above the $200,000 Single Additional Medicare threshold). Notice the secondary income-tax offset: cutting OASDI to zero shrinks your IRC Section 164(f) Schedule 1 Half-SE deduction from $3,533 down to $670, slightly raising federal taxable income while still leaving most of the OASDI savings intact.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>W-2 Box 1 vs. Box 3 vs. Box 5 &amp; Multi-Employer Excess Credit</h2>
+          <p>Employees often read Box 1 (Federal taxable wages) instead of Box 3 (Social Security wages) when estimating Schedule SE room. Because payroll deductions follow different FICA rules, two workers with identical Box 1 salaries can have materially different remaining OASDI cap space.</p>
+          <div tabindex="0" role="region" aria-label="W-2 Payroll Deduction Box 1 3 5 Impact" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pre-Tax Payroll Deduction</th>
+                  <th>Reduces Box 1 (Income Tax)?</th>
+                  <th>Reduces Box 3 (OASDI Cap)?</th>
+                  <th>Reduces Box 5 (Medicare)?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Traditional 401(k) / 403(b) Deferral</th>
+                  <td>Yes</td>
+                  <td>No (counts toward $184,500)</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <th>Section 125 Medical, Dental &amp; Vision</th>
+                  <td>Yes</td>
+                  <td>Yes (frees OASDI cap room)</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th>Payroll Cafeteria HSA Contribution</th>
+                  <td>Yes</td>
+                  <td>Yes (frees OASDI cap room)</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <th>Dependent Care FSA (IRC §129)</th>
+                  <td>Yes</td>
+                  <td>Yes (frees OASDI cap room)</td>
+                  <td>Yes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>If you switched W-2 employers mid-year and combined Box 3 wages across both W-2 forms exceeded $184,500, each employer independently withheld 6.2% OASDI without knowing about the other job. Do not try to adjust Schedule SE below zero; instead, report exact Box 3 totals on Schedule SE (leaving zero OASDI owed on 1099 profits) and claim the over-withheld W-2 employee Social Security tax above $11,439 directly on Form 1040 Schedule 3, Line 11.</p>
         </section>
 
         <section class="content-section faq-accordion-section">
@@ -209,6 +296,14 @@
             <summary>Q3. How do I avoid overpaying quarterly estimates if I cross the cap mid-year?</summary>
             <p>Enter both your full-year projected W-2 wages and 1099 profit in our US W-2 + 1099 simulator so the cap reduction spreads evenly across all four quarterly installments.</p>
           </details>
+          <details>
+            <summary>Q4. Do traditional 401(k) contributions open extra $184,500 OASDI cap room on Schedule SE?</summary>
+            <p>No. Elective 401(k) deferrals reduce Box 1 taxable income while leaving Box 3 Social Security wages untouched. Only Section 125 cafeteria deductions—such as employer medical premiums, payroll HSA deferrals, and FSAs—lower Box 3 and expand remaining OASDI room.</p>
+          </details>
+          <details>
+            <summary>Q5. Does saving 12.4% OASDI tax raise my regular Form 1040 income tax slightly?</summary>
+            <p>Slightly, yes. Lower Schedule SE tax reduces your deductible Half-SE adjustment on Schedule 1 (for example shrinking from $3,533 down to $670 on $50,000 net 1099 profit). Even after that $2,863 smaller deduction at a 24% or 32% marginal federal bracket, you retain 68% to 76% of the pure OASDI savings.</p>
+          </details>
         </section>
 
         <section class="content-section">
@@ -218,9 +313,17 @@
               <div class="mesh-card-title">US W-2 + 1099 Tax Simulator</div>
               <p class="mesh-card-desc">Calculate exact OASDI cap savings and half-SE tax adjustments live.</p>
             </a>
+            <a href="/en-us/guides/qbi-20-deduction-w2-1099/" class="mesh-card">
+              <div class="mesh-card-title">QBI 20% Deduction &amp; SSTB Guide</div>
+              <p class="mesh-card-desc">See how $184.5K OASDI savings interact with the $201,775 QBI phase-out.</p>
+            </a>
             <a href="/en-us/guides/quarterly-1040es-safe-harbor/" class="mesh-card">
               <div class="mesh-card-title">Form 1040-ES Safe Harbor Guide</div>
-              <p class="mesh-card-desc">Learn 100% / 110% prior-year protection and W-4 Line 4(c) strategies.</p>
+              <p class="mesh-card-desc">Size quarterly installments around 90% and 100%/110% Safe Harbor targets.</p>
+            </a>
+            <a href="/en-us/guides/w4-extra-withholding-vs-1040es/" class="mesh-card">
+              <div class="mesh-card-title">Form W-4 Line 4(c) vs. 1040-ES</div>
+              <p class="mesh-card-desc">Route extra federal withholding through your W-2 paycheck without vouchers.</p>
             </a>
             <a href="/en-us/1099-hourly-rate/" class="mesh-card">
               <div class="mesh-card-title">1099 vs W-2 Hourly Converter</div>

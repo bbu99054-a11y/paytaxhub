@@ -363,16 +363,57 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     true
   );
 
-  // 커스텀 404.html 존재·noindex·사이트맵 제외 검증
+  // 커스텀 404.html 존재·noindex·사이트맵 제외·AdSense 비탑재 검증
   const notFoundPath = path.join(rootDir, "mvp", "404.html");
   const notFoundRaw = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath, "utf-8") : "";
   check(
     "AUDIT-CUSTOM-404",
-    "브랜드 커스텀 mvp/404.html 존재, noindex 적용 및 sitemap.xml 제외",
+    "브랜드 커스텀 mvp/404.html 존재, noindex 적용, sitemap 제외 및 AdSense 비탑재",
     fs.existsSync(notFoundPath) &&
       /name=["']robots["']\s+content=["'][^"']*noindex/i.test(notFoundRaw) &&
-      !sitemapRaw.includes("/404.html"),
-    "mvp/404.html이 없거나 noindex 누락 또는 sitemap.xml에 유출되었습니다.",
+      !sitemapRaw.includes("/404.html") &&
+      !notFoundRaw.includes("adsbygoogle.js") &&
+      !notFoundRaw.includes("google-adsense-account"),
+    "mvp/404.html이 없거나 noindex 누락, sitemap 유출 또는 AdSense 태그가 포함되었습니다.",
+    true
+  );
+
+  // AdSense 스크립트 범위 격리 (정책 페이지 제외, 콘텐츠 페이지 탑재)
+  const publishedContentPages = contentPages.filter((p) => p.status !== "draft");
+  const policyAdLeaks = policyPages.filter((p) => {
+    const fp = path.join(rootDir, p.file);
+    if (!fs.existsSync(fp)) return true;
+    const raw = fs.readFileSync(fp, "utf-8");
+    return raw.includes("adsbygoogle.js") || !raw.includes(`name="google-adsense-account" content="${adsenseClient}"`);
+  });
+  const missingContentAds = publishedContentPages.filter((p) => {
+    const fp = path.join(rootDir, p.file);
+    if (!fs.existsSync(fp)) return true;
+    const raw = fs.readFileSync(fp, "utf-8");
+    return !raw.includes(`name="google-adsense-account" content="${adsenseClient}"`) || !raw.includes(`adsbygoogle.js?client=${adsenseClient}`);
+  });
+  check(
+    "AUDIT-ADSENSE-SCOPE",
+    `AdSense 스크립트 범위 격리 (정책 ${policyPages.length}개 제외, 콘텐츠 ${publishedContentPages.length}개 탑재)`,
+    policyAdLeaks.length === 0 && missingContentAds.length === 0,
+    policyAdLeaks.length > 0
+      ? `정책 페이지 AdSense 규칙 위반: ${policyAdLeaks.map((p) => p.route).join(", ")}`
+      : `콘텐츠 페이지 AdSense 스크립트 누락: ${missingContentAds.map((p) => p.route).join(", ")}`,
+    true
+  );
+
+  // sitemap.xml 페이지별 updatedAt <lastmod> 정합성 검증
+  const normalizedSitemap = sitemapRaw.replace(/\r\n/g, "\n");
+  const invalidLastmodPages = publishedPages.filter((p) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.updatedAt || "")) return true;
+    const expectedBlock = `<loc>${origin}${p.route}</loc>\n    <lastmod>${p.updatedAt}</lastmod>`;
+    return !normalizedSitemap.includes(expectedBlock);
+  });
+  check(
+    "AUDIT-SITEMAP-LASTMOD",
+    `mvp/sitemap.xml 페이지별 updatedAt <lastmod> 정합성 (${publishedPages.length}개 발행)`,
+    invalidLastmodPages.length === 0,
+    `updatedAt 누락 또는 sitemap.xml <lastmod> 불일치: ${invalidLastmodPages.map((p) => p.route).join(", ")}`,
     true
   );
 

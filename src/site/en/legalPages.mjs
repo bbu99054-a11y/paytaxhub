@@ -4,6 +4,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
+    updatedAt: "2026-11-16",
     title: "About PayTaxHub · Methodology & Zero-Server Privacy Architecture",
     description:
       "How PayTaxHub builds 100% browser-local US, South Korea, and global freelance tax calculators backed by primary government statutes.",
@@ -29,6 +30,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
+    updatedAt: "2026-11-19",
     title: "Methodology & Statutory Verification Pipeline | PayTaxHub",
     description:
       "How PayTaxHub verifies 2026 US, Korea, and global tax formulas against official statutes, automated boundary probes, and scope exclusions.",
@@ -92,6 +94,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
+    updatedAt: "2026-11-19",
     title: "Privacy Policy | PayTaxHub",
     description:
       "PayTaxHub Privacy Policy: 100% local browser calculation, zero financial data uploads, sanitized GA4 analytics, and AdSense cookie controls.",
@@ -123,6 +126,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
+    updatedAt: "2026-11-14",
     title: "Terms of Service & Tax Disclaimer | PayTaxHub",
     description:
       "PayTaxHub Terms of Service, non-advisory disclaimer, and scope of statutory simulation estimates across US and international tax calculators.",
@@ -151,6 +155,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
+    updatedAt: "2026-11-16",
     title: "Contact & Formula Corrections | PayTaxHub",
     description:
       "Contact PayTaxHub to report tax formula discrepancies, request new jurisdiction coverage, or inquire about editorial and partnership matters.",
