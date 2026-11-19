@@ -347,7 +347,7 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
 
   const rootHtmlPath = path.join(rootDir, "mvp", "index.html");
   const rootHtml = fs.existsSync(rootHtmlPath) ? fs.readFileSync(rootHtmlPath, "utf-8") : "";
-  const ga4Id = manifest.ga4MeasurementId || "G-2ZXZLXMC13";
+  const ga4Id = manifest.ga4MeasurementId || "G-P0EMMVV0F3";
   check(
     "AUDIT-ADSENSE-HEAD",
     "파비콘·OG/Twitter 카드(og-image.png)·AdSense 스크립트 탑재",

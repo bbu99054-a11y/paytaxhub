@@ -1,10 +1,10 @@
 /**
- * PayTaxHub Privacy-Safe Google Analytics 4 Initializer (G-2ZXZLXMC13)
+ * PayTaxHub Privacy-Safe Google Analytics 4 Initializer (G-P0EMMVV0F3)
  * Strips all calculator query parameters (?salary=..., ?w2=..., ?amt=..., etc.)
  * using a strict UTM allowlist so zero financial inputs ever leave the browser.
  */
 (function initPayTaxHubAnalytics() {
-  var MEASUREMENT_ID = "G-2ZXZLXMC13";
+  var MEASUREMENT_ID = "G-P0EMMVV0F3";
 
   function buildSanitizedPageLocation() {
     var base = window.location.origin + window.location.pathname;

@@ -26,7 +26,7 @@ const koPagesRaw = JSON.parse(fs.readFileSync(koPagesPath, "utf-8"));
 const ORIGIN = "https://paytaxhub.com";
 const TODAY = "2026-11-19";
 const ADSENSE_CLIENT = "ca-pub-3734423172731921";
-const GA4_MEASUREMENT_ID = "G-2ZXZLXMC13";
+const GA4_MEASUREMENT_ID = "G-P0EMMVV0F3";
 
 const NAV_CONFIG = {
   global: {
