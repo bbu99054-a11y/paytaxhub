@@ -90,7 +90,23 @@ function escapeAttr(str) {
   return String(str).replace(/"/g, "&quot;");
 }
 
+const RECIPROCAL_LEGAL_PAIRS = [
+  { en: "/about.html", ko: "/ko-kr/about.html" },
+  { en: "/privacy.html", ko: "/ko-kr/privacy.html" },
+  { en: "/terms.html", ko: "/ko-kr/terms.html" },
+  { en: "/contact.html", ko: "/ko-kr/contact.html" },
+  { en: "/methodology/", ko: "/ko-kr/methodology/" }
+];
+
 function buildHreflangTags(page) {
+  const pair = RECIPROCAL_LEGAL_PAIRS.find((p) => p.en === page.route || p.ko === page.route);
+  if (pair) {
+    return [
+      `  <link rel="alternate" hreflang="en" href="${ORIGIN}${pair.en}">`,
+      `  <link rel="alternate" hreflang="ko-KR" href="${ORIGIN}${pair.ko}">`,
+      `  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${pair.en}">`
+    ].join("\n");
+  }
   const url = `${ORIGIN}${page.route}`;
   const hreflang = page.lang === "ko-KR" ? "ko-KR" : page.lang;
   const lines = [`  <link rel="alternate" hreflang="${hreflang}" href="${url}">`];
@@ -223,6 +239,7 @@ function renderHtml(page) {
   <meta name="twitter:title" content="${escapeAttr(page.title)}">
   <meta name="twitter:description" content="${escapeAttr(page.description)}">
   <meta name="twitter:image" content="${ORIGIN}/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="${canonical}">
 ${buildHreflangTags(page)}

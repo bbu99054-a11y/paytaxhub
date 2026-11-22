@@ -350,16 +350,18 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
   const ga4Id = manifest.ga4MeasurementId || "G-P0EMMVV0F3";
   check(
     "AUDIT-ADSENSE-HEAD",
-    "파비콘·OG/Twitter 카드(og-image.png)·AdSense 스크립트 탑재",
-    fs.existsSync(path.join(rootDir, "mvp", "favicon.svg")) &&
+    "파비콘(ico/svg)·OG/Twitter 카드(og-image.png)·AdSense 스크립트 탑재",
+    fs.existsSync(path.join(rootDir, "mvp", "favicon.ico")) &&
+      fs.existsSync(path.join(rootDir, "mvp", "favicon.svg")) &&
       fs.existsSync(path.join(rootDir, "mvp", "og-image.png")) &&
+      rootHtml.includes('href="/favicon.ico"') &&
       rootHtml.includes('rel="icon"') &&
       rootHtml.includes('property="og:title"') &&
       rootHtml.includes(`property="og:image" content="${origin}/og-image.png"`) &&
       rootHtml.includes('name="twitter:card" content="summary_large_image"') &&
       rootHtml.includes(`name="google-adsense-account" content="${adsenseClient}"`) &&
       rootHtml.includes(`adsbygoogle.js?client=${adsenseClient}`),
-    "파비콘, og-image.png, OG/Twitter 태그 또는 AdSense 스크립트가 누락되었습니다.",
+    "파비콘(ico/svg), og-image.png, OG/Twitter 태그 또는 AdSense 스크립트가 누락되었습니다.",
     true
   );
 
