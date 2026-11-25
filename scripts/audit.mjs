@@ -276,7 +276,7 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     }
   }
 
-  // 2. 정책 문서 감사 (manifest 기반)
+  // 2. 정책 문서 감사 (manifest 기반 + noindex 정책 격리)
   for (const policy of policyPages) {
     const filePath = path.join(rootDir, policy.file);
     const tag = policy.route.replace(/^\/|\/$/g, "").replace(/[^a-zA-Z0-9_-]+/g, "_").toUpperCase();
@@ -293,6 +293,27 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
         raw.includes(`${prefix}/about.html`) &&
         raw.includes(`${prefix}/contact.html`);
       check(`AUDIT-LEGAL-VALID-${tag}`, `${policy.file} Canonical·연락처·4대 푸터 링크`, valid, "정책 페이지 필수 링크 누락", true);
+
+      const hasNoindexFollow = /<meta\s+name=["']robots["']\s+content=["']noindex,\s*follow["']/i.test(raw);
+      const hasAnyNoindex = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(raw);
+      const hasHreflangTag = /rel=["']alternate["']\s+hreflang=/i.test(raw);
+      if (policy.noindex) {
+        check(
+          `AUDIT-NOINDEX-POLICY-${tag}`,
+          `${policy.route} noindex, follow 적용 및 hreflang 배제`,
+          hasNoindexFollow && !hasHreflangTag,
+          `noindexFollow=${hasNoindexFollow}, hasHreflang=${hasHreflangTag}`,
+          true
+        );
+      } else {
+        check(
+          `AUDIT-INDEXABLE-POLICY-${tag}`,
+          `${policy.route} 색인 허용 유지`,
+          !hasAnyNoindex,
+          "색인 대상 E-E-A-T 정책 페이지에 noindex가 들어갔습니다.",
+          true
+        );
+      }
     }
   }
 
@@ -322,16 +343,45 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
   const sitemapPath = path.join(rootDir, "mvp", "sitemap.xml");
   const sitemapRaw = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf-8") : "";
   const publishedPages = manifest.pages.filter((p) => p.status !== "draft");
-  const draftPages = manifest.pages.filter((p) => p.status === "draft");
-  const missingInSitemap = publishedPages.filter((p) => !sitemapRaw.includes(`<loc>${origin}${p.route}</loc>`));
-  const leakedDrafts = draftPages.filter((p) => sitemapRaw.includes(`<loc>${origin}${p.route}</loc>`));
+  const indexablePages = publishedPages.filter((p) => !p.noindex);
+  const excludedPages = manifest.pages.filter((p) => p.status === "draft" || p.noindex);
+  const missingInSitemap = indexablePages.filter((p) => !sitemapRaw.includes(`<loc>${origin}${p.route}</loc>`));
+  const leakedExcluded = excludedPages.filter((p) => sitemapRaw.includes(`<loc>${origin}${p.route}</loc>`));
   check(
     "AUDIT-SEO-SITEMAP",
-    `mvp/sitemap.xml 발행 라우트 100% 동기화 (${publishedPages.length}개 발행, ${draftPages.length}개 초안 제외)`,
-    missingInSitemap.length === 0 && leakedDrafts.length === 0,
+    `mvp/sitemap.xml 색인 대상 라우트 동기화 (${indexablePages.length}개 색인, ${excludedPages.length}개 초안·noindex 제외)`,
+    missingInSitemap.length === 0 && leakedExcluded.length === 0,
     missingInSitemap.length > 0
       ? `사이트맵 누락: ${missingInSitemap.map((p) => p.route).join(", ")}`
-      : `초안 페이지 사이트맵 유출: ${leakedDrafts.map((p) => p.route).join(", ")}`,
+      : `제외 페이지 사이트맵 유출: ${leakedExcluded.map((p) => p.route).join(", ")}`,
+    true
+  );
+
+  // 네이버 서치어드바이저용 mvp/rss.xml 및 head RSS 링크 검증
+  const rssPath = path.join(rootDir, "mvp", "rss.xml");
+  const rssRaw = fs.existsSync(rssPath) ? fs.readFileSync(rssPath, "utf-8") : "";
+  const koRssTargets = publishedPages.filter((p) => p.silo === "ko-kr" && p.kind !== "policy");
+  const missingInRss = koRssTargets.filter((p) => !rssRaw.includes(`<link>${origin}${p.route}</link>`));
+  const leakedInRss = excludedPages.filter((p) => rssRaw.includes(`<link>${origin}${p.route}</link>`));
+  const koRootHtmlPath = path.join(rootDir, "mvp", "ko-kr", "index.html");
+  const koRootHtml = fs.existsSync(koRootHtmlPath) ? fs.readFileSync(koRootHtmlPath, "utf-8") : "";
+  const rootHtmlForRss = fs.existsSync(path.join(rootDir, "mvp", "index.html"))
+    ? fs.readFileSync(path.join(rootDir, "mvp", "index.html"), "utf-8")
+    : "";
+  const hasRssHeadLinks =
+    rootHtmlForRss.includes(`type="application/rss+xml"`) &&
+    rootHtmlForRss.includes(`href="${origin}/rss.xml"`) &&
+    koRootHtml.includes(`type="application/rss+xml"`) &&
+    koRootHtml.includes(`href="${origin}/rss.xml"`);
+  check(
+    "AUDIT-SEO-RSS",
+    `mvp/rss.xml 네이버 RSS 2.0 피드 동기화 (${koRssTargets.length}개 KO 콘텐츠) 및 head 연결`,
+    rssRaw.includes('<rss version="2.0"') &&
+      rssRaw.includes(`<atom:link href="${origin}/rss.xml"`) &&
+      missingInRss.length === 0 &&
+      leakedInRss.length === 0 &&
+      hasRssHeadLinks,
+    `missing=${missingInRss.map((p) => p.route).join(",")}, leaked=${leakedInRss.map((p) => p.route).join(",")}, headLinks=${hasRssHeadLinks}`,
     true
   );
 
@@ -406,16 +456,38 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
 
   // sitemap.xml 페이지별 updatedAt <lastmod> 정합성 검증
   const normalizedSitemap = sitemapRaw.replace(/\r\n/g, "\n");
-  const invalidLastmodPages = publishedPages.filter((p) => {
+  const invalidLastmodPages = indexablePages.filter((p) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p.updatedAt || "")) return true;
     const expectedBlock = `<loc>${origin}${p.route}</loc>\n    <lastmod>${p.updatedAt}</lastmod>`;
     return !normalizedSitemap.includes(expectedBlock);
   });
   check(
     "AUDIT-SITEMAP-LASTMOD",
-    `mvp/sitemap.xml 페이지별 updatedAt <lastmod> 정합성 (${publishedPages.length}개 발행)`,
+    `mvp/sitemap.xml 페이지별 updatedAt <lastmod> 정합성 (${indexablePages.length}개 색인 대상)`,
     invalidLastmodPages.length === 0,
     `updatedAt 누락 또는 sitemap.xml <lastmod> 불일치: ${invalidLastmodPages.map((p) => p.route).join(", ")}`,
+    true
+  );
+
+  // 가이드 날짜(허구 2026-01-15 배제 & dateModified == updatedAt) 검증
+  const guideDateTargets = publishedPages.filter((p) => p.kind === "guide" || p.route === "/ko-kr/guides/");
+  const badGuideDates = [];
+  for (const gp of guideDateTargets) {
+    const raw = fs.readFileSync(path.join(rootDir, gp.file), "utf-8");
+    if (raw.includes('"2026-01-15"')) {
+      badGuideDates.push(`${gp.route}(fake-2026-01-15)`);
+      continue;
+    }
+    const dmMatch = raw.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/);
+    if (!dmMatch || dmMatch[1] !== gp.updatedAt) {
+      badGuideDates.push(`${gp.route}(dateModified=${dmMatch?.[1] || "missing"}!=updatedAt=${gp.updatedAt})`);
+    }
+  }
+  check(
+    "AUDIT-GUIDE-DATES",
+    `가이드 날짜 정합성 검증 (${guideDateTargets.length}개 가이드: 허구 발행일 배제 및 dateModified=updatedAt)`,
+    badGuideDates.length === 0,
+    badGuideDates.join(", "),
     true
   );
 
@@ -511,7 +583,7 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     true
   );
 
-  // 7. 구형 /en/korea-freelance-tax/ 링크 잔존 차단 & 루트 x-default 확인
+  // 7. 구형 /en/korea-freelance-tax/ 링크 잔존 차단, 루트 x-default & HTML-Sitemap 상호 hreflang 정합성 확인
   const hasLegacyEnLink = contentPages.some((p) => {
     const fp = path.join(rootDir, p.file);
     return fs.existsSync(fp) && fs.readFileSync(fp, "utf-8").includes("paytaxhub.com/en/korea-freelance-tax/");
@@ -522,6 +594,43 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     "루트 x-default 및 구형 /en/ 링크 완전 제거",
     !hasLegacyEnLink && rootHasXDefault,
     hasLegacyEnLink ? "구형 /en/korea-freelance-tax/ 링크가 남아 있습니다." : "루트 페이지에 x-default hreflang이 누락되었습니다.",
+    true
+  );
+
+  const reciprocalPairs = [
+    { en: "/about.html", ko: "/ko-kr/about.html", enFile: "mvp/about.html", koFile: "mvp/ko-kr/about.html" },
+    { en: "/methodology/", ko: "/ko-kr/methodology/", enFile: "mvp/methodology/index.html", koFile: "mvp/ko-kr/methodology/index.html" }
+  ];
+  const syncFailures = [];
+  for (const pair of reciprocalPairs) {
+    const enRaw = fs.existsSync(path.join(rootDir, pair.enFile)) ? fs.readFileSync(path.join(rootDir, pair.enFile), "utf-8") : "";
+    const koRaw = fs.existsSync(path.join(rootDir, pair.koFile)) ? fs.readFileSync(path.join(rootDir, pair.koFile), "utf-8") : "";
+    for (const [label, html] of [["EN-HTML", enRaw], ["KO-HTML", koRaw]]) {
+      if (
+        !html.includes(`hreflang="en" href="${origin}${pair.en}"`) ||
+        !html.includes(`hreflang="ko-KR" href="${origin}${pair.ko}"`) ||
+        !html.includes(`hreflang="x-default" href="${origin}${pair.en}"`)
+      ) {
+        syncFailures.push(`${label}:${pair.en}`);
+      }
+    }
+    for (const locRoute of [pair.en, pair.ko]) {
+      const urlBlockRegex = new RegExp(`<url>\\s*<loc>${origin.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}${locRoute.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}</loc>[\\s\\S]*?</url>`);
+      const block = normalizedSitemap.match(urlBlockRegex)?.[0] || "";
+      if (
+        !block.includes(`<xhtml:link rel="alternate" hreflang="en" href="${origin}${pair.en}" />`) ||
+        !block.includes(`<xhtml:link rel="alternate" hreflang="ko-KR" href="${origin}${pair.ko}" />`) ||
+        !block.includes(`<xhtml:link rel="alternate" hreflang="x-default" href="${origin}${pair.en}" />`)
+      ) {
+        syncFailures.push(`SITEMAP:${locRoute}`);
+      }
+    }
+  }
+  check(
+    "AUDIT-HREFLANG-SITEMAP-SYNC",
+    "상호 hreflang 정책 2쌍(about·methodology) HTML 및 sitemap.xml 100% 일치",
+    syncFailures.length === 0,
+    syncFailures.join(", "),
     true
   );
 }

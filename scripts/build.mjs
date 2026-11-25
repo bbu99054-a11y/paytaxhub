@@ -90,15 +90,42 @@ function escapeAttr(str) {
   return String(str).replace(/"/g, "&quot;");
 }
 
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function toRfc822Kst(dateStr) {
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(dateStr || "") ? dateStr : DEFAULT_LASTMOD;
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${days[dt.getUTCDay()]}, ${String(d).padStart(2, "0")} ${months[m - 1]} ${y} 09:00:00 +0900`;
+}
+
+const NOINDEX_POLICY_ROUTES = new Set([
+  "/privacy.html",
+  "/terms.html",
+  "/contact.html",
+  "/ko-kr/privacy.html",
+  "/ko-kr/terms.html",
+  "/ko-kr/contact.html"
+]);
+
 const RECIPROCAL_LEGAL_PAIRS = [
   { en: "/about.html", ko: "/ko-kr/about.html" },
-  { en: "/privacy.html", ko: "/ko-kr/privacy.html" },
-  { en: "/terms.html", ko: "/ko-kr/terms.html" },
-  { en: "/contact.html", ko: "/ko-kr/contact.html" },
   { en: "/methodology/", ko: "/ko-kr/methodology/" }
 ];
 
 function buildHreflangTags(page) {
+  if (NOINDEX_POLICY_ROUTES.has(page.route)) {
+    return "";
+  }
   const pair = RECIPROCAL_LEGAL_PAIRS.find((p) => p.en === page.route || p.ko === page.route);
   if (pair) {
     return [
@@ -114,6 +141,36 @@ function buildHreflangTags(page) {
     lines.push(`  <link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`);
   }
   return lines.join("\n");
+}
+
+function enrichToolJsonLd(page) {
+  if (!page.jsonLd) return "";
+  if ((page.kind || "tool") !== "tool") return page.jsonLd;
+  try {
+    const parsed = JSON.parse(page.jsonLd);
+    const graph = Array.isArray(parsed["@graph"]) ? parsed["@graph"] : null;
+    if (graph) {
+      const isKo = page.silo === "ko-kr";
+      for (const node of graph) {
+        if (node && node["@type"] === "WebApplication") {
+          if (!node.dateModified) {
+            node.dateModified = page.updatedAt || DEFAULT_LASTMOD;
+          }
+          if (!node.publisher) {
+            node.publisher = {
+              "@type": "Organization",
+              name: "PayTaxHub",
+              url: isKo ? `${ORIGIN}/ko-kr/` : `${ORIGIN}/`,
+              publishingPrinciples: isKo ? `${ORIGIN}/ko-kr/methodology/` : `${ORIGIN}/methodology/`
+            };
+          }
+        }
+      }
+    }
+    return JSON.stringify(parsed, null, 2);
+  } catch {
+    return page.jsonLd;
+  }
 }
 
 function buildHeader(page) {
@@ -197,10 +254,23 @@ ${regionRow}
   </footer>`;
 }
 
+function extractRssSummary(page) {
+  const match = String(page.mainInner || "").match(
+    /<section\b[^>]*class=["'][^"']*aeo-summary-box[^"']*["'][^>]*>([\s\S]*?)<\/section>/i
+  );
+  const aeoText = match
+    ? match[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+    : "";
+  const desc = String(page.description || "").trim();
+  const combined = aeoText && aeoText !== desc ? `${desc}\n\n${aeoText}` : desc || aeoText;
+  return combined.replace(/\]\]>/g, "]]]]><![CDATA[>");
+}
+
 function renderHtml(page) {
   const canonical = `${ORIGIN}${page.route}`;
   const mainClass = page.mainClass || "main-container";
   const isDraft = page.status === "draft";
+  const isNoindexPolicy = NOINDEX_POLICY_ROUTES.has(page.route);
   const isErrorOrDraft = isDraft || page.kind === "error";
   const shouldIncludeAdsenseMeta = !isErrorOrDraft;
   const shouldLoadAdsenseScript = !isErrorOrDraft && page.kind !== "policy";
@@ -210,10 +280,21 @@ function renderHtml(page) {
   const adsenseScriptLine = shouldLoadAdsenseScript
     ? `\n  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`
     : "";
-  const draftMeta = isDraft ? '\n  <meta name="robots" content="noindex, nofollow">' : "";
+  const robotsMeta = isErrorOrDraft
+    ? '\n  <meta name="robots" content="noindex, nofollow">'
+    : isNoindexPolicy
+    ? '\n  <meta name="robots" content="noindex, follow">'
+    : "";
   const extraMeta = page.extraMeta ? `\n  ${page.extraMeta}` : "";
-  const jsonLdBlock = page.jsonLd
-    ? `\n  <script type="application/ld+json">\n${page.jsonLd
+  const hreflangTags = buildHreflangTags(page);
+  const hreflangLine = hreflangTags ? `\n${hreflangTags}` : "";
+  const shouldIncludeRss = !isErrorOrDraft && (page.route === "/" || page.silo === "ko-kr");
+  const rssLinkLine = shouldIncludeRss
+    ? `\n  <link rel="alternate" type="application/rss+xml" title="PayTaxHub 한국 세무·건보료 시뮬레이터 &amp; 가이드 RSS" href="${ORIGIN}/rss.xml">`
+    : "";
+  const enrichedJsonLd = enrichToolJsonLd(page);
+  const jsonLdBlock = enrichedJsonLd
+    ? `\n  <script type="application/ld+json">\n${enrichedJsonLd
         .split("\n")
         .map((l) => "  " + l)
         .join("\n")}\n  </script>`
@@ -224,7 +305,7 @@ function renderHtml(page) {
 <html lang="${page.lang}">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">${adsenseMetaLine}${draftMeta}${extraMeta}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">${adsenseMetaLine}${robotsMeta}${extraMeta}
   <title>${page.title}</title>
   <meta name="description" content="${escapeAttr(page.description)}">
   <meta property="og:type" content="website">
@@ -241,8 +322,7 @@ function renderHtml(page) {
   <meta name="twitter:image" content="${ORIGIN}/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="canonical" href="${canonical}">
-${buildHreflangTags(page)}
+  <link rel="canonical" href="${canonical}">${hreflangLine}${rssLinkLine}
   <link rel="stylesheet" href="/styles.css">
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
   <script src="/ga-init.js"></script>${adsenseScriptLine}${jsonLdBlock}
@@ -307,13 +387,15 @@ for (const page of allPages) {
     lang: page.lang,
     silo: page.silo,
     status: page.status === "draft" ? "draft" : "published",
+    noindex: NOINDEX_POLICY_ROUTES.has(page.route),
     updatedAt: page.updatedAt || DEFAULT_LASTMOD
   });
 }
 
-// Generate sitemap.xml (published pages only)
+// Generate sitemap.xml (published indexable pages only, excluding noindex policy routes)
 const publishedPages = allPages.filter((p) => p.status !== "draft");
-const sitemapEntries = publishedPages
+const indexablePages = publishedPages.filter((p) => !NOINDEX_POLICY_ROUTES.has(p.route));
+const sitemapEntries = indexablePages
   .map((p) => {
     const loc = `${ORIGIN}${p.route}`;
     const priority =
@@ -327,12 +409,19 @@ const sitemapEntries = publishedPages
         ? "0.9"
         : "0.8";
     const changefreq = p.kind === "policy" ? "monthly" : p.kind === "guide" ? "monthly" : "weekly";
+    const pair = RECIPROCAL_LEGAL_PAIRS.find((item) => item.en === p.route || item.ko === p.route);
     const hreflang = p.lang === "ko-KR" ? "ko-KR" : p.lang;
-    const altLines =
-      p.kind === "policy"
-        ? ""
-        : `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${loc}" />` +
-          (p.route === "/" ? `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/" />` : "");
+    let altLines = "";
+    if (pair) {
+      altLines =
+        `\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${pair.en}" />` +
+        `\n    <xhtml:link rel="alternate" hreflang="ko-KR" href="${ORIGIN}${pair.ko}" />` +
+        `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${pair.en}" />`;
+    } else if (p.kind !== "policy") {
+      altLines =
+        `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${loc}" />` +
+        (p.route === "/" ? `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/" />` : "");
+    }
 
     return `  <url>
     <loc>${loc}</loc>
@@ -351,6 +440,43 @@ ${sitemapEntries}
 `;
 
 fs.writeFileSync(path.join(mvpDir, "sitemap.xml"), sitemapXml, "utf-8");
+
+// Generate Naver Search Advisor RSS 2.0 feed (published ko-kr tools & guides)
+const rssPages = publishedPages
+  .filter((p) => p.silo === "ko-kr" && (p.kind || "tool") !== "policy")
+  .sort((a, b) => (b.updatedAt || DEFAULT_LASTMOD).localeCompare(a.updatedAt || DEFAULT_LASTMOD));
+const latestRssDate = rssPages[0]?.updatedAt || DEFAULT_LASTMOD;
+const rssItemsXml = rssPages
+  .map((p) => {
+    const link = `${ORIGIN}${p.route}`;
+    const categoryLabel =
+      p.kind === "guide" ? "세무·건보료 가이드" : p.kind === "guide_hub" ? "가이드 아카이브" : "세무·건보료 계산기";
+    return `    <item>
+      <title>${escapeXml(p.title)}</title>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+      <pubDate>${toRfc822Kst(p.updatedAt)}</pubDate>
+      <category>${escapeXml(categoryLabel)}</category>
+      <description><![CDATA[${extractRssSummary(p)}]]></description>
+    </item>`;
+  })
+  .join("\n");
+
+const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>PayTaxHub 한국 세무·건보료 시뮬레이터 &amp; 가이드</title>
+    <link>${ORIGIN}/ko-kr/</link>
+    <description>직장인 N잡 종합소득세, 건강보험 보수외 소득 2,000만 원 임계점, 3.3% 원천징수 역산, 퇴직금 통상임금 비교 및 2026 실전 세법 가이드 피드</description>
+    <language>ko-KR</language>
+    <lastBuildDate>${toRfc822Kst(latestRssDate)}</lastBuildDate>
+    <atom:link href="${ORIGIN}/rss.xml" rel="self" type="application/rss+xml" />
+${rssItemsXml}
+  </channel>
+</rss>
+`;
+
+fs.writeFileSync(path.join(mvpDir, "rss.xml"), rssXml, "utf-8");
 
 // Generate branded custom 404.html (noindex, excluded from sitemap & manifest)
 const notFoundPage = {
@@ -401,5 +527,5 @@ saveRouteManifest({
 
 const draftCount = manifestPages.length - publishedPages.length;
 console.log(
-  `Built ${manifestPages.length} static pages (${publishedPages.length} published${draftCount > 0 ? `, ${draftCount} draft` : ""}), updated mvp/sitemap.xml & .agent/route_manifest.json`
+  `Built ${manifestPages.length} static pages (${publishedPages.length} published${draftCount > 0 ? `, ${draftCount} draft` : ""}, ${indexablePages.length} in sitemap.xml, ${rssPages.length} in rss.xml) & updated .agent/route_manifest.json`
 );

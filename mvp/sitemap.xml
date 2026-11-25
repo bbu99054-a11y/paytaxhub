@@ -14,30 +14,18 @@
     <lastmod>2026-11-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paytaxhub.com/about.html" />
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/about.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paytaxhub.com/about.html" />
   </url>
   <url>
     <loc>https://paytaxhub.com/methodology/</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://paytaxhub.com/privacy.html</loc>
-    <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://paytaxhub.com/terms.html</loc>
-    <lastmod>2026-11-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://paytaxhub.com/contact.html</loc>
-    <lastmod>2026-11-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paytaxhub.com/methodology/" />
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/methodology/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paytaxhub.com/methodology/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/en-us/</loc>
@@ -139,49 +127,49 @@
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/company-side-job-catch/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/company-side-job-catch/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/simple-vs-standard-expense/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/simple-vs-standard-expense/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/other-income-88-tax/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/other-income-88-tax/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/freelancer-hometax-may/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/freelancer-hometax-may/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/nhis-dependent-disqualification/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/nhis-dependent-disqualification/" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/guides/irp-pension-tax-credit/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/guides/irp-pension-tax-credit/" />
@@ -191,29 +179,17 @@
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://paytaxhub.com/ko-kr/privacy.html</loc>
-    <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://paytaxhub.com/ko-kr/terms.html</loc>
-    <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://paytaxhub.com/ko-kr/contact.html</loc>
-    <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paytaxhub.com/about.html" />
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/about.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paytaxhub.com/about.html" />
   </url>
   <url>
     <loc>https://paytaxhub.com/ko-kr/methodology/</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://paytaxhub.com/methodology/" />
+    <xhtml:link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/methodology/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://paytaxhub.com/methodology/" />
   </url>
 </urlset>
