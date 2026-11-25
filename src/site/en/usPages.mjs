@@ -1489,19 +1489,19 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
-    updatedAt: "2026-11-16",
-    title: "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
+    updatedAt: "2026-11-25",
+    title: "2026 Schedule C Deductions List for 1099 Contractors & SEHI Guide",
     description:
-      "Which 1099-NEC expenses cut both 15.3% SE tax and income tax on Schedule C vs. Schedule 1 write-offs like SE health insurance and Solo 401(k).",
+      "2026 IRS Schedule C line-by-line 1099 tax deduction list (including Line 22 supplies, software, and home office) vs. Schedule 1 SEHI rules.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Article",
-            "headline": "1099 Schedule C Write-Offs & SE Health Deduction Guide (2026)",
+            "headline": "2026 Schedule C Deductions List for 1099 Contractors & SEHI Guide",
             "datePublished": "2026-11-16",
-            "dateModified": "2026-11-16",
+            "dateModified": "2026-11-25",
             "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/schedule-c-deductions-1099/"
@@ -1540,6 +1540,22 @@ export const usPages = [
                   "@type": "Answer",
                   "text": "No. Under IRC Section 162(l), you cannot claim the Self-Employed Health Insurance deduction for any month in which you were eligible to participate in a subsidized health plan maintained by your employer or your spouse's employer."
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "What goes on Schedule C Line 22 (Supplies) vs. Line 18 (Office Expense)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Schedule C Line 18 covers administrative office items such as printer paper, postage, stationery, and day-to-day office consumables. Line 22 covers trade-specific materials, clinical or technical tools under the $2,500 de minimis safe harbor, and supplies consumed directly in delivering 1099 client services."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What 1099 business expenses can physicians, clinicians, and licensed consultants deduct?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Independent 1099 physicians and licensed consultants may deduct malpractice or E&O liability insurance (Line 15), state medical or professional board renewal fees (Line 23/27a), Continuing Medical Education (CME) courses tied to maintaining active skills, clinical supplies (Line 22), and business travel between locum tenens or client sites."
+                }
               }
             ]
           }
@@ -1552,8 +1568,8 @@ export const usPages = [
       <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>Schedule C Deductions</span></nav>
       <section class="hero-section">
         <span class="badge-pill">IRS Schedule C · Form 8829 · Schedule 1 Adjustments</span>
-        <h1>1099 Schedule C Deductions &amp; Self-Employed Health Rules (2026)</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
+        <h1>2026 Schedule C Deductions List for 1099 Contractors &amp; SEHI Guide</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 25, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1567,6 +1583,86 @@ export const usPages = [
           <p>Step 1 · Isolate Direct Schedule C Overhead: Software subscriptions, client travel, subcontractors, professional insurance, dedicated laptops, and eligible home office expenses belong on Schedule C Part II and reduce both SE tax and income tax.</p>
           <p>Step 2 · Separate Schedule 1 Personal Adjustments: Half of SE tax, Solo 401(k) contributions, and Self-Employed Health Insurance (if you are full-time 1099 without W-2 coverage eligibility) sit on Schedule 1 and lower income tax only.</p>
           <p>Step 3 · Prorate Mixed-Use Assets Honestly: Cell phones, home internet, and personal vehicles used partly for 1099 client work must be split by documented business-use percentage or mileage logs.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>2026 IRS Schedule C Part II Line-by-Line 1099 Deduction List</h2>
+          <p>Understanding which Schedule C line item matches each receipt prevents misclassifying deductible business supplies, equipment, and professional credential costs for 1099 consultants, creatives, and locum tenens clinicians.</p>
+          <div tabindex="0" role="region" aria-label="IRS Schedule C Part II Line-by-Line Deduction Table" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Schedule C Line</th>
+                  <th>IRS Expense Category</th>
+                  <th>Common 1099 Contractor &amp; Clinician Examples</th>
+                  <th>Key Substantiation Rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Line 8</th>
+                  <td>Advertising</td>
+                  <td>Portfolio site domains, LinkedIn ads, client proposal design, directory listings</td>
+                  <td>Must promote the 1099 trade, not W-2 job hunting</td>
+                </tr>
+                <tr>
+                  <th>Line 9</th>
+                  <td>Car &amp; Truck Expenses</td>
+                  <td>Client-site travel, coworking trips, or travel between locum clinics</td>
+                  <td>Keep dated mileage logs; commuting from home is excluded unless home is principal office</td>
+                </tr>
+                <tr>
+                  <th>Line 13</th>
+                  <td>Depreciation / Section 179</td>
+                  <td>Laptops, studio gear, or medical diagnostic devices above $2,500 per item</td>
+                  <td>Items up to $2,500 per invoice may be expensed directly under de minimis safe harbor</td>
+                </tr>
+                <tr>
+                  <th>Line 15</th>
+                  <td>Insurance (Other than Health)</td>
+                  <td>Malpractice insurance, Errors &amp; Omissions (E&amp;O), cyber and general liability</td>
+                  <td>Health insurance belongs on Schedule 1 Line 17, never Schedule C Line 15</td>
+                </tr>
+                <tr>
+                  <th>Line 17</th>
+                  <td>Legal &amp; Professional Services</td>
+                  <td>CPA return prep (business portion), contract review attorney, bookkeeping fees</td>
+                  <td>Prorate personal vs. Schedule C share on CPA invoices</td>
+                </tr>
+                <tr>
+                  <th>Line 18</th>
+                  <td>Office Expense</td>
+                  <td>Printer ink, paper, postage, shipping, routine administrative stationery</td>
+                  <td>Reserve for administrative items; avoid dumping trade gear here</td>
+                </tr>
+                <tr>
+                  <th>Line 22</th>
+                  <td>Supplies</td>
+                  <td>Trade consumables, clinical/lab supplies, small tools under $2,500 safe harbor</td>
+                  <td>Must be consumed within the tax year or qualify under tangible property safe harbor</td>
+                </tr>
+                <tr>
+                  <th>Line 24a / 24b</th>
+                  <td>Travel &amp; Deductible Meals</td>
+                  <td>Out-of-town client flights, hotels (100%), and documented business meals (50%)</td>
+                  <td>Record business purpose, attendee names, and dates for every Line 24b meal</td>
+                </tr>
+                <tr>
+                  <th>Line 25</th>
+                  <td>Utilities</td>
+                  <td>Dedicated business phone line or business share of internet service</td>
+                  <td>Personal home utility portions only qualify via Form 8829 home office</td>
+                </tr>
+                <tr>
+                  <th>Line 27a</th>
+                  <td>Other Expenses</td>
+                  <td>SaaS tools, CME / continuing education, state licensing fees, cloud hosting</td>
+                  <td>Continuing education must maintain or improve skills in your current 1099 field</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>For 1099 physicians, locum tenens clinicians, and licensed specialists, separating Line 15 (malpractice coverage), Line 22 (clinical supplies and small instruments), and Line 27a (board renewals, DEA registrations, and CME tuition) keeps audit trails transparent. Similarly, distinguishing Line 22 trade supplies from Line 18 routine office consumables ensures large technical or clinical purchases are properly backed by invoices under the $2,500 de minimis safe harbor election.</p>
         </section>
 
         <section class="content-section">
@@ -1631,6 +1727,14 @@ export const usPages = [
             <summary>Q3. Can I claim standard deductions AND Schedule C business expenses together?</summary>
             <p>Yes. Schedule C business write-offs happen before Adjusted Gross Income, so you keep 100% of your 2026 standard deduction ($16,100 Single or $32,200 MFJ) on Form 1040.</p>
           </details>
+          <details>
+            <summary>Q4. What goes on Schedule C Line 22 (Supplies) vs. Line 18 (Office Expense)?</summary>
+            <p>Schedule C Line 18 covers administrative office items such as printer paper, postage, stationery, and day-to-day office consumables. Line 22 covers trade-specific materials, clinical or technical tools under the $2,500 de minimis safe harbor, and supplies consumed directly in delivering 1099 client services.</p>
+          </details>
+          <details>
+            <summary>Q5. What 1099 business expenses can physicians, clinicians, and licensed consultants deduct?</summary>
+            <p>Independent 1099 physicians and licensed consultants may deduct malpractice or E&amp;O liability insurance (Line 15), state medical or professional board renewal fees (Line 23/27a), Continuing Medical Education (CME) courses tied to maintaining active skills, clinical supplies (Line 22), and business travel between locum tenens or client sites.</p>
+          </details>
         </section>
 
         <section class="content-section">
@@ -1654,12 +1758,6 @@ export const usPages = [
             </a>
           </div>
         </section>
-
-        <div class="viral-loop-bar">
-          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Guide Link</button>
-          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Summary</button>
-        </div>
-        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
 
         <aside class="disclaimer-box">
           Legal Disclaimer · Based on <a href="https://www.irs.gov/forms-pubs/about-schedule-c-form-1040" target="_blank" rel="noopener noreferrer">IRS Schedule C</a> and Publication 535/587 rules for 2026 educational reference only. Keep contemporaneous receipts and mileage logs; confirm deductions with a CPA.
@@ -1855,19 +1953,19 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
-    updatedAt: "2026-11-16",
-    title: "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
+    updatedAt: "2026-11-25",
+    title: "2026 1099 State Tax Comparison: Texas vs. California vs. New York",
     description:
-      "Compare 2026 net take-home for W-2 + 1099 freelancers across zero-tax states (TX, FL, WA) vs. IL, MA, NY, and CA including local tax rules.",
+      "Compare 2026 1099 taxes in Texas, Florida, and Washington (0% state tax) against IL, MA, NY, and CA, including SE tax and property tax offsets.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Article",
-            "headline": "US State Tax Comparison for 1099 Freelancers (TX vs CA vs NY)",
+            "headline": "2026 1099 State Tax Comparison: Texas vs. California vs. New York",
             "datePublished": "2026-11-16",
-            "dateModified": "2026-11-16",
+            "dateModified": "2026-11-25",
             "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/"
@@ -1906,6 +2004,14 @@ export const usPages = [
                   "@type": "Answer",
                   "text": "New York City residents pay both NY State income tax and NYC local income tax (roughly 3.078% to 3.876%) plus MCTMT self-employment surcharge above statutory net-earnings thresholds, while Washington imposes B&O gross receipts tax on larger service revenues."
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "Do 1099 contractors in Texas have to file a state income tax return or pay Texas Franchise Tax?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No Texas state personal income tax return exists, and sole proprietors operating without an LLC or corporate charter are exempt from the Texas Franchise Tax. Even single-member LLCs owe $0 Franchise Tax when annualized revenue stays under the statutory Texas Comptroller no-tax-due threshold, though an annual Public Information Report may still be required."
+                }
               }
             ]
           }
@@ -1918,8 +2024,8 @@ export const usPages = [
       <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>State Tax 1099 Comparison</span></nav>
       <section class="hero-section">
         <span class="badge-pill">2026 State Tax Benchmark · TX / FL / WA vs. IL / MA / NY / CA</span>
-        <h1>US State Tax Comparison for 1099 Freelancers (TX vs. CA vs. NY)</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
+        <h1>2026 1099 State Tax Comparison: Texas vs. California vs. New York</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 25, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1933,6 +2039,45 @@ export const usPages = [
           <p>Step 1 · Model Combined Federal + State Stacking: Because states tax 1099 profit on top of your W-2 salary without always granting the federal 20% QBI write-off, high-bracket earners face steep marginal state rates immediately.</p>
           <p>Step 2 · Add Municipal &amp; Entity Surcharges: New York City residents face roughly 3.88% NYC local tax plus MCTMT self-employment levies on higher revenues, while Texas franchises and Washington B&amp;O filings carry gross-receipts thresholds.</p>
           <p>Step 3 · Offset Property &amp; Insurance Differences: Compare annual state income tax savings against effective local property tax rates—for instance, Texas effective property tax averages near 1.4% to 1.6% versus California Prop 13 caps near 0.7% to 1.1% on assessed value.</p>
+        </section>
+
+        <section class="content-section">
+          <h2>How 1099 Taxes Work in Texas &amp; Other 0% Income Tax States (2026)</h2>
+          <p>Texas imposes zero state personal income tax on W-2 salaries or 1099-NEC consulting profits, and unincorporated sole proprietors are completely exempt from the Texas Franchise Tax. Even contractors operating through a single-member LLC owe $0 Texas Franchise Tax below the state's multi-million-dollar no-tax-due threshold (though LLCs must stay current on annual Texas Comptroller filings).</p>
+          <p>Zero state income tax does not mean zero 1099 taxes, however. A Single Texas freelancer earning $110,000 in W-2 wages plus $40,000 in net 1099 profit still owes <strong>$12,553</strong> in combined federal income tax and 15.3% Schedule SE tax—requiring roughly <strong>$3,138 per quarter</strong> on IRS Form 1040-ES or matching W-4 Line 4(c) paycheck withholding.</p>
+          <div tabindex="0" role="region" aria-label="Renter vs Homeowner Relocation Breakeven Table" class="data-table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Housing &amp; Filing Profile ($40,000 Net 1099 Side Income)</th>
+                  <th>Texas (0% State Income Tax)</th>
+                  <th>California (9.3% Marginal Ref)</th>
+                  <th>New York State (6.5% Ref)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Renter (No Property Tax Paid Directly)</th>
+                  <td>$0 state income tax / $0 property tax delta</td>
+                  <td>+$3,457 extra state 1099 tax vs. TX</td>
+                  <td>+$2,416 extra state 1099 tax vs. TX (excl. NYC)</td>
+                </tr>
+                <tr>
+                  <th>Homeowner ($700,000 Market Value Estimate)</th>
+                  <td>~$10,500 est. annual property tax (~1.5% ref)</td>
+                  <td>~$6,300 est. annual property tax (~0.9% Prop 13 ref)</td>
+                  <td>Varies sharply by county ($8,000–$16,000+ range)</td>
+                </tr>
+                <tr>
+                  <th>Net Annual Tax Edge on $40K Side Gig Alone</th>
+                  <td>Baseline for renters; property gap offsets ~+$4,200/yr for buyers</td>
+                  <td>Better for $700K homeowners if 1099 net is under ~$48,000</td>
+                  <td>NYC local 3.88% + MCTMT swings net cash steeply toward TX</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The breakeven lesson is clear: renters with $40,000+ in 1099 profit capture nearly every dollar of Texas's 0% income tax advantage immediately, whereas homeowners buying a $700,000 property need either higher combined W-2 + 1099 income or lower county property tax assessments for Texas's income tax edge to outpace the property tax gap.</p>
         </section>
 
         <section class="content-section">
@@ -2011,6 +2156,10 @@ export const usPages = [
             <summary>Q3. Can I enter a custom state tax rate in the PayTaxHub US simulator?</summary>
             <p>Yes. Choose Custom State Rate (%) in the State Income Tax Preset dropdown to model exact city surtaxes (such as NYC 3.88% + NY State) or low flat-tax states like Colorado (4.4%) and North Carolina (3.99%).</p>
           </details>
+          <details>
+            <summary>Q4. Do 1099 contractors in Texas have to file a state income tax return or pay Texas Franchise Tax?</summary>
+            <p>No Texas state personal income tax return exists, and sole proprietors operating without an LLC or corporate charter are exempt from the Texas Franchise Tax. Even single-member LLCs owe $0 Franchise Tax when annualized revenue stays under the statutory Texas Comptroller no-tax-due threshold, though an annual Public Information Report may still be required.</p>
+          </details>
         </section>
 
         <section class="content-section">
@@ -2034,12 +2183,6 @@ export const usPages = [
             </a>
           </div>
         </section>
-
-        <div class="viral-loop-bar">
-          <button type="button" id="copyShareBtn" class="btn-secondary">🔗 Copy Guide Link</button>
-          <button type="button" id="copyMarkdownBtn" class="btn-secondary">📋 Copy Markdown Summary</button>
-        </div>
-        <div id="actionFeedback" class="feedback-Banner" aria-live="polite"></div>
 
         <aside class="disclaimer-box">
           Legal Disclaimer · Federal estimates reference <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a> 2026 schedules and <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">SSA</a> limits; state effective rates are simplified planning benchmarks excluding local city taxes, property taxes, and state-specific nonconformity rules.

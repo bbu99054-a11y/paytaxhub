@@ -4,7 +4,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-11-25",
     title: "About PayTaxHub · Methodology & Zero-Server Privacy Architecture",
     description:
       "How PayTaxHub builds 100% browser-local US, South Korea, and global freelance tax calculators backed by primary government statutes.",
@@ -22,6 +22,12 @@ export const enLegalPages = [
 
         <h2>3. Open Verification & Error Reporting</h2>
         <p>Before each release, every tax formula is checked against an automated mathematical test suite covering bracket boundaries, statutory caps, and rounding rules. Review our full six-stage verification process and scope boundaries on the <a href="/methodology/">Methodology page</a>, or report an edge case at <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a> via our <a href="/contact.html">Contact page</a>.</p>
+
+        <h2>4. Editorial Independence &amp; Advertising Policy</h2>
+        <p>PayTaxHub keeps all tax calculators and statutory guides free without registration walls or paywalls by reserving non-intrusive display advertising slots on calculator and editorial pages through Google AdSense. Legal, privacy, methodology, and policy pages remain completely ad-free. Advertising placements never influence statutory tax formulas, threshold warnings, or comparison tables, and PayTaxHub does not alter calculation outcomes for commercial tax-filing software or financial product sponsors.</p>
+
+        <h2>5. Annual Review Cadence &amp; Scope Boundaries</h2>
+        <p>PayTaxHub Tax Formula Maintainers review statutory thresholds every December and January when updated federal brackets, SSA wage caps, and Korean NHIS contribution rates take effect, re-running all 16 automated mathematical boundary probes prior to deployment. PayTaxHub is an automated educational simulation utility rather than a licensed CPA firm or tax-filing representative; always verify final tax returns against official <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a>, <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">Hometax</a>, or credentialed advisor records.</p>
       </section>
     `
   },
