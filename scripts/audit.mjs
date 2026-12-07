@@ -373,15 +373,30 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     rootHtmlForRss.includes(`href="${origin}/rss.xml"`) &&
     koRootHtml.includes(`type="application/rss+xml"`) &&
     koRootHtml.includes(`href="${origin}/rss.xml"`);
+  const rssItemBlocks = rssRaw.match(/<item>[\s\S]*?<\/item>/g) || [];
+  const rssRichOk =
+    rssItemBlocks.length === koRssTargets.length &&
+    rssItemBlocks.every((block) => {
+      const descMatch = block.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/);
+      const descHtml = descMatch ? descMatch[1] : "";
+      return (
+        block.includes(`<enclosure url="${origin}/og-image.png"`) &&
+        descHtml.includes(`src="${origin}/og-image.png"`) &&
+        descHtml.length >= 1000 &&
+        !/<(script|form|input)\b/i.test(descHtml) &&
+        !/\bhref=["']\/(?!\/)/i.test(descHtml)
+      );
+    });
   check(
     "AUDIT-SEO-RSS",
-    `mvp/rss.xml 네이버 RSS 2.0 피드 동기화 (${koRssTargets.length}개 KO 콘텐츠) 및 head 연결`,
+    `mvp/rss.xml 네이버 RSS 2.0 피드 동기화 (${koRssTargets.length}개 KO 정제 본문·이미지·enclosure) 및 head 연결`,
     rssRaw.includes('<rss version="2.0"') &&
       rssRaw.includes(`<atom:link href="${origin}/rss.xml"`) &&
       missingInRss.length === 0 &&
       leakedInRss.length === 0 &&
-      hasRssHeadLinks,
-    `missing=${missingInRss.map((p) => p.route).join(",")}, leaked=${leakedInRss.map((p) => p.route).join(",")}, headLinks=${hasRssHeadLinks}`,
+      hasRssHeadLinks &&
+      rssRichOk,
+    `missing=${missingInRss.map((p) => p.route).join(",")}, leaked=${leakedInRss.map((p) => p.route).join(",")}, headLinks=${hasRssHeadLinks}, rssRichOk=${rssRichOk}`,
     true
   );
 
@@ -491,9 +506,14 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     true
   );
 
-  // GA4 연동 및 프라이버시(금융 쿼리 파라미터 제거) 검증
+  // GA4 연동, 프라이버시(금융 쿼리 파라미터 제거) 및 디바운스 입력 계측 검증
   const gaInitPath = path.join(rootDir, "mvp", "ga-init.js");
   const gaInitRaw = fs.existsSync(gaInitPath) ? fs.readFileSync(gaInitPath, "utf-8") : "";
+  const appJsForGa = fs.existsSync(path.join(rootDir, "mvp", "app.js"))
+    ? fs.readFileSync(path.join(rootDir, "mvp", "app.js"), "utf-8")
+    : "";
+  const hasInputCalcTracker =
+    appJsForGa.includes("createInputActionTracker") && appJsForGa.includes('action: "input_calculate"');
   const missingGaPages = manifest.pages.filter((p) => {
     const fp = path.join(rootDir, p.file);
     if (!fs.existsSync(fp)) return true;
@@ -502,13 +522,16 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
   });
   check(
     "AUDIT-GA4-PRIVACY",
-    `GA4(${ga4Id}) 전 페이지 연동 및 쿼리 파라미터 금융정보 마스킹(ga-init.js)`,
+    `GA4(${ga4Id}) 전 페이지 연동, 쿼리 금융정보 마스킹(ga-init.js) 및 디바운스 입력 계측(app.js)`,
     missingGaPages.length === 0 &&
       gaInitRaw.includes(ga4Id) &&
       gaInitRaw.includes("page_location") &&
-      gaInitRaw.includes("utm_"),
+      gaInitRaw.includes("utm_") &&
+      hasInputCalcTracker,
     missingGaPages.length > 0
       ? `GA4 태그 누락 페이지: ${missingGaPages.map((p) => p.route).join(", ")}`
+      : !hasInputCalcTracker
+      ? "mvp/app.js에 디바운스 입력 계측(createInputActionTracker / input_calculate)이 누락되었습니다."
       : "mvp/ga-init.js에 쿼리 마스킹(page_location/utm_) 설정이 누락되었습니다.",
     true
   );

@@ -32,6 +32,10 @@ function isEnglishPage() {
   return document.documentElement.lang.toLowerCase().startsWith("en");
 }
 
+function getInitialShareQuery() {
+  return window.__PTH_SHARED_QUERY__ || window.location.search || "";
+}
+
 function detectSilo() {
   const p = window.location.pathname || "/";
   if (p.startsWith("/ko-kr")) return "ko-kr";
@@ -51,6 +55,24 @@ function trackToolEvent(eventName, params = {}) {
     page_path: window.location.pathname,
     ...params
   });
+}
+
+/**
+ * Fires a single debounced calc_action("input_calculate") per page load
+ * strictly on user input/change events (never on initial SSR hydration),
+ * without ever reading or transmitting numeric form values.
+ */
+function createInputActionTracker(toolId, delayMs = 1500) {
+  let timer = null;
+  let fired = false;
+  return function markUserInput() {
+    if (fired) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      fired = true;
+      trackToolEvent("calc_action", { tool_id: toolId, action: "input_calculate" });
+    }, delayMs);
+  };
 }
 
 function formatWon(n, isEn = false) {
@@ -292,9 +314,10 @@ function initGlobalRatePage() {
   const customInput = document.getElementById("glCustomTaxInput");
   if (!rateEl || !hrsEl || !wksEl) return;
 
-  if (window.location.search) {
-    const sp = new URLSearchParams(window.location.search);
-    const r = deserializeGlobalShareQuery(window.location.search);
+  const initGlSearch = getInitialShareQuery();
+  if (initGlSearch) {
+    const sp = new URLSearchParams(initGlSearch);
+    const r = deserializeGlobalShareQuery(initGlSearch);
     if (sp.has("rate") && Number.isFinite(r.hourlyRate)) rateEl.value = String(Math.min(2500, Math.max(0, r.hourlyRate)));
     if (sp.has("hrs") && Number.isFinite(r.hoursPerWeek)) hrsEl.value = String(Math.min(80, Math.max(1, r.hoursPerWeek)));
     if (sp.has("wks") && Number.isFinite(r.weeksPerYear)) wksEl.value = String(Math.min(52, Math.max(1, r.weeksPerYear)));
@@ -355,8 +378,13 @@ function initGlobalRatePage() {
     setRow("glBenchKr", latest.benchmarks.kr);
   }
 
-  [rateEl, hrsEl, wksEl, expEl, customInput].forEach((el) => el && el.addEventListener("input", renderGlobal));
-  if (ccEl) ccEl.addEventListener("change", renderGlobal);
+  const trackGlobalInput = createInputActionTracker("global_rate");
+  const onGlobalInput = () => {
+    renderGlobal();
+    trackGlobalInput();
+  };
+  [rateEl, hrsEl, wksEl, expEl, customInput].forEach((el) => el && el.addEventListener("input", onGlobalInput));
+  if (ccEl) ccEl.addEventListener("change", onGlobalInput);
   document.querySelectorAll("[data-gl-rate]").forEach((btn) => {
     btn.addEventListener("click", () => {
       rateEl.value = btn.getAttribute("data-gl-rate");
@@ -432,9 +460,10 @@ function initUsSideHustlePage() {
   const customStateInput = document.getElementById("usCustomStateInput");
   if (!w2El || !g1099El) return;
 
-  if (window.location.search) {
-    const sp = new URLSearchParams(window.location.search);
-    const r = deserializeUsShareQuery(window.location.search);
+  const initUsSearch = getInitialShareQuery();
+  if (initUsSearch) {
+    const sp = new URLSearchParams(initUsSearch);
+    const r = deserializeUsShareQuery(initUsSearch);
     if (sp.has("w2") && Number.isFinite(r.w2Gross)) w2El.value = String(Math.max(0, Math.floor(r.w2Gross)));
     if (sp.has("g1099") && Number.isFinite(r.gross1099)) g1099El.value = String(Math.max(0, Math.floor(r.gross1099)));
     if (sp.has("exp") && Number.isFinite(r.expenses1099) && expEl) expEl.value = String(Math.max(0, Math.floor(r.expenses1099)));
@@ -521,8 +550,13 @@ function initUsSideHustlePage() {
     }
   }
 
-  [w2El, g1099El, expEl, customStateInput].forEach((el) => el && el.addEventListener("input", renderUs));
-  [statusEl, stateEl].forEach((el) => el && el.addEventListener("change", renderUs));
+  const trackUsInput = createInputActionTracker("us_w2_1099");
+  const onUsInput = () => {
+    renderUs();
+    trackUsInput();
+  };
+  [w2El, g1099El, expEl, customStateInput].forEach((el) => el && el.addEventListener("input", onUsInput));
+  [statusEl, stateEl].forEach((el) => el && el.addEventListener("change", onUsInput));
 
   document.querySelectorAll("[data-us-w2]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -605,8 +639,9 @@ function initUsHourlyPage() {
   const stEl = document.getElementById("usHrStateInput");
   if (!modeEl || !amtEl) return;
 
-  if (window.location.search) {
-    const sp = new URLSearchParams(window.location.search);
+  const initHrSearch = getInitialShareQuery();
+  if (initHrSearch) {
+    const sp = new URLSearchParams(initHrSearch);
     if (sp.get("mode") === "w2_to_hourly" || sp.get("mode") === "hourly_to_w2") modeEl.value = sp.get("mode");
     if (sp.has("amt") && Number.isFinite(Number(sp.get("amt")))) amtEl.value = String(Math.max(0, Number(sp.get("amt"))));
     if (sp.has("wks") && wksEl && Number.isFinite(Number(sp.get("wks")))) wksEl.value = String(Math.min(52, Math.max(1, Number(sp.get("wks")))));
@@ -649,12 +684,17 @@ function initUsHourlyPage() {
     if (qtrOut) qtrOut.textContent = `${formatUsd(latest.quarterlySetAside)} / qtr`;
   }
 
+  const trackHrInput = createInputActionTracker("us_1099_hourly");
+  const onHrInput = () => {
+    renderHr();
+    trackHrInput();
+  };
   modeEl.addEventListener("change", () => {
     if (modeEl.value === "w2_to_hourly" && Number(amtEl.value) < 5000) amtEl.value = "100000";
     if (modeEl.value === "hourly_to_w2" && Number(amtEl.value) > 5000) amtEl.value = "85";
-    renderHr();
+    onHrInput();
   });
-  [amtEl, wksEl, hrsEl, expEl, stEl].forEach((el) => el && el.addEventListener("input", renderHr));
+  [amtEl, wksEl, hrsEl, expEl, stEl].forEach((el) => el && el.addEventListener("input", onHrInput));
 
   const calcBtn = document.getElementById("usHrCalcBtn");
   if (calcBtn) {
@@ -712,9 +752,10 @@ function initCombinedSimulator() {
 
   const isEn = isEnglishPage();
 
-  if (window.location.search) {
-    const sp = new URLSearchParams(window.location.search);
-    const restored = deserializeShareQuery(window.location.search);
+  const initCombSearch = getInitialShareQuery();
+  if (initCombSearch) {
+    const sp = new URLSearchParams(initCombSearch);
+    const restored = deserializeShareQuery(initCombSearch);
     if (sp.has("salary") && Number.isFinite(restored.annualSalaryGross)) {
       salaryEl.value = String(Math.min(1_000_000_000, Math.max(0, Math.floor(restored.annualSalaryGross))));
     }
@@ -842,17 +883,22 @@ function initCombinedSimulator() {
     }
   }
 
-  salaryEl.addEventListener("input", render);
-  sideEl.addEventListener("input", render);
-  if (catEl) catEl.addEventListener("change", render);
-  if (customExpInput) customExpInput.addEventListener("input", render);
-  if (depEl) depEl.addEventListener("input", render);
-
   const combinedToolId = isEn
     ? "en_kr_tax"
     : window.location.pathname.includes("health-insurance")
     ? "ko_nhis"
     : "ko_njob";
+  const trackCombinedInput = createInputActionTracker(combinedToolId);
+  const onCombinedInput = () => {
+    render();
+    trackCombinedInput();
+  };
+
+  salaryEl.addEventListener("input", onCombinedInput);
+  sideEl.addEventListener("input", onCombinedInput);
+  if (catEl) catEl.addEventListener("change", onCombinedInput);
+  if (customExpInput) customExpInput.addEventListener("input", onCombinedInput);
+  if (depEl) depEl.addEventListener("input", onCombinedInput);
 
   const calcBtn = document.getElementById("calcTriggerBtn");
   if (calcBtn) {
@@ -934,8 +980,9 @@ function initWithholding33Page() {
   const dirEl = document.getElementById("w33DirectionSelect");
   if (!amountEl || !dirEl) return;
 
-  if (window.location.search) {
-    const sp = new URLSearchParams(window.location.search);
+  const init33Search = getInitialShareQuery();
+  if (init33Search) {
+    const sp = new URLSearchParams(init33Search);
     if (sp.has("amt")) {
       const parsedAmt = Number(sp.get("amt"));
       if (Number.isFinite(parsedAmt)) {
@@ -970,8 +1017,13 @@ function initWithholding33Page() {
     if (netEl) netEl.textContent = formatWon(lastRes.netPayoutAmount);
   }
 
-  amountEl.addEventListener("input", update33);
-  dirEl.addEventListener("change", update33);
+  const track33Input = createInputActionTracker("ko_33_tax");
+  const on33Input = () => {
+    update33();
+    track33Input();
+  };
+  amountEl.addEventListener("input", on33Input);
+  dirEl.addEventListener("change", on33Input);
 
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {
@@ -1017,8 +1069,9 @@ function initSeverancePage() {
   const ordEl = document.getElementById("sevOrdinaryWage");
   if (!daysEl || !sal3mEl || !ordEl) return;
 
-  if (window.location.search) {
-    const sp = new URLSearchParams(window.location.search);
+  const initSevSearch = getInitialShareQuery();
+  if (initSevSearch) {
+    const sp = new URLSearchParams(initSevSearch);
     const clampQuery = (key, min, max, targetEl) => {
       if (!targetEl || !sp.has(key)) return;
       const val = Number(sp.get(key));
@@ -1068,7 +1121,12 @@ function initSeverancePage() {
     }
   }
 
-  [daysEl, sal3mEl, bonusEl, ordEl].forEach((el) => el && el.addEventListener("input", updateSev));
+  const trackSevInput = createInputActionTracker("ko_severance");
+  const onSevInput = () => {
+    updateSev();
+    trackSevInput();
+  };
+  [daysEl, sal3mEl, bonusEl, ordEl].forEach((el) => el && el.addEventListener("input", onSevInput));
 
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {

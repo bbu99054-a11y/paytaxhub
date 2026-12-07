@@ -254,15 +254,37 @@ ${regionRow}
   </footer>`;
 }
 
-function extractRssSummary(page) {
-  const match = String(page.mainInner || "").match(
+function extractRssContentHtml(page) {
+  const raw = String(page.mainInner || "");
+  const aeoMatch = raw.match(
     /<section\b[^>]*class=["'][^"']*aeo-summary-box[^"']*["'][^>]*>([\s\S]*?)<\/section>/i
   );
-  const aeoText = match
-    ? match[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
-    : "";
-  const desc = String(page.description || "").trim();
-  const combined = aeoText && aeoText !== desc ? `${desc}\n\n${aeoText}` : desc || aeoText;
+  const articleMatch = raw.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i);
+
+  let bodyHtml = "";
+  if (aeoMatch) {
+    bodyHtml += `<blockquote>${aeoMatch[1].trim()}</blockquote>\n`;
+  }
+  if (articleMatch) {
+    bodyHtml += articleMatch[1]
+      .replace(/<section\b[^>]*>(?:(?!<\/section>)[\s\S])*?crawl-mesh-grid(?:(?!<\/section>)[\s\S])*?<\/section>/gi, "")
+      .replace(/<div\b[^>]*class=["'][^"']*ad-slot-reserved[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, "")
+      .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+      .replace(/<style\b[\s\S]*?<\/style>/gi, "")
+      .replace(/<(form|nav)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/<(input|select|textarea|button)\b[^>]*\/?>(?:[\s\S]*?<\/\1>)?/gi, "")
+      .trim();
+  }
+
+  bodyHtml = bodyHtml
+    .replace(/\b(href|src)=["']\/(?!\/)([^"']*)["']/gi, `$1="${ORIGIN}/$2"`)
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  const imgHtml = `<p><img src="${ORIGIN}/og-image.png" alt="${escapeAttr(page.title)}" width="1200" height="630" /></p>`;
+  const leadDesc = String(page.description || "").trim();
+  const leadHtml = leadDesc ? `<p>${escapeXml(leadDesc)}</p>` : "";
+  const combined = bodyHtml ? `${imgHtml}\n${leadHtml}\n${bodyHtml}` : `${imgHtml}\n${leadHtml}`;
   return combined.replace(/\]\]>/g, "]]]]><![CDATA[>");
 }
 
@@ -324,8 +346,8 @@ function renderHtml(page) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="${canonical}">${hreflangLine}${rssLinkLine}
   <link rel="stylesheet" href="/styles.css">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
-  <script src="/ga-init.js"></script>${adsenseScriptLine}${jsonLdBlock}
+  <script src="/ga-init.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>${adsenseScriptLine}${jsonLdBlock}
 </head>
 <body>
 ${buildHeader(page)}
@@ -441,11 +463,17 @@ ${sitemapEntries}
 
 fs.writeFileSync(path.join(mvpDir, "sitemap.xml"), sitemapXml, "utf-8");
 
-// Generate Naver Search Advisor RSS 2.0 feed (published ko-kr tools & guides)
+// Generate Naver Search Advisor RSS 2.0 feed (published ko-kr tools & guides with editorial HTML + image)
 const rssPages = publishedPages
   .filter((p) => p.silo === "ko-kr" && (p.kind || "tool") !== "policy")
   .sort((a, b) => (b.updatedAt || DEFAULT_LASTMOD).localeCompare(a.updatedAt || DEFAULT_LASTMOD));
 const latestRssDate = rssPages[0]?.updatedAt || DEFAULT_LASTMOD;
+const ogImagePath = path.join(mvpDir, "og-image.png");
+const ogImageLength = fs.existsSync(ogImagePath) ? fs.statSync(ogImagePath).size : 0;
+const enclosureLine =
+  ogImageLength > 0
+    ? `\n      <enclosure url="${ORIGIN}/og-image.png" length="${ogImageLength}" type="image/png" />`
+    : "";
 const rssItemsXml = rssPages
   .map((p) => {
     const link = `${ORIGIN}${p.route}`;
@@ -456,8 +484,8 @@ const rssItemsXml = rssPages
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${toRfc822Kst(p.updatedAt)}</pubDate>
-      <category>${escapeXml(categoryLabel)}</category>
-      <description><![CDATA[${extractRssSummary(p)}]]></description>
+      <category>${escapeXml(categoryLabel)}</category>${enclosureLine}
+      <description><![CDATA[${extractRssContentHtml(p)}]]></description>
     </item>`;
   })
   .join("\n");

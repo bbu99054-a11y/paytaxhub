@@ -761,19 +761,19 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
-    updatedAt: "2026-11-19",
-    title: "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
+    updatedAt: "2026-12-07",
+    title: "2026 $184,500 Social Security Cap: W-2 + 1099 SE Tax Guide",
     description:
-      "How the 2026 SSA $184,500 OASDI wage cap works when you have W-2 wages plus 1099-NEC profit, including 2.9% Medicare and 0.9% surtax rules.",
+      "How W-2 wages shield 1099-NEC profits from the 12.4% Social Security tax once you pass the 2026 $184,500 SSA cap, plus 2.9% and 0.9% Medicare rules.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Article",
-            "headline": "How W-2 Wages Reduce 1099 Self-Employment Tax at the $184,500 Cap (2026)",
+            "headline": "2026 $184,500 Social Security Cap: W-2 + 1099 SE Tax Guide",
             "datePublished": "2026-11-14",
-            "dateModified": "2026-11-19",
+            "dateModified": "2026-12-07",
             "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w2-1099-social-security-cap/"
@@ -840,8 +840,8 @@ export const usPages = [
       <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>2026 OASDI Wage Cap</span></nav>
       <section class="hero-section">
         <span class="badge-pill">Schedule SE Deep Dive · 2026 SSA Cap</span>
-        <h1>How W-2 Wages Shield 1099 Profits at the 2026 $184,500 Social Security Cap</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
+        <h1>2026 $184,500 Social Security Cap: How W-2 Wages Cut 1099 SE Tax</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified December 7, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1770,19 +1770,19 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
-    updatedAt: "2026-11-16",
-    title: "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
+    updatedAt: "2026-12-07",
+    title: "W-4 vs. 1040-ES (2026): Skip Quarterly 1099 Tax Payments?",
     description:
-      "Compare covering 1099 side-hustle taxes via Form W-4 Line 4(c) paycheck withholding vs. quarterly Form 1040-ES vouchers and Form 2210 rules.",
+      "W-4 vs. 1040-ES compared for 2026 W-2 + 1099 earners: use Form W-4 Line 4(c) withholding to skip quarterly IRS vouchers and avoid Form 2210 penalties.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Article",
-            "headline": "Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)",
+            "headline": "W-4 vs. 1040-ES (2026): Skip Quarterly 1099 Tax Payments?",
             "datePublished": "2026-11-16",
-            "dateModified": "2026-11-16",
+            "dateModified": "2026-12-07",
             "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w4-extra-withholding-vs-1040es/"
@@ -1833,8 +1833,8 @@ export const usPages = [
       <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/en-us/">US Tax Hub</a> / <a href="/en-us/guides/">Guides</a> / <span>Form W-4 vs 1040-ES</span></nav>
       <section class="hero-section">
         <span class="badge-pill">IRS Form W-4 Line 4(c) · IRC §6654(g) · Cash-Flow Comparison</span>
-        <h1>Form W-4 Extra Withholding vs. 1040-ES Quarterly Payments (2026)</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
+        <h1>W-4 vs. 1040-ES (2026): Using Paycheck Withholding Instead of Quarterly Payments</h1>
+        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified December 7, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
