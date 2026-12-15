@@ -11,7 +11,7 @@ PayTaxHub(`https://paytaxhub.com`)는 **100% 브라우저 클라이언트 연산
 
 ## 절대 불변식 (Hard Invariants)
 1. **서버 전송 0바이트:** 사용자의 연봉·매출·세무 입력 데이터를 외부 서버로 전송하지 않는다. 모든 계산·CSV(UTF-8 BOM)·공유 링크 생성은 브라우저 메모리 내에서 처리한다.
-2. **보안·배포 안전:** 시크릿·키를 코드에 하드코딩하지 않는다. DOM 업데이트 시 `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`을 금지한다. 대표님의 명시적 지시 없이 `git push`를 실행하지 않는다.
+2. **보안·배포 안전:** 시크릿·키를 코드에 하드코딩하지 않는다. DOM 업데이트 시 `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`을 금지한다. 대표님의 명시적 지시 없이 `main` 브랜치에 직접 `git push`를 실행하지 않는다. (정기 자동화 운영 시 `auto/*` 작업 브랜치 push 및 PR 생성만 허용되며, `main` 머지·배포는 대표님의 PR 결재로만 수행한다.)
 3. **수식 계약 우선:** 세율·공제·건보료·법정 상수를 추가·변경할 때는 `.agent/SPEC.md`의 공식과 `scripts/probe.mjs` 테스트 케이스를 먼저 맞추고 구현한다. (UI·CSS·레이아웃·빌드 스크립트 수정은 `SPEC.md` 선행 수정 불필요)
 4. **검증 후 완료 보고:** 코드 수정 후 반드시 `npm run build && npm test` 통과를 확인한다. UI·JS·CSS를 변경했다면 `npm run serve`로 띄운 뒤 Chrome DevTools(`browser` 서브에이전트)에서 콘솔 에러 0건·입력 반응·모바일(390px) 레이아웃까지 확인한다.
 5. **사전 승인 범위 (Ask First):** 아래 4가지에만 `implementation_plan.md` 아티팩트(`RequestFeedback: true`, 6대 형식: 해결되는 점·UI 변경·동작 원리·수정 파일·위험 요소·트레이드오프)로 승인을 받는다.

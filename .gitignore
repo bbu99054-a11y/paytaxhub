@@ -6,6 +6,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Local secrets & environment files
+.env
+.env.*
+
 # Runtime harness artifacts (regenerated on build/test)
 .agent/trace_history.json
 .agent/failures.json
