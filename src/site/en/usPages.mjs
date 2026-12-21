@@ -4,10 +4,10 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "tool",
-    updatedAt: "2026-11-19",
-    title: "2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator",
+    updatedAt: "2026-12-21",
+    title: "2026–2027 US W-2 + 1099-NEC Side-Hustle Tax & 1040-ES Calculator",
     description:
-      "Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.",
+      "Free browser-local 2026–2027 US W-2 + 1099-NEC tax calculator. Models IRS Rev. Proc. 2026-35 brackets, $192,300 SSA cap, 20% QBI, and 1040-ES targets.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -60,17 +60,22 @@ export const usPages = [
     ),
     mainInner: `
       <section class="hero-section">
-        <span class="badge-pill">2026 IRS Rev. Proc. 2025-32 · SSA $184,500 Wage Cap · Zero Server Upload</span>
-        <h1>2026 US W-2 + 1099-NEC Side-Hustle Tax &amp; 1040-ES Calculator</h1>
+        <span class="badge-pill">2026–2027 IRS Rev. Proc. 2026-35 · SSA $192,300 Wage Cap · Zero Server Upload</span>
+        <h1>2026–2027 US W-2 + 1099-NEC Side-Hustle Tax &amp; 1040-ES Calculator</h1>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer Summary">
-        <p>When you earn 1099-NEC consulting or freelance income alongside a W-2 day job, your side profits stack directly on top of your W-2 marginal bracket while also triggering Schedule SE payroll tax. For 2026, the SSA Social Security wage cap rises to $184,500—meaning high-earning W-2 workers avoid part or all of the 12.4% OASDI portion on 1099 profits—and eligible contractors deduct half of SE tax plus up to 20% Qualified Business Income (QBI) before calculating quarterly Form 1040-ES installments.</p>
+        <p>When you earn 1099-NEC consulting or freelance income alongside a W-2 day job, your side profits stack directly on top of your W-2 marginal bracket while also triggering Schedule SE payroll tax. For 2027 under IRS Rev. Proc. 2026-35, the standard deduction rises to $16,600 (Single) / $33,200 (MFJ) and the SSA OASDI wage cap climbs to $192,300—use the toggle below to switch seamlessly between 2027 planning and 2026 tax-season filing.</p>
       </section>
 
       <section class="simulator-grid" aria-label="US W-2 and 1099 Tax Simulator">
         <div class="panel-card">
-          <h2 class="panel-title">1. Enter 2026 W-2 Salary, 1099 Revenue &amp; State Rate</h2>
+          <h2 class="panel-title">1. Enter Tax Year, W-2 Salary &amp; 1099 Revenue</h2>
+
+          <div class="year-toggle-bar" id="usTaxYearGroup" role="group" aria-label="Select US Tax Year">
+            <button type="button" class="year-toggle-btn" data-tax-year="2027" aria-pressed="true">2027 Tax Year (Rev. Proc. 2026-35)</button>
+            <button type="button" class="year-toggle-btn" data-tax-year="2026" aria-pressed="false">2026 Filing Year ($184,500 Cap)</button>
+          </div>
 
           <div class="form-group">
             <label for="usW2Input">Primary W-2 Annual Wages (USD)</label>
@@ -100,11 +105,11 @@ export const usPages = [
           </div>
 
           <div class="form-group">
-            <label for="usFilingStatusSelect">Federal Filing Status (2026 Standard Deduction)</label>
+            <label for="usFilingStatusSelect" id="usFilingStatusLabel">Federal Filing Status (2027 Standard Deduction)</label>
             <select id="usFilingStatusSelect" class="select-control">
-              <option value="single">Single ($16,100 Standard Deduction)</option>
-              <option value="mfj">Married Filing Jointly ($32,200 Standard Deduction)</option>
-              <option value="hoh">Head of Household ($24,150 Standard Deduction)</option>
+              <option value="single">Single ($16,600 Standard Deduction)</option>
+              <option value="mfj">Married Filing Jointly ($33,200 Standard Deduction)</option>
+              <option value="hoh">Head of Household ($24,925 Standard Deduction)</option>
             </select>
           </div>
 
@@ -156,13 +161,13 @@ export const usPages = [
 
           <div class="gauge-container">
             <div class="gauge-header">
-              <span>2026 SSA $184,500 OASDI Wage Cap Usage</span>
-              <span id="usCapPercentOut" class="gauge-number">66.5%</span>
+              <span id="usCapTitle">2027 SSA $192,300 OASDI Wage Cap Usage</span>
+              <span id="usCapPercentOut" class="gauge-number">63.8%</span>
             </div>
             <div class="gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
               <div id="usCapFill" class="gauge-fill"></div>
             </div>
-            <p id="usCapCaption" class="gauge-caption">$61,795 remaining below the $184,500 2026 OASDI wage base limit.</p>
+            <p id="usCapCaption" class="gauge-caption">$69,595 remaining below the $192,300 2027 OASDI wage base limit.</p>
           </div>
 
           <div tabindex="0" role="region" aria-label="2026 US 1099 Tax Breakdown" class="data-table-wrapper">
@@ -208,65 +213,89 @@ export const usPages = [
         </section>
 
         <section class="content-section">
-          <h2>2026 Federal Income Tax Brackets (IRS Rev. Proc. 2025-32)</h2>
-          <p>Official 2026 taxable income brackets after applying the $16,100 Single or $32,200 Married Filing Jointly standard deduction, half of self-employment tax, and QBI deductions.</p>
-          <div tabindex="0" role="region" aria-label="2026 IRS Federal Tax Brackets" class="data-table-wrapper">
+          <h2>2026 vs. 2027 SSA OASDI Wage Cap &amp; Federal Income Tax Brackets</h2>
+          <p>Under IRS Rev. Proc. 2026-35, every federal bracket shifts upward for 2027 while the SSA OASDI ceiling rises by $7,800 (from $184,500 to $192,300). High-earning W-2 employees stacking 1099 consulting revenue above the cap still avoid the 12.4% OASDI portion, paying only 2.9% base Medicare plus 0.9% Additional Medicare above $200,000 Single / $250,000 MFJ.</p>
+          <figure class="visual-figure">
+            <svg viewBox="0 0 640 190" role="img" aria-labelledby="usCapSvgTitle usCapSvgDesc">
+              <title id="usCapSvgTitle">2026 vs 2027 SSA OASDI Wage Cap Interaction for W-2 + 1099 Earners</title>
+              <desc id="usCapSvgDesc">Comparison showing how $175,000 W-2 salary leaves $9,500 OASDI room in 2026 ($184,500 cap) versus $17,300 OASDI room in 2027 ($192,300 cap) before 12.4% Social Security tax shuts off.</desc>
+              <rect x="0" y="0" width="640" height="190" fill="#fcfcfa" rx="6" />
+              <text x="16" y="24" font-size="12" font-weight="700" fill="#111827">Example: $175,000 W-2 Salary + $30,000 Net 1099 Profit ($27,705 NESE)</text>
+
+              <text x="16" y="64" font-size="11.5" font-weight="700" fill="#374151">2026 ($184.5K)</text>
+              <rect x="130" y="48" width="375" height="24" fill="#0d7a5f" rx="3" />
+              <rect x="507" y="48" width="21" height="24" fill="#b45309" rx="2" />
+              <rect x="530" y="48" width="42" height="24" fill="#eaf6f2" stroke="#0d7a5f" stroke-dasharray="3 2" rx="2" />
+              <text x="140" y="64" font-size="11" font-weight="700" fill="#ffffff">W-2 uses $175,000</text>
+              <text x="534" y="64" font-size="10" font-weight="700" fill="#0d7a5f">0% OASDI</text>
+
+              <text x="16" y="114" font-size="11.5" font-weight="700" fill="#111827">2027 ($192.3K)</text>
+              <rect x="130" y="98" width="375" height="24" fill="#0d7a5f" rx="3" />
+              <rect x="507" y="98" width="37" height="24" fill="#b45309" rx="2" />
+              <rect x="546" y="98" width="26" height="24" fill="#eaf6f2" stroke="#0d7a5f" stroke-dasharray="3 2" rx="2" />
+              <text x="140" y="114" font-size="11" font-weight="700" fill="#ffffff">W-2 uses $175,000</text>
+              <text x="130" y="146" font-size="11" fill="#374151">Orange = 1099 NESE exposed to 12.4% OASDI ($9,500 in 2026 vs $17,300 in 2027 → +$967 SE tax in 2027)</text>
+              <text x="130" y="168" font-size="10.5" fill="#6b7280">Source: SSA 2026/2027 Wage Base Bulletins &amp; IRS Schedule SE (92.35% net earnings factor).</text>
+            </svg>
+            <figcaption>Raising the SSA ceiling by $7,800 in 2027 exposes up to $967 more in 12.4% OASDI tax for dual W-2 + 1099 earners near the $175K–$195K band.</figcaption>
+          </figure>
+          <div tabindex="0" role="region" aria-label="2027 IRS Federal Tax Brackets" class="data-table-wrapper">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Marginal Rate</th>
-                  <th>Single Taxable Income</th>
-                  <th>Married Filing Jointly</th>
-                  <th>Head of Household</th>
+                  <th>2027 Single (Std $16,600)</th>
+                  <th>2027 Married Jointly (Std $33,200)</th>
+                  <th>2027 Head of Household (Std $24,925)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <th>10%</th>
-                  <td>$0 – $12,400</td>
-                  <td>$0 – $24,800</td>
-                  <td>$0 – $17,700</td>
+                  <td>$0 – $12,800</td>
+                  <td>$0 – $25,600</td>
+                  <td>$0 – $18,250</td>
                 </tr>
                 <tr>
                   <th>12%</th>
-                  <td>$12,401 – $50,400</td>
-                  <td>$24,801 – $100,800</td>
-                  <td>$17,701 – $67,450</td>
+                  <td>$12,801 – $52,025</td>
+                  <td>$25,601 – $104,050</td>
+                  <td>$18,251 – $69,650</td>
                 </tr>
                 <tr>
                   <th>22%</th>
-                  <td>$50,401 – $105,700</td>
-                  <td>$100,801 – $211,400</td>
-                  <td>$67,451 – $105,700</td>
+                  <td>$52,026 – $109,125</td>
+                  <td>$104,051 – $218,250</td>
+                  <td>$69,651 – $109,100</td>
                 </tr>
                 <tr>
                   <th>24%</th>
-                  <td>$105,701 – $201,775</td>
-                  <td>$211,401 – $403,550</td>
-                  <td>$105,701 – $201,750</td>
+                  <td>$109,126 – $208,325</td>
+                  <td>$218,251 – $416,650</td>
+                  <td>$109,101 – $208,300</td>
                 </tr>
                 <tr>
                   <th>32%</th>
-                  <td>$201,776 – $256,225</td>
-                  <td>$403,551 – $512,450</td>
-                  <td>$201,751 – $256,200</td>
+                  <td>$208,326 – $264,550</td>
+                  <td>$416,651 – $529,100</td>
+                  <td>$208,301 – $264,550</td>
                 </tr>
                 <tr>
                   <th>35%</th>
-                  <td>$256,226 – $640,600</td>
-                  <td>$512,451 – $768,700</td>
-                  <td>$256,201 – $640,600</td>
+                  <td>$264,551 – $661,375</td>
+                  <td>$529,101 – $793,650</td>
+                  <td>$264,551 – $661,350</td>
                 </tr>
                 <tr>
                   <th>37%</th>
-                  <td>Over $640,600</td>
-                  <td>Over $768,700</td>
-                  <td>Over $640,600</td>
+                  <td>Over $661,375</td>
+                  <td>Over $793,650</td>
+                  <td>Over $661,350</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>For example, a Single filer with $190,000 in W-2 wages has already exhausted the $184,500 OASDI wage cap. Adding $35,000 in 1099-NEC consulting profit ($30,000 net after expenses) saves $3,435 in 12.4% Social Security tax compared to someone earning zero W-2 income, leaving only 2.9% base Medicare plus 0.9% Additional Medicare on the SE tax side.</p>
+          <p>Filing your 2026 return before April 15, 2027? Click <strong>2026 Filing Year</strong> above to switch back to IRS Rev. Proc. 2025-32 ($16,100 / $32,200 / $24,150 standard deductions, $184,500 OASDI cap, and $201,775 / $403,500 QBI thresholds). See our <a href="/changelog/">Statutory Changelog</a> for exact line-by-line diffs.</p>
         </section>
 
         <section class="content-section faq-accordion-section">
@@ -326,10 +355,10 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "tool",
-    updatedAt: "2026-11-19",
-    title: "2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter",
+    updatedAt: "2026-12-21",
+    title: "2026–2027 US 1099 Hourly Rate to W-2 Equivalent Salary Converter",
     description:
-      "Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026 SE tax, benefits buffer, and quarterly reserves.",
+      "Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026–2027 SE tax, benefits buffer, and quarterly reserves.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
@@ -378,17 +407,22 @@ export const usPages = [
     ),
     mainInner: `
       <section class="hero-section">
-        <span class="badge-pill">2026 Contractor Pricing · Employer FICA &amp; Benefits Parity</span>
-        <h1>1099 Contractor Hourly Rate vs W-2 Salary Converter (2026)</h1>
+        <span class="badge-pill">2026–2027 Contractor Pricing · Employer FICA &amp; Benefits Parity</span>
+        <h1>1099 Contractor Hourly Rate vs W-2 Salary Converter (2026–2027)</h1>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer Summary">
-        <p>Multiplying a W-2 hourly wage by 2,080 hours severely underprices a 1099 consulting contract because W-2 employees receive an employer-paid 7.65% FICA match, paid time off, and subsidized health insurance. Under 2026 IRS self-employment rules, matching a $100,000 salaried W-2 package across 1,680 annual billable hours typically requires invoicing around $72.41 per hour on a 1099-NEC contract.</p>
+        <p>Multiplying a W-2 hourly wage by 2,080 hours severely underprices a 1099 consulting contract because W-2 employees receive an employer-paid 7.65% FICA match, paid time off, and subsidized health insurance. Under 2027 IRS self-employment rules (Rev. Proc. 2026-35), matching a $100,000 salaried W-2 package across 1,680 annual billable hours typically requires invoicing around $72.41 per hour on a 1099-NEC contract.</p>
       </section>
 
       <section class="simulator-grid" aria-label="1099 vs W-2 Reverse Calculator">
         <div class="panel-card">
-          <h2 class="panel-title">1. Enter 1099 Rate or Target W-2 Salary</h2>
+          <h2 class="panel-title">1. Choose Tax Year &amp; Enter Rate or Salary</h2>
+
+          <div class="year-toggle-bar" id="usHrTaxYearGroup" role="group" aria-label="Select US Tax Year">
+            <button type="button" class="year-toggle-btn" data-tax-year="2027" aria-pressed="true">2027 Tax Year</button>
+            <button type="button" class="year-toggle-btn" data-tax-year="2026" aria-pressed="false">2026 Filing Year</button>
+          </div>
 
           <div class="form-group">
             <label for="usHrModeSelect">Conversion Direction</label>
@@ -442,11 +476,11 @@ export const usPages = [
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Net Annual 1099 Take-Home</div>
-              <div id="usHrNetOut" class="kpi-value tabular-nums">$98,157</div>
+              <div id="usHrNetOut" class="kpi-value tabular-nums">$98,415</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Quarterly 1040-ES Reserve</div>
-              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,161 / qtr</div>
+              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,096 / qtr</div>
             </div>
           </div>
 
@@ -774,7 +808,7 @@ export const usPages = [
             "headline": "2026 $184,500 Social Security Cap: W-2 + 1099 SE Tax Guide",
             "datePublished": "2026-11-14",
             "dateModified": "2026-12-07",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
+            "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w2-1099-social-security-cap/"
           },
@@ -841,7 +875,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">Schedule SE Deep Dive · 2026 SSA Cap</span>
         <h1>2026 $184,500 Social Security Cap: How W-2 Wages Cut 1099 SE Tax</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified December 7, 2026</p>
+        <p class="article-byline">Reviewed &amp; Verified by <a href="/about.html">Youngmu Yu</a> · Last Verified December 7, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1053,7 +1087,7 @@ export const usPages = [
             "headline": "IRS Form 1040-ES Quarterly Tax Deadlines & Safe Harbor Rules (2026)",
             "datePublished": "2026-11-14",
             "dateModified": "2026-11-19",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
+            "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/quarterly-1040es-safe-harbor/"
           },
@@ -1120,7 +1154,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRS Form 1040-ES &amp; Form 2210 · 2026 Calendar</span>
         <h1>Quarterly Form 1040-ES Deadlines &amp; Safe Harbor Rules (2026)</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
+        <p class="article-byline">Reviewed &amp; Verified by <a href="/about.html">Youngmu Yu</a> · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1312,7 +1346,7 @@ export const usPages = [
             "headline": "2026 QBI 20% Deduction Guide for W-2 + 1099 Earners",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-16",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
+            "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/qbi-20-deduction-w2-1099/"
           },
@@ -1363,7 +1397,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRC §199A · Form 8995 · 2026 Phase-Out Rules</span>
         <h1>2026 QBI 20% Deduction Guide for W-2 &amp; 1099 Side Earners</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 19, 2026</p>
+        <p class="article-byline">Reviewed &amp; Verified by <a href="/about.html">Youngmu Yu</a> · Last Verified November 19, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1502,7 +1536,7 @@ export const usPages = [
             "headline": "2026 Schedule C Deductions List for 1099 Contractors & SEHI Guide",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-25",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
+            "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/schedule-c-deductions-1099/"
           },
@@ -1569,7 +1603,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRS Schedule C · Form 8829 · Schedule 1 Adjustments</span>
         <h1>2026 Schedule C Deductions List for 1099 Contractors &amp; SEHI Guide</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 25, 2026</p>
+        <p class="article-byline">Reviewed &amp; Verified by <a href="/about.html">Youngmu Yu</a> · Last Verified November 25, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1783,7 +1817,7 @@ export const usPages = [
             "headline": "W-4 vs. 1040-ES (2026): Skip Quarterly 1099 Tax Payments?",
             "datePublished": "2026-11-16",
             "dateModified": "2026-12-07",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
+            "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w4-extra-withholding-vs-1040es/"
           },
@@ -1834,7 +1868,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">IRS Form W-4 Line 4(c) · IRC §6654(g) · Cash-Flow Comparison</span>
         <h1>W-4 vs. 1040-ES (2026): Using Paycheck Withholding Instead of Quarterly Payments</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified December 7, 2026</p>
+        <p class="article-byline">Reviewed &amp; Verified by <a href="/about.html">Youngmu Yu</a> · Last Verified December 7, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">
@@ -1966,7 +2000,7 @@ export const usPages = [
             "headline": "2026 1099 State Tax Comparison: Texas vs. California vs. New York",
             "datePublished": "2026-11-16",
             "dateModified": "2026-11-25",
-            "author": { "@type": "Organization", "name": "PayTaxHub Research Team", "url": "https://paytaxhub.com/about.html" },
+            "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/"
           },
@@ -2025,7 +2059,7 @@ export const usPages = [
       <section class="hero-section">
         <span class="badge-pill">2026 State Tax Benchmark · TX / FL / WA vs. IL / MA / NY / CA</span>
         <h1>2026 1099 State Tax Comparison: Texas vs. California vs. New York</h1>
-        <p class="article-byline">Reviewed by PayTaxHub Research Team · Last Verified November 25, 2026</p>
+        <p class="article-byline">Reviewed &amp; Verified by <a href="/about.html">Youngmu Yu</a> · Last Verified November 25, 2026</p>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer">

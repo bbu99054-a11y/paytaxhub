@@ -64,10 +64,12 @@ if (!fs.existsSync(coreEnginePath)) {
       calculateEarnedIncomeDeduction,
       calculateHealthInsuranceAlert,
       calculateRegionalNhis2026,
+      calculateRegionalNhis,
       NHIS_MONTHLY_CAP_2026,
       NHIS_MONTHLY_FLOOR_2026,
       calculateForeignerFlatTax19,
       simulateSideJobTax,
+      calculateWithholding,
       calculateWithholding33,
       calculateSeverancePay,
       buildCsvWithBom,
@@ -76,6 +78,7 @@ if (!fs.existsSync(coreEnginePath)) {
     } = await import("../src/core/taxEngine.mjs");
     const {
       US_TAX_2026,
+      US_TAX_2027,
       simulateUsSideHustleTax,
       calculateUsHourlyEquivalent,
       buildUsCsv,
@@ -427,18 +430,37 @@ if (!fs.existsSync(coreEnginePath)) {
       "locale === 'en'일 때 마크다운과 CSV에 한글이 단 한 글자도 포함되지 않아야 합니다."
     );
 
-    // PROBE-16: 전 8개 계산기 정적 SSR 초기 KPI 수치가 2026 코어 엔진 기본 계산 결과와 100% 일치하는지 검증
+    // PROBE-16: 전 8개 계산기 정적 SSR 초기 KPI 수치가 2027 코어 엔진 기본 계산 결과와 100% 일치하는지 검증
     const fmtUsd = (n, d = 0) =>
       "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const global2027Default = simulateGlobalFreelanceRate({
+      taxYear: 2027,
+      hourlyRate: 75,
+      hoursPerWeek: 35,
+      weeksPerYear: 48,
+      expenseRatio: 0.15,
+      benchmarkCountry: "us"
+    });
     const koDefaultSim = simulateSideJobTax({
+      taxYear: 2027,
+      withholdingRateType: "2.2",
       annualSalaryGross: 50_000_000,
       sideAnnualRevenueGross: 15_000_000,
       category: "it_creator",
       dependentsCount: 1,
-      isWithheld33: true,
       locale: "ko"
     });
+    const enKr2027Default = simulateSideJobTax({
+      taxYear: 2027,
+      withholdingRateType: "2.2",
+      annualSalaryGross: 0,
+      sideAnnualRevenueGross: 36_000_000,
+      category: "it_creator",
+      dependentsCount: 1,
+      locale: "en"
+    });
     const usDefaultSim = simulateUsSideHustleTax({
+      taxYear: 2027,
       w2Gross: 95_000,
       gross1099: 35_000,
       expenses1099: 5_000,
@@ -446,6 +468,7 @@ if (!fs.existsSync(coreEnginePath)) {
       stateTaxRate: 0.05
     });
     const usHrDefaultSim = calculateUsHourlyEquivalent({
+      taxYear: 2027,
       mode: "hourly_to_w2",
       amount: 85,
       billableHoursPerWeek: 35,
@@ -453,8 +476,8 @@ if (!fs.existsSync(coreEnginePath)) {
       annualExpenses: 4_000,
       stateTaxRate: 0.05
     });
-    const nhisDefaultSim = calculateHealthInsuranceAlert(35_000_000, 0.641);
-    const w33DefaultSim = calculateWithholding33({ amount: 1_000_000, direction: "gross_to_net" });
+    const nhisDefaultSim = calculateHealthInsuranceAlert(35_000_000, 0.641, 2027);
+    const w22DefaultSim = calculateWithholding({ amount: 1_000_000, direction: "gross_to_net", rateType: "2.2" });
     const sevDefaultSim = calculateSeverancePay({
       serviceDays: 730,
       last3MonthsSalaryTotal: 6_000_000,
@@ -476,24 +499,100 @@ if (!fs.existsSync(coreEnginePath)) {
     const koSevHtml = readMvp("ko-kr", "severance", "index.html");
 
     const ssrChecks = [
-      ["/", rootHtml.includes(`>${fmtUsd(globalRes.netAnnualTakeHomeUsd)}<`) && rootHtml.includes(`>${fmtUsd(globalRes.benchmarks.kr.totalTaxUsd)}<`)],
+      ["/", rootHtml.includes(`>${fmtUsd(global2027Default.netAnnualTakeHomeUsd)}<`) && rootHtml.includes(`>${fmtUsd(global2027Default.benchmarks.kr.totalTaxUsd)}<`)],
       ["/en-us/", usHtml.includes(`>${fmtUsd(usDefaultSim.total1099TaxLiability)}<`) && usHtml.includes(`>${fmtUsd(usDefaultSim.incrementalFederalTax)}<`) && usHtml.includes(`>${fmtUsd(usDefaultSim.net1099TakeHome)}<`)],
       ["/en-us/1099-hourly-rate/", usHrHtml.includes(`>${fmtUsd(usHrDefaultSim.equivalentW2Salary)}<`) && usHrHtml.includes(`>${fmtUsd(usHrDefaultSim.net1099TakeHome)}<`) && usHrHtml.includes(`>${fmtUsd(usHrDefaultSim.quarterlySetAside)} / qtr<`)],
-      ["/en-kr/korea-freelance-tax/", enKrHtml.includes(`>- KRW ${Math.abs(enKrSim.mayFinalSettlementTax).toLocaleString("en-US")} (Refund)<`) && enKrHtml.includes(`>KRW ${enKrSim.realNetSideTakeHome.toLocaleString("en-US")}<`)],
+      ["/en-kr/korea-freelance-tax/", enKrHtml.includes(`>- KRW ${Math.abs(enKr2027Default.mayFinalSettlementTax).toLocaleString("en-US")} (Refund)<`) && enKrHtml.includes(`>KRW ${enKr2027Default.realNetSideTakeHome.toLocaleString("en-US")}<`)],
       ["/ko-kr/", koHtml.includes(`>${Math.abs(koDefaultSim.mayFinalSettlementTax).toLocaleString("ko-KR")}원 추가 납부<`) && koHtml.includes(`>${koDefaultSim.realNetSideTakeHome.toLocaleString("ko-KR")}원<`)],
       ["/ko-kr/health-insurance/", koNhisHtml.includes(`>${nhisDefaultSim.netSideIncome.toLocaleString("ko-KR")}원<`) && koNhisHtml.includes(`>${nhisDefaultSim.gaugePercentage}%<`)],
-      ["/ko-kr/33-tax/", ko33Html.includes(`>${w33DefaultSim.netPayoutAmount.toLocaleString("ko-KR")}원<`) && ko33Html.includes(`>${w33DefaultSim.totalWithheld33.toLocaleString("ko-KR")}원<`)],
+      ["/ko-kr/33-tax/", ko33Html.includes(`>${w22DefaultSim.netPayoutAmount.toLocaleString("ko-KR")}원<`) && ko33Html.includes(`>${w22DefaultSim.totalWithheld.toLocaleString("ko-KR")}원<`)],
       ["/ko-kr/severance/", koSevHtml.includes(`>${sevDefaultSim.grossSeverancePay.toLocaleString("ko-KR")}원<`) && koSevHtml.includes(`>${sevDefaultSim.dailyOrdinaryWage.toLocaleString("ko-KR")}원<`)]
     ];
     const mismatchedRoutes = ssrChecks.filter(([, ok]) => !ok).map(([r]) => r);
     assert(
       "PROBE-16",
-      "전 8개 계산기 정적 SSR 초기 KPI 수치가 2026 코어 엔진 기본 계산 결과와 100% 일치",
+      "전 8개 계산기 정적 SSR 초기 KPI 수치가 2027 코어 엔진 기본 계산 결과와 100% 일치",
       mismatchedRoutes.length === 0,
       mismatchedRoutes.length > 0 ? `불일치 라우트: ${mismatchedRoutes.join(", ")}` : "All 8 calculators matched",
       "0 mismatched routes",
       `${mismatchedRoutes.length} mismatched (${mismatchedRoutes.join(", ") || "none"})`,
       "src/site/ 내 해당 계산기의 초기 HTML KPI 수치를 코어 엔진 출력값과 맞춘 뒤 npm run build를 실행하세요."
+    );
+
+    // PROBE-17: 한국 2027 개편(인적용역 2.2% 정·역산 0원 오차 + 장기요양 13.90% + 5월 정산 반전) 검증
+    const fwd22 = calculateWithholding({ amount: 1_000_000, direction: "gross_to_net", rateType: "2.2" });
+    const rev22_1M = calculateWithholding({ amount: 1_000_000, direction: "net_to_gross", rateType: "2.2" });
+    const nhis2027 = calculateHealthInsuranceAlert(32_000_000, 0, 2027);
+    const reg2027 = calculateRegionalNhis(12_000_000, 2027);
+    const flip26 = simulateSideJobTax({
+      taxYear: 2026,
+      withholdingRateType: "3.3",
+      annualSalaryGross: 0,
+      sideAnnualRevenueGross: 48_000_000,
+      category: "lecturer_writer"
+    });
+    const flip27 = simulateSideJobTax({
+      taxYear: 2027,
+      withholdingRateType: "2.2",
+      annualSalaryGross: 0,
+      sideAnnualRevenueGross: 48_000_000,
+      category: "lecturer_writer"
+    });
+    assert(
+      "PROBE-17",
+      "한국 2027 개편(2.2% 정·역산 0원 오차, 장기요양 13.90% -> 월 81,890원, 강사 4,800만 환급->추납 반전)",
+      fwd22.netPayoutAmount === 978_000 &&
+        fwd22.payoutGainVs33 === 11_000 &&
+        rev22_1M.grossContractAmount === 1_022_480 &&
+        rev22_1M.netPayoutAmount === 1_000_000 &&
+        nhis2027.additionalMonthlyHealthIns === 71_900 &&
+        nhis2027.additionalMonthlyLongTermCare === 9_990 &&
+        nhis2027.additionalMonthlyTotal === 81_890 &&
+        reg2027.monthlyLongTermCare === 9_990 &&
+        flip26.isRefundInMay === true &&
+        flip27.isRefundInMay === false &&
+        flip27.cashflowDeltaVs33 === 528_000,
+      `fwd22=${fwd22.netPayoutAmount}, rev1M=${rev22_1M.grossContractAmount}->${rev22_1M.netPayoutAmount}, nhis2027=${nhis2027.additionalMonthlyTotal}, flip=${flip26.mayFinalSettlementTax}->${flip27.mayFinalSettlementTax}`,
+      81_890,
+      nhis2027.additionalMonthlyTotal,
+      "src/core/kr/taxEngine.mjs의 2027 2.2% 원천징수 및 장기요양 13.90% 계약을 확인하세요."
+    );
+
+    // PROBE-18: 미국 2027 IRS Rev. Proc. 2026-35 & SSA $192,300 상한 검증
+    const us2027Sim = simulateUsSideHustleTax({
+      taxYear: 2027,
+      w2Gross: 175_000,
+      gross1099: 35_000,
+      expenses1099: 5_000,
+      filingStatus: "single",
+      stateTaxRate: 0.05
+    });
+    const us2027Mfj = simulateUsSideHustleTax({
+      taxYear: 2027,
+      w2Gross: 175_000,
+      gross1099: 35_000,
+      expenses1099: 5_000,
+      filingStatus: "mfj",
+      stateTaxRate: 0.05
+    });
+    const us2027Csv = buildUsCsv(us2027Sim);
+    const us2027Query = deserializeUsShareQuery(serializeUsShareQuery(us2027Sim.input));
+    assert(
+      "PROBE-18",
+      "미국 2027 (Rev. Proc. 2026-35 Single $16,600 / MFJ $33,200 / SSA $192,300 Cap / QBI $208,300 / 쿼리 year=2027)",
+      US_TAX_2027.oasdiWageCap === 192_300 &&
+        US_TAX_2027.qbiThresholds.single.start === 208_300 &&
+        us2027Sim.standardDeduction === 16_600 &&
+        us2027Mfj.standardDeduction === 33_200 &&
+        us2027Sim.remainingOasdiCap === 17_300 &&
+        us2027Sim.oasdiSeTax === 2_145 &&
+        us2027Sim.oasdiSavedByW2Cap > 0 &&
+        us2027Csv.includes("Rev. Proc. 2026-35") &&
+        us2027Query.taxYear === 2027,
+      `cap=${US_TAX_2027.oasdiWageCap}, rem=${us2027Sim.remainingOasdiCap}, oasdi=${us2027Sim.oasdiSeTax}, year=${us2027Query.taxYear}`,
+      2_145,
+      us2027Sim.oasdiSeTax,
+      "src/core/us/usTaxEngine.mjs의 US_TAX_2027 상수 및 연도 전환 직렬화를 확인하세요."
     );
   } catch (err) {
     assert(

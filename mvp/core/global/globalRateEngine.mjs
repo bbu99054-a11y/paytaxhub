@@ -1,11 +1,11 @@
 /**
  * [CORE GLOBAL FREELANCE RATE & CROSS-COUNTRY BENCHMARK ENGINE]
- * Compares Freelance Gross, Expenses, Income Tax & Social Contributions across US, UK, and South Korea (2026).
+ * Compares Freelance Gross, Expenses, Income Tax & Social Contributions across US, UK, and South Korea (2026 / 2027).
  * 100% client-side deterministic calculation.
  */
 
-import { simulateUsSideHustleTax } from "../us/usTaxEngine.mjs";
-import { simulateSideJobTax, calculateRegionalNhis2026, KRW_PER_USD_REFERENCE } from "../kr/taxEngine.mjs";
+import { simulateUsSideHustleTax, resolveUsTaxYear } from "../us/usTaxEngine.mjs";
+import { simulateSideJobTax, calculateRegionalNhis, KRW_PER_USD_REFERENCE } from "../kr/taxEngine.mjs";
 
 const GBP_PER_USD_REFERENCE = 0.79;
 
@@ -49,6 +49,7 @@ export function estimateUkTaxUsd(netProfitUsd) {
 }
 
 export function simulateGlobalFreelanceRate(rawInput = {}) {
+  const taxYear = resolveUsTaxYear(rawInput.taxYear, 2026);
   const hourlyRate = Math.min(2_500, Math.max(0, Number(rawInput.hourlyRate) || 0));
   const hoursPerWeek = Math.min(80, Math.max(1, Number(rawInput.hoursPerWeek) || 35));
   const weeksPerYear = Math.min(52, Math.max(1, Number(rawInput.weeksPerYear) || 48));
@@ -68,8 +69,9 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
   const businessExpensesUsd = Math.round(annualGrossUsd * expenseRatio);
   const netProfitUsd = Math.max(0, annualGrossUsd - businessExpensesUsd);
 
-  // 1. US Benchmark (2026 Federal + SE + 5% avg state reference)
+  // 1. US Benchmark (Federal + SE + 5% avg state reference)
   const usSim = simulateUsSideHustleTax({
+    taxYear,
     w2Gross: 0,
     gross1099: annualGrossUsd,
     expenses1099: businessExpensesUsd,
@@ -94,9 +96,10 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
     effectiveTaxOnProfitPct: ukEst.effectiveRate
   };
 
-  // 3. South Korea Benchmark (Global Income Tax + 2026 Regional NHIS for full-time solo freelancer)
+  // 3. South Korea Benchmark (Global Income Tax + Regional NHIS for full-time solo freelancer)
   const grossKrw = annualGrossUsd * KRW_PER_USD_REFERENCE;
   const krSim = simulateSideJobTax({
+    taxYear,
     annualSalaryGross: 0,
     sideAnnualRevenueGross: grossKrw,
     category: "custom",
@@ -104,7 +107,7 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
     dependentsCount: 1,
     locale: "en"
   });
-  const krRegionalNhis = calculateRegionalNhis2026(krSim.netSideIncome);
+  const krRegionalNhis = calculateRegionalNhis(krSim.netSideIncome, taxYear);
   const krTotalTaxUsd = Math.round(
     (krSim.incrementalTotalTax + krRegionalNhis.annualTotal) / KRW_PER_USD_REFERENCE
   );
@@ -129,6 +132,7 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
   const monthlyTakeHomeUsd = Math.round(netAnnualTakeHomeUsd / 12);
 
   const shareUrlQuery = serializeGlobalShareQuery({
+    taxYear,
     hourlyRate,
     hoursPerWeek,
     weeksPerYear,
@@ -138,10 +142,11 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
   });
 
   const markdownReport = [
-    "### Global Freelance Rate & Cross-Country Tax Benchmark (2026)",
+    `### Global Freelance Rate & Cross-Country Tax Benchmark (${taxYear})`,
     "",
     "| Metric | Value (USD) |",
     "| :--- | :--- |",
+    `| Tax Year | ${taxYear} Statutory Schedules |`,
     `| Billable Hourly Rate | $${hourlyRate.toLocaleString("en-US")}/hr (${totalBillableHours.toLocaleString("en-US")} hrs/yr) |`,
     `| Annual Gross Revenue | $${annualGrossUsd.toLocaleString("en-US")} |`,
     `| Business Expenses (${Math.round(expenseRatio * 100)}%) | $${businessExpensesUsd.toLocaleString("en-US")} |`,
@@ -159,7 +164,8 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
   ].join("\n");
 
   return {
-    input: { hourlyRate, hoursPerWeek, weeksPerYear, expenseRatio, benchmarkCountry, customTaxRate },
+    taxYear,
+    input: { taxYear, hourlyRate, hoursPerWeek, weeksPerYear, expenseRatio, benchmarkCountry, customTaxRate },
     totalBillableHours,
     annualGrossUsd,
     businessExpensesUsd,
@@ -177,8 +183,10 @@ export function simulateGlobalFreelanceRate(rawInput = {}) {
 
 export function buildGlobalCsv(res) {
   const r = res || simulateGlobalFreelanceRate();
+  const year = r.taxYear || 2026;
   const rows = [
-    ["Metric", "Amount (USD)", "Notes"],
+    ["Metric", "Amount (USD)", `Notes (${year})`],
+    ["Tax Year", year, "US / UK / South Korea statutory schedules"],
     ["Billable Hourly Rate", r.input.hourlyRate, `${r.input.hoursPerWeek} hrs/wk x ${r.input.weeksPerYear} wks`],
     ["Annual Gross Revenue", r.annualGrossUsd, `${r.totalBillableHours} billable hours`],
     ["Business Expenses", r.businessExpensesUsd, `${Math.round(r.input.expenseRatio * 100)}% expense ratio`],
@@ -198,6 +206,7 @@ export function buildGlobalCsv(res) {
 
 export function serializeGlobalShareQuery(params = {}) {
   const s = new URLSearchParams();
+  if (params.taxYear !== undefined) s.set("year", String(resolveUsTaxYear(params.taxYear, 2027)));
   if (params.hourlyRate !== undefined) s.set("rate", String(params.hourlyRate));
   if (params.hoursPerWeek !== undefined) s.set("hrs", String(params.hoursPerWeek));
   if (params.weeksPerYear !== undefined) s.set("wks", String(params.weeksPerYear));
@@ -212,6 +221,7 @@ export function serializeGlobalShareQuery(params = {}) {
 export function deserializeGlobalShareQuery(queryString = "") {
   const clean = queryString.startsWith("?") ? queryString.slice(1) : queryString;
   const s = new URLSearchParams(clean);
+  const rawYear = s.get("year");
   const readNum = (key, fallback) => {
     const v = s.get(key);
     return v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : fallback;
@@ -222,6 +232,7 @@ export function deserializeGlobalShareQuery(queryString = "") {
       ? Math.min(0.6, Math.max(0, Number(ctrRaw) / 100))
       : 0.25;
   return {
+    taxYear: rawYear ? resolveUsTaxYear(rawYear, 2027) : undefined,
     hourlyRate: readNum("rate", 75),
     hoursPerWeek: readNum("hrs", 35),
     weeksPerYear: readNum("wks", 48),

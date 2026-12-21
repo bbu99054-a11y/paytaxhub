@@ -6,10 +6,10 @@
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
   <meta name="robots" content="noindex, follow">
   <title>Contact & Formula Corrections | PayTaxHub</title>
-  <meta name="description" content="Contact PayTaxHub to report tax formula discrepancies, request new jurisdiction coverage, or inquire about editorial and partnership matters.">
+  <meta name="description" content="Contact PayTaxHub maintainer Youngmu Yu to report tax formula discrepancies, request 2027 statutory updates, or ask general editorial questions.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Contact & Formula Corrections | PayTaxHub">
-  <meta property="og:description" content="Contact PayTaxHub to report tax formula discrepancies, request new jurisdiction coverage, or inquire about editorial and partnership matters.">
+  <meta property="og:description" content="Contact PayTaxHub maintainer Youngmu Yu to report tax formula discrepancies, request 2027 statutory updates, or ask general editorial questions.">
   <meta property="og:url" content="https://paytaxhub.com/contact.html">
   <meta property="og:site_name" content="PayTaxHub">
   <meta property="og:image" content="https://paytaxhub.com/og-image.png">
@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Contact & Formula Corrections | PayTaxHub">
-  <meta name="twitter:description" content="Contact PayTaxHub to report tax formula discrepancies, request new jurisdiction coverage, or inquire about editorial and partnership matters.">
+  <meta name="twitter:description" content="Contact PayTaxHub maintainer Youngmu Yu to report tax formula discrepancies, request 2027 statutory updates, or ask general editorial questions.">
   <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -60,16 +60,42 @@
 
       <section class="content-section">
         <h1>Contact PayTaxHub</h1>
-        <p>Use this channel to report tax calculation edge cases, flag annual statutory threshold updates, or reach the PayTaxHub editorial team.</p>
-        <p>Official Email · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></p>
+        <p>Use the structured report builder below or email us directly to flag tax calculation edge cases, suggest 2027 statutory threshold updates, or reach maintainer <a href="/about.html">Youngmu Yu</a>.</p>
+        <p>Official Email · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a> · Public Bug Tracker · <a href="https://github.com/bbu99054-a11y/paytaxhub/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a></p>
 
-        <h2>1. Formula Bug Reports & Statutory Updates</h2>
-        <p>If an output differs from an official worksheet published by the <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a>, <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">SSA</a>, or <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a>, please include the calculator URL, your sample numeric inputs, and the relevant statutory citation. Verified adjustments are added to our automated probe suite before deployment.</p>
+        <form id="pthContactForm" class="contact-form" novalidate>
+          <div class="form-group">
+            <label for="contactTopic">Inquiry Category</label>
+            <select id="contactTopic" class="select-control">
+              <option value="Formula Edge Case / Math Discrepancy">Formula Edge Case / Math Discrepancy</option>
+              <option value="2027 Statutory Rate Update Request">2027 Statutory Rate Update Request</option>
+              <option value="Guide Correction or Citation Feedback">Guide Correction or Citation Feedback</option>
+              <option value="General Editorial or Partnership Inquiry">General Editorial or Partnership Inquiry</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contactPageUrl">Related Calculator or Guide URL (Optional)</label>
+            <input type="url" id="contactPageUrl" class="input-control" placeholder="https://paytaxhub.com/en-us/">
+          </div>
+          <div class="form-group">
+            <label for="contactDetails">Details (Sample Numeric Inputs &amp; Statutory Citation)</label>
+            <textarea id="contactDetails" placeholder="Example: On /en-us/ with 2027 selected, Single $95k W-2 + $35k 1099..."></textarea>
+          </div>
+          <p class="privacy-guard-note">Privacy Notice: Never enter SSNs, passport numbers, tax return attachments, or bank account details. This form runs locally in your browser and prepares a plain-text email without storing data on PayTaxHub servers.</p>
+          <div class="action-row">
+            <button type="submit" class="btn-primary">Open in Email App</button>
+            <button type="button" id="contactCopyBtn" class="btn-secondary">Copy Formatted Report</button>
+          </div>
+          <div id="contactFeedback" class="feedback-Banner" aria-live="polite"></div>
+        </form>
+
+        <h2>1. Formula Bug Reports &amp; Statutory Updates</h2>
+        <p>If an output differs from an official worksheet published by the <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a>, <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">SSA</a>, or <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a>, please include the calculator URL, your sample numeric inputs, and the relevant statutory citation. Verified adjustments are added to our automated probe suite and logged on the <a href="/changelog/">Changelog</a>.</p>
 
         <h2>2. No Individual Tax Preparation Support</h2>
         <p>PayTaxHub is an automated software utility, not a licensed CPA firm or tax preparation agency. We cannot review personal W-2s, 1099-NEC forms, Hometax filings, or provide individualized tax advice by email.</p>
 
-        <h2>3. Response Window & Data Safety</h2>
+        <h2>3. Response Window &amp; Data Safety</h2>
         <p>Technical reports and general inquiries are typically reviewed within 2 to 3 business days. Please do not attach tax returns, passport scans, SSNs, or Alien Registration Numbers to support emails.</p>
       </section>
     
@@ -77,12 +103,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub · Maintained by Youngmu Yu · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/privacy.html">Privacy Policy</a>
         <a href="/terms.html">Terms of Service</a>
         <a href="/about.html">About</a>
         <a href="/methodology/">Methodology</a>
+        <a href="/changelog/">Changelog</a>
         <a href="/contact.html" aria-current="page">Contact</a>
       </div>
     </div>

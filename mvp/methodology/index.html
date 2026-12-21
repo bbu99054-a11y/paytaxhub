@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
-  <title>Methodology & Statutory Verification Pipeline | PayTaxHub</title>
-  <meta name="description" content="How PayTaxHub verifies 2026 US, Korea, and global tax formulas against official statutes, automated boundary probes, and scope exclusions.">
+  <title>Methodology & Statutory Verification Pipeline (2026–2027) | PayTaxHub</title>
+  <meta name="description" content="How PayTaxHub verifies 2026–2027 US, Korea, and global tax formulas against official statutes, 18 automated boundary probes, and scope exclusions.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Methodology & Statutory Verification Pipeline | PayTaxHub">
-  <meta property="og:description" content="How PayTaxHub verifies 2026 US, Korea, and global tax formulas against official statutes, automated boundary probes, and scope exclusions.">
+  <meta property="og:title" content="Methodology & Statutory Verification Pipeline (2026–2027) | PayTaxHub">
+  <meta property="og:description" content="How PayTaxHub verifies 2026–2027 US, Korea, and global tax formulas against official statutes, 18 automated boundary probes, and scope exclusions.">
   <meta property="og:url" content="https://paytaxhub.com/methodology/">
   <meta property="og:site_name" content="PayTaxHub">
   <meta property="og:image" content="https://paytaxhub.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Methodology & Statutory Verification Pipeline | PayTaxHub">
-  <meta name="twitter:description" content="How PayTaxHub verifies 2026 US, Korea, and global tax formulas against official statutes, automated boundary probes, and scope exclusions.">
+  <meta name="twitter:title" content="Methodology & Statutory Verification Pipeline (2026–2027) | PayTaxHub">
+  <meta name="twitter:description" content="How PayTaxHub verifies 2026–2027 US, Korea, and global tax formulas against official statutes, 18 automated boundary probes, and scope exclusions.">
   <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -62,42 +62,42 @@
 
       <section class="content-section">
         <h1>Methodology &amp; Statutory Verification Pipeline</h1>
-        <p>Last Verified · November 19, 2026 · Editorial &amp; Engineering Review by PayTaxHub Tax Formula Maintainers</p>
+        <p>Last Verified · December 21, 2026 · Maintained by <a href="/about.html">Youngmu Yu (PayTaxHub)</a> · <a href="/changelog/">View Public Changelog</a></p>
         <p>Every tax rate, social contribution ceiling, deduction threshold, and rounding rule inside PayTaxHub is traced directly to published government legislation rather than third-party summaries or crowdsourced estimates.</p>
 
         <h2>1. Six-Step Formula Verification Workflow</h2>
         <p>Step 1 · Primary Statute Extraction: Constants are pulled exclusively from official tax authority publications such as <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS Revenue Procedures</a>, the <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">Social Security Administration</a>, <a href="https://www.gov.uk/" target="_blank" rel="noopener noreferrer">HMRC</a>, South Korea's <a href="https://www.law.go.kr/" target="_blank" rel="noopener noreferrer">National Law Information Center</a>, <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a>, and <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">NHIS</a>.</p>
-        <p>Step 2 · Written Specification Contract: Before any JavaScript engine changes ship, bracket tables, phase-out spans, and truncation rules are locked in an internal specification contract.</p>
+        <p>Step 2 · Written Specification Contract: Before any JavaScript engine changes ship, bracket tables, phase-out spans, and truncation rules are locked in an internal mathematical specification contract.</p>
         <p>Step 3 · Deterministic Client-Side Modules: Calculations run in pure, side-effect-free JavaScript modules inside browser memory with zero server storage or hidden rounding approximations.</p>
-        <p>Step 4 · Statutory Rounding &amp; Threshold Edge Cases: Korean national and local taxes apply 10-KRW floor truncation under Article 47 of the State Finance Act, while US SE tax enforces the 0.9235 net-earnings multiplier and the $184,500 OASDI combined W-2 + 1099 cap.</p>
-        <p>Step 5 · Automated 16-Probe Regression Suite: Every deployment must pass automated boundary tests covering bracket jumps, 3.3% reverse gross-up checks, NHIS net-income thresholds, and ordinary-wage severance overrides.</p>
-        <p>Step 6 · Annual Statutory Cycle &amp; User Audits: Constants are audited every December and January when new tax-year schedules take effect, and reader-reported discrepancies are re-tested before deployment.</p>
+        <p>Step 4 · Statutory Rounding &amp; Threshold Edge Cases: Korean national and local taxes apply 10-KRW floor truncation under Article 47 of the State Finance Act (covering both 2027 2.2% and legacy 3.3% withholding), while US SE tax enforces the 0.9235 net-earnings multiplier and combined W-2 + 1099 OASDI caps ($184,500 for 2026; $192,300 for 2027).</p>
+        <p>Step 5 · Automated 18-Probe Regression Suite: Every deployment must pass automated boundary tests (<a href="https://github.com/bbu99054-a11y/paytaxhub/blob/main/scripts/probe.mjs" target="_blank" rel="noopener noreferrer">public probe suite on GitHub</a>) covering bracket jumps, 2.2%/3.3% reverse gross-up checks, NHIS net-income thresholds, ordinary-wage severance overrides, and static-HTML KPI parity.</p>
+        <p>Step 6 · Annual Statutory Cycle &amp; Public Changelog: Constants are audited every December and January when new tax-year schedules take effect, and every update is logged publicly on our <a href="/changelog/">Changelog</a>.</p>
 
-        <h2>2. Primary Statutory Authorities Used in 2026 Engines</h2>
+        <h2>2. Primary Statutory Authorities Used in 2026–2027 Engines</h2>
         <div class="data-table-wrapper">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Jurisdiction / Tool</th>
                 <th>Primary Legal Authority</th>
-                <th>Key 2026 Parameters Enforced</th>
+                <th>2026 vs 2027 Parameters Enforced</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th>US W-2 + 1099 &amp; 1040-ES</th>
-                <td>IRS Rev. Proc. 2025-32, IRC §199A, SSA 2026 Wage Base</td>
-                <td>$16,100 / $32,200 standard deduction, $184,500 OASDI cap, 20% QBI phase-out</td>
+                <td>IRS Rev. Proc. 2025-32 (2026) &amp; Rev. Proc. 2026-35 (2027), IRC §199A, SSA Wage Base</td>
+                <td>Standard Deduction $16,100 → $16,600 (Single); OASDI Cap $184,500 → $192,300; QBI Start $201,775 → $208,300</td>
               </tr>
               <tr>
-                <th>South Korea N-Job &amp; 3.3%</th>
-                <td>Income Tax Act Art. 14, 47, 55, 127; State Finance Act Art. 47</td>
-                <td>6%–45% 8 brackets, 61.7%–86.0% simple expense ratios, 10-KRW truncation</td>
+                <th>South Korea N-Job &amp; Withholding</th>
+                <td>Income Tax Act Art. 14, 47, 55, 127, 129; State Finance Act Art. 47</td>
+                <td>6%–45% 8 brackets, 61.7%–86.0% simple expense ratios, 2027 standard withholding 3.3% → 2.2% (exempt professions 3.3%), 10-KRW truncation</td>
               </tr>
               <tr>
                 <th>Korea NHIS &amp; Expat 19%</th>
                 <td>NHIS Enforcement Decree Art. 41; RSTA Art. 18-2</td>
-                <td>KRW 20M net threshold, 7.19% + 13.14% LTC (KRW 4,591,740/mo cap), 19% flat tax</td>
+                <td>KRW 20M net threshold, 7.19% NHIS frozen, LTC 13.14% (2026) → 13.90% (2027), KRW 4,591,740/mo cap ref, 19% flat tax</td>
               </tr>
               <tr>
                 <th>Korea Severance Pay</th>
@@ -116,12 +116,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub · Maintained by Youngmu Yu · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/privacy.html">Privacy Policy</a>
         <a href="/terms.html">Terms of Service</a>
         <a href="/about.html">About</a>
         <a href="/methodology/" aria-current="page">Methodology</a>
+        <a href="/changelog/">Changelog</a>
         <a href="/contact.html">Contact</a>
       </div>
     </div>

@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
-  <title>About PayTaxHub · Methodology & Zero-Server Privacy Architecture</title>
-  <meta name="description" content="How PayTaxHub builds 100% browser-local US, South Korea, and global freelance tax calculators backed by primary government statutes.">
+  <title>About PayTaxHub · Maintainer Profile, Methodology & Privacy</title>
+  <meta name="description" content="Meet PayTaxHub maintainer Youngmu Yu and review how we build 100% browser-local 2026–2027 US, South Korea, and global freelance tax simulators.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="About PayTaxHub · Methodology & Zero-Server Privacy Architecture">
-  <meta property="og:description" content="How PayTaxHub builds 100% browser-local US, South Korea, and global freelance tax calculators backed by primary government statutes.">
+  <meta property="og:title" content="About PayTaxHub · Maintainer Profile, Methodology & Privacy">
+  <meta property="og:description" content="Meet PayTaxHub maintainer Youngmu Yu and review how we build 100% browser-local 2026–2027 US, South Korea, and global freelance tax simulators.">
   <meta property="og:url" content="https://paytaxhub.com/about.html">
   <meta property="og:site_name" content="PayTaxHub">
   <meta property="og:image" content="https://paytaxhub.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="About PayTaxHub · Methodology & Zero-Server Privacy Architecture">
-  <meta name="twitter:description" content="How PayTaxHub builds 100% browser-local US, South Korea, and global freelance tax calculators backed by primary government statutes.">
+  <meta name="twitter:title" content="About PayTaxHub · Maintainer Profile, Methodology & Privacy">
+  <meta name="twitter:description" content="Meet PayTaxHub maintainer Youngmu Yu and review how we build 100% browser-local 2026–2027 US, South Korea, and global freelance tax simulators.">
   <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -62,34 +62,49 @@
 
       <section class="content-section">
         <h1>About PayTaxHub</h1>
-        <p>PayTaxHub is an independent, multi-jurisdiction financial utility suite built for remote freelancers, salaried side-hustlers, and cross-border professionals. Rather than forcing users to create accounts or connect sensitive payroll records to external servers, every tax calculation runs deterministically inside your web browser memory.</p>
+        <p>PayTaxHub is an independent, multi-jurisdiction tax simulation suite built for remote freelancers, salaried side-hustlers, and cross-border professionals. Rather than forcing users to create accounts or connect sensitive payroll records to external servers, every tax calculation runs deterministically inside your web browser memory.</p>
 
-        <h2>1. Zero-Server Privacy & Client-Side Execution</h2>
+        <div class="author-card">
+          <div class="author-avatar" aria-hidden="true">YY</div>
+          <div class="author-meta">
+            <div class="author-name">Youngmu Yu (유영무) · Founder &amp; Tax Engine Maintainer</div>
+            <p class="author-bio">Independent software engineer designing deterministic client-side tax calculators and primary-statute guides for W-2 + 1099 earners and Korean freelance/side-job taxpayers. Every formula release is verified against published IRS, SSA, NTS, and NHIS statutory schedules through an automated 18-probe mathematical test suite.</p>
+            <div class="author-links">
+              <a href="https://github.com/bbu99054-a11y/paytaxhub" target="_blank" rel="noopener noreferrer">Open-Source Code &amp; 18 Probes (GitHub)</a>
+              <a href="/methodology/">Formula Verification Pipeline</a>
+              <a href="/changelog/">Public Statutory Changelog</a>
+              <a href="/contact.html">Report a Formula Edge Case</a>
+            </div>
+          </div>
+        </div>
+
+        <h2>1. Zero-Server Privacy &amp; Client-Side Execution</h2>
         <p>Salaries, freelance invoices, and expense deductions are highly sensitive personal financial records. PayTaxHub contains no user accounts, no backend databases, and no server-side logging of entered numbers. When you close your browser tab, all entered figures remain strictly on your device.</p>
 
-        <h2>2. Primary Statutory Sources & Annual Updates</h2>
-        <p>Every formula in the PayTaxHub engine is tracked directly against published government statutes rather than secondary blog summaries. For 2026 calculations, our US engine incorporates <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS Revenue Procedure 2025-32</a> and <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">Social Security Administration (SSA)</a> wage base limits, while our South Korea engines follow the <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener noreferrer">Korean Income Tax Act</a>, <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a> simple expense ratios, and <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">NHIS</a> contribution regulations.</p>
+        <h2>2. Primary Statutory Sources &amp; 2026–2027 Dual-Year Updates</h2>
+        <p>Every formula in the PayTaxHub engine is tracked directly against published government statutes rather than secondary blog summaries. Our US engine models both <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS Revenue Procedure 2025-32 (2026)</a> and Revenue Procedure 2026-35 (2027) alongside <a href="https://www.ssa.gov/" target="_blank" rel="noopener noreferrer">Social Security Administration (SSA)</a> wage base limits ($184,500 in 2026; $192,300 in 2027). Our South Korea engines follow the <a href="https://www.law.go.kr/법령/소득세법" target="_blank" rel="noopener noreferrer">Korean Income Tax Act</a> (including the January 1, 2027 withholding reduction from 3.3% to 2.2%), <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">NTS</a> simple expense ratios, and <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">NHIS</a> contribution regulations (7.19% health insurance + 13.90% LTC in 2027).</p>
 
-        <h2>3. Open Verification & Error Reporting</h2>
-        <p>Before each release, every tax formula is checked against an automated mathematical test suite covering bracket boundaries, statutory caps, and rounding rules. Review our full six-stage verification process and scope boundaries on the <a href="/methodology/">Methodology page</a>, or report an edge case at <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a> via our <a href="/contact.html">Contact page</a>.</p>
+        <h2>3. Open Verification &amp; Public Maintenance Log</h2>
+        <p>Before each release, every tax formula is checked against an automated 18-probe mathematical regression suite covering bracket boundaries, statutory caps, and truncation rules. Audit the pure JavaScript tax engines and test suite directly on <a href="https://github.com/bbu99054-a11y/paytaxhub" target="_blank" rel="noopener noreferrer">GitHub (bbu99054-a11y/paytaxhub)</a>, inspect our six-stage pipeline on the <a href="/methodology/">Methodology page</a>, follow dated statutory adjustments on the <a href="/changelog/">Changelog page</a>, or report an edge case at <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a> via our <a href="/contact.html">Contact form</a>.</p>
 
         <h2>4. Editorial Independence &amp; Advertising Policy</h2>
-        <p>PayTaxHub keeps all tax calculators and statutory guides free without registration walls or paywalls by reserving non-intrusive display advertising slots on calculator and editorial pages through Google AdSense. Legal, privacy, methodology, and policy pages remain completely ad-free. Advertising placements never influence statutory tax formulas, threshold warnings, or comparison tables, and PayTaxHub does not alter calculation outcomes for commercial tax-filing software or financial product sponsors.</p>
+        <p>PayTaxHub keeps all tax calculators and statutory guides free without registration walls or paywalls by reserving non-intrusive display advertising slots on calculator and editorial pages through Google AdSense. Legal, privacy, methodology, changelog, and contact pages remain completely ad-free. Advertising placements never influence statutory tax formulas, threshold warnings, or comparison tables.</p>
 
         <h2>5. Annual Review Cadence &amp; Scope Boundaries</h2>
-        <p>PayTaxHub Tax Formula Maintainers review statutory thresholds every December and January when updated federal brackets, SSA wage caps, and Korean NHIS contribution rates take effect, re-running all 16 automated mathematical boundary probes prior to deployment. PayTaxHub is an automated educational simulation utility rather than a licensed CPA firm or tax-filing representative; always verify final tax returns against official <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a>, <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">Hometax</a>, or credentialed advisor records.</p>
+        <p>Statutory thresholds are audited every December and January when updated federal brackets, SSA wage caps, and Korean NHIS or withholding schedules take effect, re-running all automated boundary probes prior to deployment. PayTaxHub is an automated educational simulation utility rather than a licensed CPA firm or tax-filing representative; always verify final tax returns against official <a href="https://www.irs.gov/" target="_blank" rel="noopener noreferrer">IRS</a>, <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener noreferrer">Hometax</a>, or credentialed advisor records.</p>
       </section>
     
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub · Maintained by Youngmu Yu · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/privacy.html">Privacy Policy</a>
         <a href="/terms.html">Terms of Service</a>
         <a href="/about.html" aria-current="page">About</a>
         <a href="/methodology/">Methodology</a>
+        <a href="/changelog/">Changelog</a>
         <a href="/contact.html">Contact</a>
       </div>
     </div>

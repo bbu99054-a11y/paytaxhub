@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko-KR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-adsense-account" content="ca-pub-3734423172731921">
+  <title>법령 상수 업데이트 및 수식 검증 이력 (Changelog) | PayTaxHub</title>
+  <meta name="description" content="PayTaxHub 한국·미국 2026–2027 세법 개정 반영 기록, 18대 자동 회귀 프로브 검증 이력 및 가이드 수정 로그를 날짜별로 투명하게 공개합니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="법령 상수 업데이트 및 수식 검증 이력 (Changelog) | PayTaxHub">
+  <meta property="og:description" content="PayTaxHub 한국·미국 2026–2027 세법 개정 반영 기록, 18대 자동 회귀 프로브 검증 이력 및 가이드 수정 로그를 날짜별로 투명하게 공개합니다.">
+  <meta property="og:url" content="https://paytaxhub.com/ko-kr/changelog/">
+  <meta property="og:site_name" content="PayTaxHub">
+  <meta property="og:image" content="https://paytaxhub.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="법령 상수 업데이트 및 수식 검증 이력 (Changelog) | PayTaxHub">
+  <meta name="twitter:description" content="PayTaxHub 한국·미국 2026–2027 세법 개정 반영 기록, 18대 자동 회귀 프로브 검증 이력 및 가이드 수정 로그를 날짜별로 투명하게 공개합니다.">
+  <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://paytaxhub.com/ko-kr/changelog/">
+  <link rel="alternate" hreflang="en" href="https://paytaxhub.com/changelog/">
+  <link rel="alternate" hreflang="ko-KR" href="https://paytaxhub.com/ko-kr/changelog/">
+  <link rel="alternate" hreflang="x-default" href="https://paytaxhub.com/changelog/">
+  <link rel="alternate" type="application/rss+xml" title="PayTaxHub 한국 세무·건보료 시뮬레이터 &amp; 가이드 RSS" href="https://paytaxhub.com/rss.xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/ga-init.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P0EMMVV0F3"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/ko-kr/" class="brand-logo">PayTaxHub 한국</a>
+      <nav id="primary-nav" class="route-nav" aria-label="주요 계산기 이동">
+        <a href="/ko-kr/">통합 시뮬레이터</a>
+        <a href="/ko-kr/health-insurance/">건보료 2,000만 판독기</a>
+        <a href="/ko-kr/33-tax/">2.2%·3.3% 역산기</a>
+        <a href="/ko-kr/severance/">퇴직금 통상임금 비교</a>
+        <a href="/ko-kr/guides/">실전 세무 가이드</a>
+        <a href="/ko-kr/methodology/">산출 방법론</a>
+      </nav>
+      <div class="header-actions">
+        <div class="region-switcher">
+          <button type="button" class="region-trigger" popovertarget="region-menu" popovertargetaction="toggle" aria-controls="region-menu" aria-expanded="false">국가·언어 ▾</button>
+          <ul id="region-menu" class="region-popover" popover="auto">
+          <li><a href="/">Global (EN)</a></li>
+          <li><a href="/en-us/">United States (EN-US)</a></li>
+          <li><a href="/en-kr/korea-freelance-tax/">Korea Expat (EN-KR)</a></li>
+          <li><a href="/ko-kr/" aria-current="true">대한민국 (KO-KR)</a></li>
+          </ul>
+        </div>
+        <button type="button" class="nav-toggle" aria-controls="primary-nav" aria-expanded="false" aria-label="전체 메뉴 열기">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container content-article">
+<section class="content-section">
+      <h1>법령 상수 업데이트 및 수식 검증 이력</h1>
+      <p>유지관리자 · <a href="/ko-kr/about.html">유영무 (PayTaxHub)</a> · 세법 개정, 4대보험 요율 변동, 수식 경계값 검산 및 가이드 갱신 내역을 날짜별로 투명하게 기록하며, 전체 코드 변경 내역은 <a href="https://github.com/bbu99054-a11y/paytaxhub/commits/main" target="_blank" rel="noopener noreferrer">GitHub 공개 커밋 이력</a>에서도 직접 확인할 수 있습니다.</p>
+
+      <div class="changelog-list">
+        <article class="changelog-entry">
+          <div class="changelog-date">2026-12-21 · v3.1 (2027 한·미 세법 대개편 듀얼 연도 업그레이드)</div>
+          <h3>한국 2027 2.2% 원천징수·장기요양 13.90% 및 미국 2027 IRS/SSA 엔진 탑재</h3>
+          <ul>
+            <li><strong>한국 2027 세법 반영:</strong> 2027년 1월 1일 지급분부터 시행되는 일반 인적용역 <code>3.3% → 2.2%</code> 원천징수 인하(의료·보험모집·방판 예외 직종 3.3% 토글 유지)와 2027 장기요양보험료율 <code>13.14% → 13.90%</code>(건보료율 7.19% 동결)을 전 한국 계산기에 2026/2027 듀얼 연도 토글로 적용했습니다.</li>
+            <li><strong>미국 2027 세법 반영:</strong> IRS Rev. Proc. 2026-35 표준공제(Single $16,600 / MFJ $33,200)와 2027 SSA OASDI 상한($192,300)을 <code>/en-us/</code> 및 글로벌 벤치마크에 탑재했습니다.</li>
+            <li><strong>특집 가이드·시각화·신뢰 인프라:</strong> <a href="/ko-kr/guides/freelancer-22-percent-withholding-2027/">2027 프리랜서 2.2% 개편 심층 가이드</a>(실측 반전표·시뮬레이터 증거 캡처 포함) 발행, 핵심 계산기 인라인 SVG 도표 추가, 18대 자동 수학 프로브 확장, 운영자 실명 프로필 및 구조화 문의 폼 도입.</li>
+          </ul>
+        </article>
+
+        <article class="changelog-entry">
+          <div class="changelog-date">2026-12-15 · v3.0.4 (프라이버시 계측 및 네이버 RSS 확장)</div>
+          <h3>GA4 금융 쿼리 파라미터 차단 검증 및 네이버 RSS 2.0 본문·이미지 확장</h3>
+          <ul>
+            <li>공유 URL에 담긴 연봉·부업 매출 파라미터가 GA4로 전송되지 않도록 <code>ga-init.js</code> 마스킹 및 디바운스 입력 계측을 보강했습니다.</li>
+            <li>네이버 서치어드바이저용 <code>rss.xml</code> 본문 정제와 대표 이미지 enclosure 규격을 정비했습니다.</li>
+          </ul>
+        </article>
+
+        <article class="changelog-entry">
+          <div class="changelog-date">2026-12-07 · v3.0.3 (피부양자·미국 원천징수 가이드 심화)</div>
+          <h3>건강보험 피부양자 박탈 요건 및 미국 W-4 vs 1040-ES 사례표 보강</h3>
+          <ul>
+            <li>사업자등록 1원 탈락 규칙, 미등록 500만 한도, 재산세 과표 5.4억 기준 판정표를 보강했습니다.</li>
+            <li>미국 W-2 급여 추가 원천징수(Line 4c) 격주 분할 예시와 Form 2210 세이프하버 사례를 검산했습니다.</li>
+          </ul>
+        </article>
+
+        <article class="changelog-entry">
+          <div class="changelog-date">2026-11-24 · v3.0.1 (한국 실전 세무 가이드 6편 일괄 검수)</div>
+          <h3>겸직 통보·경비율 절벽·기타소득 8.8%·5월 홈택스·IRP 세액공제 가이드 정비</h3>
+          <ul>
+            <li>국세기본법 제81조의13, 국민건강보험법 시행령 제41조, 소득세법 제19조 등 1차 법령 링크와 사례표를 정비했습니다.</li>
+          </ul>
+        </article>
+
+        <article class="changelog-entry">
+          <div class="changelog-date">2026-11-19 · v3.0.0 (ISO 4대 실로 통합 및 16대 수학 프로브 가동)</div>
+          <h3>100% 브라우저 로컬 세무 시뮬레이터 정식 출시</h3>
+          <ul>
+            <li><code>/ko-kr/</code>, <code>/en-us/</code>, <code>/en-kr/</code>, <code>/</code> 4대 국가 실로 분리 및 UTF-8 BOM 엑셀 CSV·공유 링크 복원 기능을 출시했습니다.</li>
+          </ul>
+        </article>
+      </div>
+
+      <p>법령 고시 변경이나 수식 오차를 발견하셨다면 <a href="/ko-kr/contact.html">문의하기 페이지</a>로 제보해 주세요. <a href="https://www.law.go.kr/" target="_blank" rel="noopener noreferrer">국가법령정보센터</a>·<a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">국세청</a>·<a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer">국민건강보험공단</a> 원문을 대조해 신속히 반영하겠습니다.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026–2027 PayTaxHub 한국 세무·건보료 시뮬레이터 · 운영 유영무 · 문의 <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div class="footer-links">
+        <a href="/ko-kr/privacy.html">개인정보처리방침</a>
+        <a href="/ko-kr/terms.html">이용약관</a>
+        <a href="/ko-kr/about.html">서비스 소개</a>
+        <a href="/ko-kr/methodology/">산출 방법론</a>
+        <a href="/ko-kr/changelog/" aria-current="page">업데이트 이력</a>
+        <a href="/ko-kr/contact.html">문의하기</a>
+      </div>
+    </div>
+    <div class="footer-regions">
+      <span>국가·언어 허브:</span>
+      <a href="/">Global (EN)</a>
+      <a href="/en-us/">United States (EN-US)</a>
+      <a href="/en-kr/korea-freelance-tax/">Korea Expat (EN-KR)</a>
+      <a href="/ko-kr/">대한민국 (KO-KR)</a>
+    </div>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

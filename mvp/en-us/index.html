@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
-  <title>2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator</title>
-  <meta name="description" content="Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.">
+  <title>2026–2027 US W-2 + 1099-NEC Side-Hustle Tax & 1040-ES Calculator</title>
+  <meta name="description" content="Free browser-local 2026–2027 US W-2 + 1099-NEC tax calculator. Models IRS Rev. Proc. 2026-35 brackets, $192,300 SSA cap, 20% QBI, and 1040-ES targets.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator">
-  <meta property="og:description" content="Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.">
+  <meta property="og:title" content="2026–2027 US W-2 + 1099-NEC Side-Hustle Tax & 1040-ES Calculator">
+  <meta property="og:description" content="Free browser-local 2026–2027 US W-2 + 1099-NEC tax calculator. Models IRS Rev. Proc. 2026-35 brackets, $192,300 SSA cap, 20% QBI, and 1040-ES targets.">
   <meta property="og:url" content="https://paytaxhub.com/en-us/">
   <meta property="og:site_name" content="PayTaxHub">
   <meta property="og:image" content="https://paytaxhub.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="2026 US W-2 + 1099-NEC Side-Hustle Tax & Quarterly 1040-ES Calculator">
-  <meta name="twitter:description" content="Free browser-local 2026 US W-2 + 1099-NEC tax calculator. Models IRS brackets, the $184,500 OASDI cap, 20% QBI deduction, and 1040-ES targets.">
+  <meta name="twitter:title" content="2026–2027 US W-2 + 1099-NEC Side-Hustle Tax & 1040-ES Calculator">
+  <meta name="twitter:description" content="Free browser-local 2026–2027 US W-2 + 1099-NEC tax calculator. Models IRS Rev. Proc. 2026-35 brackets, $192,300 SSA cap, 20% QBI, and 1040-ES targets.">
   <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -41,7 +41,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "dateModified": "2026-11-19",
+        "dateModified": "2026-12-21",
         "publisher": {
           "@type": "Organization",
           "name": "PayTaxHub",
@@ -115,17 +115,22 @@
   <main class="main-container">
 
       <section class="hero-section">
-        <span class="badge-pill">2026 IRS Rev. Proc. 2025-32 · SSA $184,500 Wage Cap · Zero Server Upload</span>
-        <h1>2026 US W-2 + 1099-NEC Side-Hustle Tax &amp; 1040-ES Calculator</h1>
+        <span class="badge-pill">2026–2027 IRS Rev. Proc. 2026-35 · SSA $192,300 Wage Cap · Zero Server Upload</span>
+        <h1>2026–2027 US W-2 + 1099-NEC Side-Hustle Tax &amp; 1040-ES Calculator</h1>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer Summary">
-        <p>When you earn 1099-NEC consulting or freelance income alongside a W-2 day job, your side profits stack directly on top of your W-2 marginal bracket while also triggering Schedule SE payroll tax. For 2026, the SSA Social Security wage cap rises to $184,500—meaning high-earning W-2 workers avoid part or all of the 12.4% OASDI portion on 1099 profits—and eligible contractors deduct half of SE tax plus up to 20% Qualified Business Income (QBI) before calculating quarterly Form 1040-ES installments.</p>
+        <p>When you earn 1099-NEC consulting or freelance income alongside a W-2 day job, your side profits stack directly on top of your W-2 marginal bracket while also triggering Schedule SE payroll tax. For 2027 under IRS Rev. Proc. 2026-35, the standard deduction rises to $16,600 (Single) / $33,200 (MFJ) and the SSA OASDI wage cap climbs to $192,300—use the toggle below to switch seamlessly between 2027 planning and 2026 tax-season filing.</p>
       </section>
 
       <section class="simulator-grid" aria-label="US W-2 and 1099 Tax Simulator">
         <div class="panel-card">
-          <h2 class="panel-title">1. Enter 2026 W-2 Salary, 1099 Revenue &amp; State Rate</h2>
+          <h2 class="panel-title">1. Enter Tax Year, W-2 Salary &amp; 1099 Revenue</h2>
+
+          <div class="year-toggle-bar" id="usTaxYearGroup" role="group" aria-label="Select US Tax Year">
+            <button type="button" class="year-toggle-btn" data-tax-year="2027" aria-pressed="true">2027 Tax Year (Rev. Proc. 2026-35)</button>
+            <button type="button" class="year-toggle-btn" data-tax-year="2026" aria-pressed="false">2026 Filing Year ($184,500 Cap)</button>
+          </div>
 
           <div class="form-group">
             <label for="usW2Input">Primary W-2 Annual Wages (USD)</label>
@@ -155,11 +160,11 @@
           </div>
 
           <div class="form-group">
-            <label for="usFilingStatusSelect">Federal Filing Status (2026 Standard Deduction)</label>
+            <label for="usFilingStatusSelect" id="usFilingStatusLabel">Federal Filing Status (2027 Standard Deduction)</label>
             <select id="usFilingStatusSelect" class="select-control">
-              <option value="single">Single ($16,100 Standard Deduction)</option>
-              <option value="mfj">Married Filing Jointly ($32,200 Standard Deduction)</option>
-              <option value="hoh">Head of Household ($24,150 Standard Deduction)</option>
+              <option value="single">Single ($16,600 Standard Deduction)</option>
+              <option value="mfj">Married Filing Jointly ($33,200 Standard Deduction)</option>
+              <option value="hoh">Head of Household ($24,925 Standard Deduction)</option>
             </select>
           </div>
 
@@ -211,13 +216,13 @@
 
           <div class="gauge-container">
             <div class="gauge-header">
-              <span>2026 SSA $184,500 OASDI Wage Cap Usage</span>
-              <span id="usCapPercentOut" class="gauge-number">66.5%</span>
+              <span id="usCapTitle">2027 SSA $192,300 OASDI Wage Cap Usage</span>
+              <span id="usCapPercentOut" class="gauge-number">63.8%</span>
             </div>
             <div class="gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
               <div id="usCapFill" class="gauge-fill"></div>
             </div>
-            <p id="usCapCaption" class="gauge-caption">$61,795 remaining below the $184,500 2026 OASDI wage base limit.</p>
+            <p id="usCapCaption" class="gauge-caption">$69,595 remaining below the $192,300 2027 OASDI wage base limit.</p>
           </div>
 
           <div tabindex="0" role="region" aria-label="2026 US 1099 Tax Breakdown" class="data-table-wrapper">
@@ -263,65 +268,89 @@
         </section>
 
         <section class="content-section">
-          <h2>2026 Federal Income Tax Brackets (IRS Rev. Proc. 2025-32)</h2>
-          <p>Official 2026 taxable income brackets after applying the $16,100 Single or $32,200 Married Filing Jointly standard deduction, half of self-employment tax, and QBI deductions.</p>
-          <div tabindex="0" role="region" aria-label="2026 IRS Federal Tax Brackets" class="data-table-wrapper">
+          <h2>2026 vs. 2027 SSA OASDI Wage Cap &amp; Federal Income Tax Brackets</h2>
+          <p>Under IRS Rev. Proc. 2026-35, every federal bracket shifts upward for 2027 while the SSA OASDI ceiling rises by $7,800 (from $184,500 to $192,300). High-earning W-2 employees stacking 1099 consulting revenue above the cap still avoid the 12.4% OASDI portion, paying only 2.9% base Medicare plus 0.9% Additional Medicare above $200,000 Single / $250,000 MFJ.</p>
+          <figure class="visual-figure">
+            <svg viewBox="0 0 640 190" role="img" aria-labelledby="usCapSvgTitle usCapSvgDesc">
+              <title id="usCapSvgTitle">2026 vs 2027 SSA OASDI Wage Cap Interaction for W-2 + 1099 Earners</title>
+              <desc id="usCapSvgDesc">Comparison showing how $175,000 W-2 salary leaves $9,500 OASDI room in 2026 ($184,500 cap) versus $17,300 OASDI room in 2027 ($192,300 cap) before 12.4% Social Security tax shuts off.</desc>
+              <rect x="0" y="0" width="640" height="190" fill="#fcfcfa" rx="6" />
+              <text x="16" y="24" font-size="12" font-weight="700" fill="#111827">Example: $175,000 W-2 Salary + $30,000 Net 1099 Profit ($27,705 NESE)</text>
+
+              <text x="16" y="64" font-size="11.5" font-weight="700" fill="#374151">2026 ($184.5K)</text>
+              <rect x="130" y="48" width="375" height="24" fill="#0d7a5f" rx="3" />
+              <rect x="507" y="48" width="21" height="24" fill="#b45309" rx="2" />
+              <rect x="530" y="48" width="42" height="24" fill="#eaf6f2" stroke="#0d7a5f" stroke-dasharray="3 2" rx="2" />
+              <text x="140" y="64" font-size="11" font-weight="700" fill="#ffffff">W-2 uses $175,000</text>
+              <text x="534" y="64" font-size="10" font-weight="700" fill="#0d7a5f">0% OASDI</text>
+
+              <text x="16" y="114" font-size="11.5" font-weight="700" fill="#111827">2027 ($192.3K)</text>
+              <rect x="130" y="98" width="375" height="24" fill="#0d7a5f" rx="3" />
+              <rect x="507" y="98" width="37" height="24" fill="#b45309" rx="2" />
+              <rect x="546" y="98" width="26" height="24" fill="#eaf6f2" stroke="#0d7a5f" stroke-dasharray="3 2" rx="2" />
+              <text x="140" y="114" font-size="11" font-weight="700" fill="#ffffff">W-2 uses $175,000</text>
+              <text x="130" y="146" font-size="11" fill="#374151">Orange = 1099 NESE exposed to 12.4% OASDI ($9,500 in 2026 vs $17,300 in 2027 → +$967 SE tax in 2027)</text>
+              <text x="130" y="168" font-size="10.5" fill="#6b7280">Source: SSA 2026/2027 Wage Base Bulletins &amp; IRS Schedule SE (92.35% net earnings factor).</text>
+            </svg>
+            <figcaption>Raising the SSA ceiling by $7,800 in 2027 exposes up to $967 more in 12.4% OASDI tax for dual W-2 + 1099 earners near the $175K–$195K band.</figcaption>
+          </figure>
+          <div tabindex="0" role="region" aria-label="2027 IRS Federal Tax Brackets" class="data-table-wrapper">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Marginal Rate</th>
-                  <th>Single Taxable Income</th>
-                  <th>Married Filing Jointly</th>
-                  <th>Head of Household</th>
+                  <th>2027 Single (Std $16,600)</th>
+                  <th>2027 Married Jointly (Std $33,200)</th>
+                  <th>2027 Head of Household (Std $24,925)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <th>10%</th>
-                  <td>$0 – $12,400</td>
-                  <td>$0 – $24,800</td>
-                  <td>$0 – $17,700</td>
+                  <td>$0 – $12,800</td>
+                  <td>$0 – $25,600</td>
+                  <td>$0 – $18,250</td>
                 </tr>
                 <tr>
                   <th>12%</th>
-                  <td>$12,401 – $50,400</td>
-                  <td>$24,801 – $100,800</td>
-                  <td>$17,701 – $67,450</td>
+                  <td>$12,801 – $52,025</td>
+                  <td>$25,601 – $104,050</td>
+                  <td>$18,251 – $69,650</td>
                 </tr>
                 <tr>
                   <th>22%</th>
-                  <td>$50,401 – $105,700</td>
-                  <td>$100,801 – $211,400</td>
-                  <td>$67,451 – $105,700</td>
+                  <td>$52,026 – $109,125</td>
+                  <td>$104,051 – $218,250</td>
+                  <td>$69,651 – $109,100</td>
                 </tr>
                 <tr>
                   <th>24%</th>
-                  <td>$105,701 – $201,775</td>
-                  <td>$211,401 – $403,550</td>
-                  <td>$105,701 – $201,750</td>
+                  <td>$109,126 – $208,325</td>
+                  <td>$218,251 – $416,650</td>
+                  <td>$109,101 – $208,300</td>
                 </tr>
                 <tr>
                   <th>32%</th>
-                  <td>$201,776 – $256,225</td>
-                  <td>$403,551 – $512,450</td>
-                  <td>$201,751 – $256,200</td>
+                  <td>$208,326 – $264,550</td>
+                  <td>$416,651 – $529,100</td>
+                  <td>$208,301 – $264,550</td>
                 </tr>
                 <tr>
                   <th>35%</th>
-                  <td>$256,226 – $640,600</td>
-                  <td>$512,451 – $768,700</td>
-                  <td>$256,201 – $640,600</td>
+                  <td>$264,551 – $661,375</td>
+                  <td>$529,101 – $793,650</td>
+                  <td>$264,551 – $661,350</td>
                 </tr>
                 <tr>
                   <th>37%</th>
-                  <td>Over $640,600</td>
-                  <td>Over $768,700</td>
-                  <td>Over $640,600</td>
+                  <td>Over $661,375</td>
+                  <td>Over $793,650</td>
+                  <td>Over $661,350</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>For example, a Single filer with $190,000 in W-2 wages has already exhausted the $184,500 OASDI wage cap. Adding $35,000 in 1099-NEC consulting profit ($30,000 net after expenses) saves $3,435 in 12.4% Social Security tax compared to someone earning zero W-2 income, leaving only 2.9% base Medicare plus 0.9% Additional Medicare on the SE tax side.</p>
+          <p>Filing your 2026 return before April 15, 2027? Click <strong>2026 Filing Year</strong> above to switch back to IRS Rev. Proc. 2025-32 ($16,100 / $32,200 / $24,150 standard deductions, $184,500 OASDI cap, and $201,775 / $403,500 QBI thresholds). See our <a href="/changelog/">Statutory Changelog</a> for exact line-by-line diffs.</p>
         </section>
 
         <section class="content-section faq-accordion-section">
@@ -379,12 +408,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub · Maintained by Youngmu Yu · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/privacy.html">Privacy Policy</a>
         <a href="/terms.html">Terms of Service</a>
         <a href="/about.html">About</a>
         <a href="/methodology/">Methodology</a>
+        <a href="/changelog/">Changelog</a>
         <a href="/contact.html">Contact</a>
       </div>
     </div>

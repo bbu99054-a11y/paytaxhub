@@ -71,7 +71,7 @@ const NAV_CONFIG = {
     links: [
       { label: "통합 시뮬레이터", href: "/ko-kr/" },
       { label: "건보료 2,000만 판독기", href: "/ko-kr/health-insurance/" },
-      { label: "3.3% 환급 역산기", href: "/ko-kr/33-tax/" },
+      { label: "2.2%·3.3% 역산기", href: "/ko-kr/33-tax/" },
       { label: "퇴직금 통상임금 비교", href: "/ko-kr/severance/" },
       { label: "실전 세무 가이드", href: "/ko-kr/guides/" },
       { label: "산출 방법론", href: "/ko-kr/methodology/" }
@@ -119,7 +119,8 @@ const NOINDEX_POLICY_ROUTES = new Set([
 
 const RECIPROCAL_LEGAL_PAIRS = [
   { en: "/about.html", ko: "/ko-kr/about.html" },
-  { en: "/methodology/", ko: "/ko-kr/methodology/" }
+  { en: "/methodology/", ko: "/ko-kr/methodology/" },
+  { en: "/changelog/", ko: "/ko-kr/changelog/" }
 ];
 
 function buildHreflangTags(page) {
@@ -226,12 +227,13 @@ function buildFooter(page) {
   if (isKo) {
     return `  <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub 한국 세무·건보료 시뮬레이터 · 문의 <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub 한국 세무·건보료 시뮬레이터 · 운영 유영무 · 문의 <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/ko-kr/privacy.html"${page.route === "/ko-kr/privacy.html" ? ' aria-current="page"' : ""}>개인정보처리방침</a>
         <a href="/ko-kr/terms.html"${page.route === "/ko-kr/terms.html" ? ' aria-current="page"' : ""}>이용약관</a>
         <a href="/ko-kr/about.html"${page.route === "/ko-kr/about.html" ? ' aria-current="page"' : ""}>서비스 소개</a>
         <a href="/ko-kr/methodology/"${page.route === "/ko-kr/methodology/" ? ' aria-current="page"' : ""}>산출 방법론</a>
+        <a href="/ko-kr/changelog/"${page.route === "/ko-kr/changelog/" ? ' aria-current="page"' : ""}>업데이트 이력</a>
         <a href="/ko-kr/contact.html"${page.route === "/ko-kr/contact.html" ? ' aria-current="page"' : ""}>문의하기</a>
       </div>
     </div>
@@ -241,12 +243,13 @@ ${regionRow}
 
   return `  <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub · Maintained by Youngmu Yu · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/privacy.html"${page.route === "/privacy.html" ? ' aria-current="page"' : ""}>Privacy Policy</a>
         <a href="/terms.html"${page.route === "/terms.html" ? ' aria-current="page"' : ""}>Terms of Service</a>
         <a href="/about.html"${page.route === "/about.html" ? ' aria-current="page"' : ""}>About</a>
         <a href="/methodology/"${page.route === "/methodology/" ? ' aria-current="page"' : ""}>Methodology</a>
+        <a href="/changelog/"${page.route === "/changelog/" ? ' aria-current="page"' : ""}>Changelog</a>
         <a href="/contact.html"${page.route === "/contact.html" ? ' aria-current="page"' : ""}>Contact</a>
       </div>
     </div>
@@ -384,7 +387,7 @@ const koPages = koPagesRaw.map((p) => ({
 }));
 
 // Remove legacy Korean & old /en/ directories in mvp/ before rebuilding cleanly
-const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr", "methodology", "core"];
+const obsoleteDirs = ["health-insurance", "33-tax", "severance", "guides", "en", "en-us", "en-kr", "ko-kr", "methodology", "changelog", "core"];
 for (const dirName of obsoleteDirs) {
   const target = path.join(mvpDir, dirName);
   if (fs.existsSync(target)) {

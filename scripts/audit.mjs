@@ -256,18 +256,46 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
       true
     );
 
-    // 필수 콘텐츠 섹션 & 1-Hop 크롤 메쉬
-    const hasGuide = content.includes("step-guide") || content.includes("Step 1") || content.includes("3단계");
+    // 필수 콘텐츠 섹션 & 1-Hop 크롤 메쉬 (가이드는 탈AI 비정형 구조 허용)
+    const hasEditorialSection =
+      content.includes("step-guide") ||
+      content.includes("Step 1") ||
+      content.includes("3단계") ||
+      (page.kind !== "tool" &&
+        (content.includes("myth-fact-box") ||
+          content.includes("case-receipt-grid") ||
+          content.includes("visual-figure") ||
+          content.includes("evidence-figure")));
     const hasFaq = content.includes("faq-accordion") || content.includes("<details");
     const hasTable = content.includes("<table");
     const hasCrawlMesh = content.includes("crawl-mesh-grid");
     check(
       `AUDIT-4SECT-${pageTag}`,
-      `[${pageTag}] 필수 섹션(가이드/FAQ/테이블) 및 크롤 메쉬`,
-      hasGuide && hasFaq && hasTable && hasCrawlMesh,
-      `guide=${hasGuide}, faq=${hasFaq}, table=${hasTable}, mesh=${hasCrawlMesh}`,
+      `[${pageTag}] 필수 섹션(에디토리얼/FAQ/테이블) 및 크롤 메쉬`,
+      hasEditorialSection && hasFaq && hasTable && hasCrawlMesh,
+      `editorial=${hasEditorialSection}, faq=${hasFaq}, table=${hasTable}, mesh=${hasCrawlMesh}`,
       strictForPublish
     );
+
+    // 로컬 증거 캡처 이미지 무결성 (존재·alt·width·height 검증)
+    const localImgMatches = [...content.matchAll(/<img\b[^>]*src=["'](\/assets\/[^"']+)["'][^>]*>/gi)];
+    if (localImgMatches.length > 0) {
+      const badImgs = localImgMatches.filter((m) => {
+        const tag = m[0];
+        const relAsset = m[1].replace(/^\//, "");
+        const assetFull = path.join(rootDir, "mvp", relAsset);
+        const hasDims = /\bwidth=["']\d+["']/i.test(tag) && /\bheight=["']\d+["']/i.test(tag);
+        const hasAlt = /\balt=["'][^"']{5,}["']/i.test(tag);
+        return !fs.existsSync(assetFull) || !hasDims || !hasAlt;
+      });
+      check(
+        `AUDIT-LOCAL-IMG-${pageTag}`,
+        `[${pageTag}] 로컬 증거 캡처 이미지 무결성 (${localImgMatches.length}개)`,
+        badImgs.length === 0,
+        badImgs.map((m) => m[1]).join(", "),
+        strictForPublish
+      );
+    }
 
     // 바이럴 백링크 버튼: 계산기(kind === "tool")에서만 필수, 가이드 페이지는 선택 사항
     if (page.kind === "tool") {
@@ -596,8 +624,8 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
     }
   }
   const hasAllQueryRestore =
-    /initWithholding33Page[\s\S]*location\.search/.test(combinedClientCode) &&
-    /initSeverancePage[\s\S]*location\.search/.test(combinedClientCode);
+    /initWithholding33Page[\s\S]*(location\.search|getInitialShareQuery)/.test(combinedClientCode) &&
+    /initSeverancePage[\s\S]*(location\.search|getInitialShareQuery)/.test(combinedClientCode);
   check(
     "AUDIT-CLIENT-JS-SECURITY",
     `클라이언트 JS DOM XSS 방어 (${clientJsFiles.length}개 파일) 및 공유 링크 쿼리 복원`,
@@ -622,7 +650,8 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
 
   const reciprocalPairs = [
     { en: "/about.html", ko: "/ko-kr/about.html", enFile: "mvp/about.html", koFile: "mvp/ko-kr/about.html" },
-    { en: "/methodology/", ko: "/ko-kr/methodology/", enFile: "mvp/methodology/index.html", koFile: "mvp/ko-kr/methodology/index.html" }
+    { en: "/methodology/", ko: "/ko-kr/methodology/", enFile: "mvp/methodology/index.html", koFile: "mvp/ko-kr/methodology/index.html" },
+    { en: "/changelog/", ko: "/ko-kr/changelog/", enFile: "mvp/changelog/index.html", koFile: "mvp/ko-kr/changelog/index.html" }
   ];
   const syncFailures = [];
   for (const pair of reciprocalPairs) {
@@ -651,7 +680,7 @@ if (!manifest || !Array.isArray(manifest.pages) || manifest.pages.length === 0) 
   }
   check(
     "AUDIT-HREFLANG-SITEMAP-SYNC",
-    "상호 hreflang 정책 2쌍(about·methodology) HTML 및 sitemap.xml 100% 일치",
+    "상호 hreflang 정책 3쌍(about·methodology·changelog) HTML 및 sitemap.xml 100% 일치",
     syncFailures.length === 0,
     syncFailures.join(", "),
     true

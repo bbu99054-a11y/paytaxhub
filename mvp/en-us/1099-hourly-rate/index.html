@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-adsense-account" content="ca-pub-3734423172731921">
-  <title>2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter</title>
-  <meta name="description" content="Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026 SE tax, benefits buffer, and quarterly reserves.">
+  <title>2026–2027 US 1099 Hourly Rate to W-2 Equivalent Salary Converter</title>
+  <meta name="description" content="Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026–2027 SE tax, benefits buffer, and quarterly reserves.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter">
-  <meta property="og:description" content="Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026 SE tax, benefits buffer, and quarterly reserves.">
+  <meta property="og:title" content="2026–2027 US 1099 Hourly Rate to W-2 Equivalent Salary Converter">
+  <meta property="og:description" content="Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026–2027 SE tax, benefits buffer, and quarterly reserves.">
   <meta property="og:url" content="https://paytaxhub.com/en-us/1099-hourly-rate/">
   <meta property="og:site_name" content="PayTaxHub">
   <meta property="og:image" content="https://paytaxhub.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="2026 US 1099 Hourly Rate to W-2 Equivalent Salary Converter">
-  <meta name="twitter:description" content="Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026 SE tax, benefits buffer, and quarterly reserves.">
+  <meta name="twitter:title" content="2026–2027 US 1099 Hourly Rate to W-2 Equivalent Salary Converter">
+  <meta name="twitter:description" content="Convert a 1099 contractor hourly rate into an equivalent W-2 salary and net take-home after 2026–2027 SE tax, benefits buffer, and quarterly reserves.">
   <meta name="twitter:image" content="https://paytaxhub.com/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -41,7 +41,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "dateModified": "2026-11-19",
+        "dateModified": "2026-12-21",
         "publisher": {
           "@type": "Organization",
           "name": "PayTaxHub",
@@ -115,17 +115,22 @@
   <main class="main-container">
 
       <section class="hero-section">
-        <span class="badge-pill">2026 Contractor Pricing · Employer FICA &amp; Benefits Parity</span>
-        <h1>1099 Contractor Hourly Rate vs W-2 Salary Converter (2026)</h1>
+        <span class="badge-pill">2026–2027 Contractor Pricing · Employer FICA &amp; Benefits Parity</span>
+        <h1>1099 Contractor Hourly Rate vs W-2 Salary Converter (2026–2027)</h1>
       </section>
 
       <section class="aeo-summary-box" aria-label="Quick Answer Summary">
-        <p>Multiplying a W-2 hourly wage by 2,080 hours severely underprices a 1099 consulting contract because W-2 employees receive an employer-paid 7.65% FICA match, paid time off, and subsidized health insurance. Under 2026 IRS self-employment rules, matching a $100,000 salaried W-2 package across 1,680 annual billable hours typically requires invoicing around $72.41 per hour on a 1099-NEC contract.</p>
+        <p>Multiplying a W-2 hourly wage by 2,080 hours severely underprices a 1099 consulting contract because W-2 employees receive an employer-paid 7.65% FICA match, paid time off, and subsidized health insurance. Under 2027 IRS self-employment rules (Rev. Proc. 2026-35), matching a $100,000 salaried W-2 package across 1,680 annual billable hours typically requires invoicing around $72.41 per hour on a 1099-NEC contract.</p>
       </section>
 
       <section class="simulator-grid" aria-label="1099 vs W-2 Reverse Calculator">
         <div class="panel-card">
-          <h2 class="panel-title">1. Enter 1099 Rate or Target W-2 Salary</h2>
+          <h2 class="panel-title">1. Choose Tax Year &amp; Enter Rate or Salary</h2>
+
+          <div class="year-toggle-bar" id="usHrTaxYearGroup" role="group" aria-label="Select US Tax Year">
+            <button type="button" class="year-toggle-btn" data-tax-year="2027" aria-pressed="true">2027 Tax Year</button>
+            <button type="button" class="year-toggle-btn" data-tax-year="2026" aria-pressed="false">2026 Filing Year</button>
+          </div>
 
           <div class="form-group">
             <label for="usHrModeSelect">Conversion Direction</label>
@@ -179,11 +184,11 @@
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Net Annual 1099 Take-Home</div>
-              <div id="usHrNetOut" class="kpi-value tabular-nums">$98,157</div>
+              <div id="usHrNetOut" class="kpi-value tabular-nums">$98,415</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Quarterly 1040-ES Reserve</div>
-              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,161 / qtr</div>
+              <div id="usHrQtrOut" class="kpi-value tabular-nums">$10,096 / qtr</div>
             </div>
           </div>
 
@@ -310,12 +315,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>© 2026 PayTaxHub · 100% Client-Side Tax Simulators · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
+      <div>© 2026–2027 PayTaxHub · Maintained by Youngmu Yu · <a href="mailto:contact@paytaxhub.com">contact@paytaxhub.com</a></div>
       <div class="footer-links">
         <a href="/privacy.html">Privacy Policy</a>
         <a href="/terms.html">Terms of Service</a>
         <a href="/about.html">About</a>
         <a href="/methodology/">Methodology</a>
+        <a href="/changelog/">Changelog</a>
         <a href="/contact.html">Contact</a>
       </div>
     </div>

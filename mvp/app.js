@@ -2,12 +2,13 @@
  * [CLIENT-SIDE INTERACTIVE CONTROLLER]
  * PayTaxHub 글로벌 ISO 로케일(/, /en-us/, /en-kr/, /ko-kr/) 전 라우트를
  * 외부 서버 전송 0바이트로 구동하는 브라우저 컨트롤러.
+ * 2026 / 2027 듀얼 연도 세법 전환 및 구조화 문의 제보 지원.
  * DOM XSS 방어 준수 (textContent 및 createElement 안전 API만 사용).
  */
 
 import {
   simulateSideJobTax,
-  calculateWithholding33,
+  calculateWithholding,
   calculateSeverancePay,
   buildCsvWithBom,
   deserializeShareQuery,
@@ -19,7 +20,7 @@ import {
   calculateUsHourlyEquivalent,
   buildUsCsv,
   deserializeUsShareQuery,
-  US_TAX_2026
+  US_TAX_BY_YEAR
 } from "./core/us/usTaxEngine.mjs";
 
 import {
@@ -161,6 +162,34 @@ function syncPresetChips(attrName, currentVal) {
   document.querySelectorAll(`[${attrName}]`).forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute(attrName) === targetStr);
   });
+}
+
+function bindSegmentedToggle(containerId, attrName, initialVal, onSelect) {
+  const wrap = document.getElementById(containerId);
+  let activeVal = String(initialVal);
+  const syncUi = (val) => {
+    activeVal = String(val);
+    if (!wrap) return;
+    wrap.querySelectorAll(`[${attrName}]`).forEach((btn) => {
+      const matched = btn.getAttribute(attrName) === activeVal;
+      btn.setAttribute("aria-pressed", String(matched));
+    });
+  };
+  if (wrap) {
+    wrap.querySelectorAll(`[${attrName}]`).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute(attrName);
+        if (!next || next === activeVal) return;
+        syncUi(next);
+        onSelect(next);
+      });
+    });
+    syncUi(activeVal);
+  }
+  return {
+    get: () => activeVal,
+    set: (val) => syncUi(val)
+  };
 }
 
 function showFeedback(msg) {
@@ -314,10 +343,12 @@ function initGlobalRatePage() {
   const customInput = document.getElementById("glCustomTaxInput");
   if (!rateEl || !hrsEl || !wksEl) return;
 
+  let initialYear = 2027;
   const initGlSearch = getInitialShareQuery();
   if (initGlSearch) {
     const sp = new URLSearchParams(initGlSearch);
     const r = deserializeGlobalShareQuery(initGlSearch);
+    if (r.taxYear) initialYear = r.taxYear;
     if (sp.has("rate") && Number.isFinite(r.hourlyRate)) rateEl.value = String(Math.min(2500, Math.max(0, r.hourlyRate)));
     if (sp.has("hrs") && Number.isFinite(r.hoursPerWeek)) hrsEl.value = String(Math.min(80, Math.max(1, r.hoursPerWeek)));
     if (sp.has("wks") && Number.isFinite(r.weeksPerYear)) wksEl.value = String(Math.min(52, Math.max(1, r.weeksPerYear)));
@@ -334,8 +365,13 @@ function initGlobalRatePage() {
   }
 
   let latest = null;
+  const yearToggle = bindSegmentedToggle("glTaxYearGroup", "data-tax-year", initialYear, () => {
+    renderGlobal();
+    trackToolEvent("calc_action", { tool_id: "global_rate", action: "year_toggle" });
+  });
 
   function renderGlobal() {
+    const taxYear = Number(yearToggle.get()) || 2027;
     const cc = ccEl ? ccEl.value : "us";
     if (customGroup) customGroup.hidden = cc !== "custom";
 
@@ -347,6 +383,7 @@ function initGlobalRatePage() {
     const customTaxRate = Math.min(60, Math.max(0, Number.isFinite(parsedCtr) ? parsedCtr : 25)) / 100;
 
     latest = simulateGlobalFreelanceRate({
+      taxYear,
       hourlyRate,
       hoursPerWeek: Number(hrsEl.value) || 35,
       weeksPerYear: Number(wksEl.value) || 48,
@@ -404,6 +441,7 @@ function initGlobalRatePage() {
   const resetBtn = document.getElementById("glResetBtn");
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
+      yearToggle.set(2027);
       rateEl.value = "75";
       hrsEl.value = "35";
       wksEl.value = "48";
@@ -411,7 +449,7 @@ function initGlobalRatePage() {
       if (ccEl) ccEl.value = "us";
       if (customInput) customInput.value = "25";
       renderGlobal();
-      showFeedback("Reset to default freelance benchmark values.");
+      showFeedback("Reset to default 2027 freelance benchmark values.");
       trackToolEvent("calc_action", { tool_id: "global_rate", action: "reset" });
     });
   }
@@ -420,8 +458,8 @@ function initGlobalRatePage() {
   if (csvBtn) {
     csvBtn.addEventListener("click", () => {
       if (!latest) renderGlobal();
-      triggerCsvDownload(buildGlobalCsv(latest), "paytaxhub-global-freelance-benchmark-2026.csv");
-      showFeedback("CSV report downloaded.");
+      triggerCsvDownload(buildGlobalCsv(latest), `paytaxhub-global-freelance-benchmark-${latest.taxYear}.csv`);
+      showFeedback(`${latest.taxYear} CSV report downloaded.`);
       trackToolEvent("csv_download", { tool_id: "global_rate" });
     });
   }
@@ -460,14 +498,16 @@ function initUsSideHustlePage() {
   const customStateInput = document.getElementById("usCustomStateInput");
   if (!w2El || !g1099El) return;
 
+  let initialYear = 2027;
   const initUsSearch = getInitialShareQuery();
   if (initUsSearch) {
     const sp = new URLSearchParams(initUsSearch);
     const r = deserializeUsShareQuery(initUsSearch);
+    if (r.taxYear) initialYear = r.taxYear;
     if (sp.has("w2") && Number.isFinite(r.w2Gross)) w2El.value = String(Math.max(0, Math.floor(r.w2Gross)));
     if (sp.has("g1099") && Number.isFinite(r.gross1099)) g1099El.value = String(Math.max(0, Math.floor(r.gross1099)));
     if (sp.has("exp") && Number.isFinite(r.expenses1099) && expEl) expEl.value = String(Math.max(0, Math.floor(r.expenses1099)));
-    if (sp.has("status") && statusEl && US_TAX_2026.brackets[r.filingStatus]) statusEl.value = r.filingStatus;
+    if (sp.has("status") && statusEl && US_TAX_BY_YEAR[2027].brackets[r.filingStatus]) statusEl.value = r.filingStatus;
     if (sp.has("st") && stateEl && Number.isFinite(r.stateTaxRate)) {
       const matched = Array.from(stateEl.options).find((o) => o.value !== "custom" && Math.abs(Number(o.value) - r.stateTaxRate) < 0.0001);
       if (matched) {
@@ -484,7 +524,34 @@ function initUsSideHustlePage() {
   const upExp = bindLiveUnitBadge(expEl, "usd");
   let latest = null;
 
+  const yearToggle = bindSegmentedToggle("usTaxYearGroup", "data-tax-year", initialYear, () => {
+    renderUs();
+    trackToolEvent("calc_action", { tool_id: "us_w2_1099", action: "year_toggle" });
+  });
+
+  function syncUsYearLabels(taxYear) {
+    const cfg = US_TAX_BY_YEAR[taxYear] || US_TAX_BY_YEAR[2027];
+    if (statusEl) {
+      const labels = {
+        single: `Single ($${cfg.standardDeductions.single.toLocaleString("en-US")} Standard Deduction)`,
+        mfj: `Married Filing Jointly ($${cfg.standardDeductions.mfj.toLocaleString("en-US")} Standard Deduction)`,
+        hoh: `Head of Household ($${cfg.standardDeductions.hoh.toLocaleString("en-US")} Standard Deduction)`
+      };
+      Array.from(statusEl.options).forEach((opt) => {
+        if (labels[opt.value]) opt.textContent = labels[opt.value];
+      });
+    }
+    const statusLabel = document.getElementById("usFilingStatusLabel");
+    if (statusLabel) statusLabel.textContent = `Federal Filing Status (${taxYear} Standard Deduction)`;
+    const capTitle = document.getElementById("usCapTitle");
+    if (capTitle) capTitle.textContent = `${taxYear} SSA $${cfg.oasdiWageCap.toLocaleString("en-US")} OASDI Wage Cap Usage`;
+  }
+
   function renderUs() {
+    const taxYear = Number(yearToggle.get()) || 2027;
+    const cfg = US_TAX_BY_YEAR[taxYear] || US_TAX_BY_YEAR[2027];
+    syncUsYearLabels(taxYear);
+
     if (upW2) upW2();
     if (up1099) up1099();
     if (upExp) upExp();
@@ -501,6 +568,7 @@ function initUsSideHustlePage() {
       : Number(stateEl?.value || 0.05);
 
     latest = simulateUsSideHustleTax({
+      taxYear,
       w2Gross: w2Val,
       gross1099: g1099Val,
       expenses1099: Number(expEl?.value) || 0,
@@ -533,8 +601,8 @@ function initUsSideHustlePage() {
     if (qbiOut) qbiOut.textContent = formatUsd(latest.qbiDeduction);
     if (stOut) stOut.textContent = formatUsd(latest.stateTaxOn1099);
 
-    const combinedCapUsed = Math.min(US_TAX_2026.oasdiWageCap, latest.input.w2Gross + latest.nese);
-    const capPct = Number(((combinedCapUsed / US_TAX_2026.oasdiWageCap) * 100).toFixed(1));
+    const combinedCapUsed = Math.min(cfg.oasdiWageCap, latest.input.w2Gross + latest.nese);
+    const capPct = Number(((combinedCapUsed / cfg.oasdiWageCap) * 100).toFixed(1));
     if (capPctOut) capPctOut.textContent = `${capPct}%`;
     if (capFill) {
       capFill.style.width = `${Math.min(100, capPct)}%`;
@@ -542,10 +610,10 @@ function initUsSideHustlePage() {
     }
     if (capCaption) {
       if (latest.oasdiSavedByW2Cap > 0) {
-        capCaption.textContent = `OASDI cap reached! W-2 wages shielded ${formatUsd(latest.oasdiSavedByW2Cap)} in 12.4% Social Security tax.`;
+        capCaption.textContent = `${taxYear} OASDI cap reached! W-2 wages shielded ${formatUsd(latest.oasdiSavedByW2Cap)} in 12.4% Social Security tax.`;
       } else {
-        const roomLeft = Math.max(0, US_TAX_2026.oasdiWageCap - combinedCapUsed);
-        capCaption.textContent = `${formatUsd(roomLeft)} remaining below the $184,500 2026 OASDI wage base limit.`;
+        const roomLeft = Math.max(0, cfg.oasdiWageCap - combinedCapUsed);
+        capCaption.textContent = `${formatUsd(roomLeft)} remaining below the $${cfg.oasdiWageCap.toLocaleString("en-US")} ${taxYear} OASDI wage base limit.`;
       }
     }
   }
@@ -584,13 +652,14 @@ function initUsSideHustlePage() {
   const resetBtn = document.getElementById("usResetBtn");
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
+      yearToggle.set(2027);
       w2El.value = "95000";
       g1099El.value = "35000";
       if (expEl) expEl.value = "5000";
       if (statusEl) statusEl.value = "single";
       if (stateEl) stateEl.value = "0.05";
       renderUs();
-      showFeedback("Reset to 2026 US W-2 + 1099 baseline.");
+      showFeedback("Reset to 2027 US W-2 + 1099 baseline.");
       trackToolEvent("calc_action", { tool_id: "us_w2_1099", action: "reset" });
     });
   }
@@ -599,8 +668,8 @@ function initUsSideHustlePage() {
   if (csvBtn) {
     csvBtn.addEventListener("click", () => {
       if (!latest) renderUs();
-      triggerCsvDownload(buildUsCsv(latest), "paytaxhub-us-1099-tax-2026.csv");
-      showFeedback("2026 US 1099 CSV downloaded.");
+      triggerCsvDownload(buildUsCsv(latest), `paytaxhub-us-1099-tax-${latest.taxYear}.csv`);
+      showFeedback(`${latest.taxYear} US 1099 CSV downloaded.`);
       trackToolEvent("csv_download", { tool_id: "us_w2_1099" });
     });
   }
@@ -639,9 +708,11 @@ function initUsHourlyPage() {
   const stEl = document.getElementById("usHrStateInput");
   if (!modeEl || !amtEl) return;
 
+  let initialYear = 2027;
   const initHrSearch = getInitialShareQuery();
   if (initHrSearch) {
     const sp = new URLSearchParams(initHrSearch);
+    if (sp.get("year") === "2026" || sp.get("year") === "2027") initialYear = Number(sp.get("year"));
     if (sp.get("mode") === "w2_to_hourly" || sp.get("mode") === "hourly_to_w2") modeEl.value = sp.get("mode");
     if (sp.has("amt") && Number.isFinite(Number(sp.get("amt")))) amtEl.value = String(Math.max(0, Number(sp.get("amt"))));
     if (sp.has("wks") && wksEl && Number.isFinite(Number(sp.get("wks")))) wksEl.value = String(Math.min(52, Math.max(1, Number(sp.get("wks")))));
@@ -651,13 +722,19 @@ function initUsHourlyPage() {
   }
 
   let latest = null;
+  const yearToggle = bindSegmentedToggle("usHrTaxYearGroup", "data-tax-year", initialYear, () => {
+    renderHr();
+    trackToolEvent("calc_action", { tool_id: "us_1099_hourly", action: "year_toggle" });
+  });
 
   function renderHr() {
+    const taxYear = Number(yearToggle.get()) || 2027;
     const mode = modeEl.value;
     if (amtLabel) {
       amtLabel.textContent = mode === "w2_to_hourly" ? "Target W-2 Annual Salary (USD)" : "1099 Billable Hourly Rate (USD)";
     }
     latest = calculateUsHourlyEquivalent({
+      taxYear,
       mode,
       amount: Number(amtEl.value) || 0,
       billableWeeksPerYear: Number(wksEl?.value) || 48,
@@ -707,7 +784,8 @@ function initUsHourlyPage() {
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", () => {
-      const q = `mode=${modeEl.value}&amt=${amtEl.value}&wks=${wksEl?.value || 48}&hrs=${hrsEl?.value || 35}&exp=${expEl?.value || 4000}&st=${stEl?.value || 5}`;
+      const year = yearToggle.get();
+      const q = `year=${year}&mode=${modeEl.value}&amt=${amtEl.value}&wks=${wksEl?.value || 48}&hrs=${hrsEl?.value || 35}&exp=${expEl?.value || 4000}&st=${stEl?.value || 5}`;
       copyToClipboard(`${window.location.origin}${window.location.pathname}?${q}`, "Share link copied to clipboard.");
       trackToolEvent("share_copy", { tool_id: "us_1099_hourly", share_type: "permalink" });
     });
@@ -718,7 +796,7 @@ function initUsHourlyPage() {
     mdBtn.addEventListener("click", () => {
       if (!latest) renderHr();
       const md = [
-        "### 2026 US 1099 vs W-2 Hourly Rate Summary",
+        `### ${latest.taxYear} US 1099 vs W-2 Hourly Rate Summary`,
         "",
         "| Metric | Value |",
         "| :--- | :--- |",
@@ -748,14 +826,17 @@ function initCombinedSimulator() {
   const customExpGroup = document.getElementById("customExpenseGroup");
   const customExpInput = document.getElementById("customExpenseInput");
   const depEl = document.getElementById("dependentsInput");
+  const wrateEl = document.getElementById("krWithholdingRateSelect");
   if (!salaryEl || !sideEl) return;
 
   const isEn = isEnglishPage();
+  let initialYear = 2027;
 
   const initCombSearch = getInitialShareQuery();
   if (initCombSearch) {
     const sp = new URLSearchParams(initCombSearch);
     const restored = deserializeShareQuery(initCombSearch);
+    if (restored.taxYear) initialYear = restored.taxYear;
     if (sp.has("salary") && Number.isFinite(restored.annualSalaryGross)) {
       salaryEl.value = String(Math.min(1_000_000_000, Math.max(0, Math.floor(restored.annualSalaryGross))));
     }
@@ -772,15 +853,35 @@ function initCombinedSimulator() {
     if (depEl && sp.has("dep") && Number.isFinite(restored.dependentsCount)) {
       depEl.value = String(Math.min(15, Math.max(1, Math.floor(restored.dependentsCount))));
     }
+    if (wrateEl && restored.withholdingRateType) {
+      wrateEl.value = restored.withholdingRateType;
+    } else if (wrateEl && restored.taxYear === 2026) {
+      wrateEl.value = "3.3";
+    }
   }
 
   const updateSalaryBadge = bindLiveUnitBadge(salaryEl, isEn ? "krw_en" : "krw_ko");
   const updateSideBadge = bindLiveUnitBadge(sideEl, isEn ? "krw_en" : "krw_ko");
   const updateDepBadge = bindLiveUnitBadge(depEl, isEn ? "persons_en" : "persons_ko");
 
+  const combinedToolId = isEn
+    ? "en_kr_tax"
+    : window.location.pathname.includes("health-insurance")
+    ? "ko_nhis"
+    : "ko_njob";
+
   let latestResult = null;
+  const yearToggle = bindSegmentedToggle("krTaxYearGroup", "data-tax-year", initialYear, (nextYear) => {
+    if (wrateEl) {
+      wrateEl.value = nextYear === "2026" ? "3.3" : "2.2";
+    }
+    render();
+    trackToolEvent("calc_action", { tool_id: combinedToolId, action: "year_toggle" });
+  });
 
   function render() {
+    const taxYear = Number(yearToggle.get()) || 2027;
+    const withholdingRateType = wrateEl ? wrateEl.value : taxYear === 2027 ? "2.2" : "3.3";
     const salary = Math.min(1_000_000_000, Math.max(0, Number(salaryEl.value) || 0));
     const side = Math.min(1_000_000_000, Math.max(0, Number(sideEl.value) || 0));
     const category = catEl ? catEl.value : "it_creator";
@@ -802,12 +903,13 @@ function initCombinedSimulator() {
     syncPresetChips("data-preset-side", side);
 
     latestResult = simulateSideJobTax({
+      taxYear,
+      withholdingRateType,
       annualSalaryGross: salary,
       sideAnnualRevenueGross: side,
       category,
       customExpenseRate,
       dependentsCount,
-      isWithheld33: true,
       locale: isEn ? "en" : "ko"
     });
 
@@ -817,7 +919,10 @@ function initCombinedSimulator() {
     const nhisMonthlyEl = document.getElementById("resNhisMonthly");
     const realTakeHomeEl = document.getElementById("resRealTakeHome");
     const bracketInfoEl = document.getElementById("resBracketInfo");
+    const withheldLabelEl = document.getElementById("resWithheldLabel");
     const withheldInfoEl = document.getElementById("resWithheldInfo");
+    const delta33El = document.getElementById("resDelta33Info");
+    const ltcNoteEl = document.getElementById("resLtcRateNote");
     const flat19El = document.getElementById("resFlat19Info");
     const gaugeFill = document.getElementById("nhisGaugeFill");
     const gaugePercentEl = document.getElementById("nhisGaugePercent");
@@ -851,7 +956,29 @@ function initCombinedSimulator() {
         : `본업 ${sRate}% · 합산 ${cRate}% (${latestResult.isBracketJumped ? "세율 구간 상승" : "동일 구간 유지"})`;
     }
 
-    if (withheldInfoEl) withheldInfoEl.textContent = formatWon(latestResult.alreadyWithheld33Tax, isEn);
+    if (withheldLabelEl) {
+      withheldLabelEl.textContent = isEn
+        ? `${latestResult.withholdingRateLabel} Tax Already Withheld`
+        : `기납부 ${latestResult.withholdingRateLabel} 원천징수세액`;
+    }
+    if (withheldInfoEl) withheldInfoEl.textContent = formatWon(latestResult.alreadyWithheldTax, isEn);
+
+    if (delta33El) {
+      if (latestResult.withholdingRateType === "2.2") {
+        delta33El.textContent = isEn
+          ? `+${formatWon(latestResult.cashflowDeltaVs33, true)} more upfront cash vs 3.3% (reduces May refund / raises May balance by same amount)`
+          : `3.3% 대비 월중 선납 -${formatWon(latestResult.cashflowDeltaVs33)} (연간 실수령 동일, 5월 정산액 +${formatWon(latestResult.cashflowDeltaVs33)})`;
+      } else {
+        delta33El.textContent = isEn
+          ? "3.3% withholding selected (2026 filing or exempt categories)"
+          : "기존 3.3% 적용 (2026 귀속 5월 신고 또는 의료·보험모집·방판 예외 직종)";
+      }
+    }
+
+    if (ltcNoteEl) {
+      const ltcPct = (latestResult.healthInsurance.ltcRate * 100).toFixed(2);
+      ltcNoteEl.textContent = `${taxYear} 귀속 적용 요율 · 건보료 7.19% + 장기요양 ${ltcPct}%`;
+    }
 
     if (flat19El && latestResult.flatTax19Comparison) {
       const f = latestResult.flatTax19Comparison;
@@ -883,11 +1010,6 @@ function initCombinedSimulator() {
     }
   }
 
-  const combinedToolId = isEn
-    ? "en_kr_tax"
-    : window.location.pathname.includes("health-insurance")
-    ? "ko_nhis"
-    : "ko_njob";
   const trackCombinedInput = createInputActionTracker(combinedToolId);
   const onCombinedInput = () => {
     render();
@@ -897,6 +1019,7 @@ function initCombinedSimulator() {
   salaryEl.addEventListener("input", onCombinedInput);
   sideEl.addEventListener("input", onCombinedInput);
   if (catEl) catEl.addEventListener("change", onCombinedInput);
+  if (wrateEl) wrateEl.addEventListener("change", onCombinedInput);
   if (customExpInput) customExpInput.addEventListener("input", onCombinedInput);
   if (depEl) depEl.addEventListener("input", onCombinedInput);
 
@@ -911,13 +1034,15 @@ function initCombinedSimulator() {
   const resetBtn = document.getElementById("resetBtn");
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
+      yearToggle.set(2027);
+      if (wrateEl) wrateEl.value = "2.2";
       salaryEl.value = salaryEl.defaultValue !== "" ? salaryEl.defaultValue : isEn ? "0" : "50000000";
       sideEl.value = sideEl.defaultValue !== "" ? sideEl.defaultValue : isEn ? "36000000" : "15000000";
       if (catEl) catEl.value = "it_creator";
       if (customExpInput) customExpInput.value = customExpInput.defaultValue || "60.0";
       if (depEl) depEl.value = depEl.defaultValue || "1";
       render();
-      showFeedback(isEn ? "Reset to default values." : "기본 시뮬레이션 값으로 초기화했습니다.");
+      showFeedback(isEn ? "Reset to default 2027 values." : "2027 기본 시뮬레이션 값으로 초기화했습니다.");
       trackToolEvent("calc_action", { tool_id: combinedToolId, action: "reset" });
     });
   }
@@ -962,7 +1087,9 @@ function initCombinedSimulator() {
     csvBtn.addEventListener("click", () => {
       if (!latestResult) render();
       const locale = isEn ? "en" : "ko";
-      const filename = isEn ? "korea-freelance-tax-2026.csv" : "njob-tax-simulation-2026.csv";
+      const filename = isEn
+        ? `korea-freelance-tax-${latestResult.taxYear}.csv`
+        : `njob-tax-simulation-${latestResult.taxYear}.csv`;
       triggerCsvDownload(buildCsvWithBom(latestResult, locale), filename);
       showFeedback(isEn ? "UTF-8 CSV downloaded." : "엑셀 한글 깨짐 방지(UTF-8 BOM) CSV 파일을 저장했습니다.");
       trackToolEvent("csv_download", { tool_id: combinedToolId });
@@ -973,16 +1100,19 @@ function initCombinedSimulator() {
 }
 
 /**
- * 5. Korea 3.3% Reverse Calculator (/ko-kr/33-tax/)
+ * 5. Korea 2.2% (2027) & 3.3% (2026/Exempt) Reverse Calculator (/ko-kr/33-tax/)
  */
 function initWithholding33Page() {
   const amountEl = document.getElementById("w33AmountInput");
   const dirEl = document.getElementById("w33DirectionSelect");
   if (!amountEl || !dirEl) return;
 
+  let initialRate = "2.2";
   const init33Search = getInitialShareQuery();
   if (init33Search) {
     const sp = new URLSearchParams(init33Search);
+    if (sp.get("rate") === "3.3" || sp.get("year") === "2026") initialRate = "3.3";
+    if (sp.get("rate") === "2.2" || sp.get("year") === "2027") initialRate = "2.2";
     if (sp.has("amt")) {
       const parsedAmt = Number(sp.get("amt"));
       if (Number.isFinite(parsedAmt)) {
@@ -998,23 +1128,43 @@ function initWithholding33Page() {
   const updateAmtBadge = bindLiveUnitBadge(amountEl, "krw_ko");
   let lastRes = null;
 
+  const rateToggle = bindSegmentedToggle("w33RateGroup", "data-wrate", initialRate, () => {
+    update33();
+    trackToolEvent("calc_action", { tool_id: "ko_33_tax", action: "rate_toggle" });
+  });
+
   function update33() {
     if (updateAmtBadge) updateAmtBadge();
     const amount = Math.max(0, Number(amountEl.value) || 0);
     const direction = dirEl.value;
-    lastRes = calculateWithholding33({ amount, direction });
+    const rateType = rateToggle.get() === "3.3" ? "3.3" : "2.2";
+    lastRes = calculateWithholding({ amount, direction, rateType });
 
     const grossEl = document.getElementById("w33GrossOut");
+    const tax30Label = document.getElementById("w33Tax30Label");
+    const tax03Label = document.getElementById("w33Tax03Label");
+    const totalLabel = document.getElementById("w33TotalTaxLabel");
     const tax30El = document.getElementById("w33Tax30Out");
     const tax03El = document.getElementById("w33Tax03Out");
     const totalTaxEl = document.getElementById("w33TotalTaxOut");
     const netEl = document.getElementById("w33NetOut");
+    const gainEl = document.getElementById("w33GainOut");
+
+    if (tax30Label) tax30Label.textContent = rateType === "2.2" ? "원천징수 소득세 (2.0%)" : "원천징수 소득세 (3.0%)";
+    if (tax03Label) tax03Label.textContent = rateType === "2.2" ? "원천징수 지방소득세 (0.2%)" : "원천징수 지방소득세 (0.3%)";
+    if (totalLabel) totalLabel.textContent = rateType === "2.2" ? "공제 원천징수 합계 (2.2%)" : "공제 원천징수 합계 (3.3%)";
 
     if (grossEl) grossEl.textContent = formatWon(lastRes.grossContractAmount);
-    if (tax30El) tax30El.textContent = formatWon(lastRes.incomeTax30);
-    if (tax03El) tax03El.textContent = formatWon(lastRes.localTax03);
-    if (totalTaxEl) totalTaxEl.textContent = formatWon(lastRes.totalWithheld33);
+    if (tax30El) tax30El.textContent = formatWon(lastRes.incomeTax);
+    if (tax03El) tax03El.textContent = formatWon(lastRes.localTax);
+    if (totalTaxEl) totalTaxEl.textContent = formatWon(lastRes.totalWithheld);
     if (netEl) netEl.textContent = formatWon(lastRes.netPayoutAmount);
+    if (gainEl) {
+      gainEl.textContent =
+        rateType === "2.2"
+          ? `+${formatWon(lastRes.payoutGainVs33)} (기존 3.3% 대비 월 실수령 증가 · 내년 5월 정산 반영)`
+          : "기존 3.3% 기준 (2026 지급분 또는 의료·보험모집·방판 예외 직종)";
+    }
   }
 
   const track33Input = createInputActionTracker("ko_33_tax");
@@ -1028,8 +1178,9 @@ function initWithholding33Page() {
   const shareBtn = document.getElementById("copyShareBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", () => {
-      const url = `${window.location.origin}${window.location.pathname}?amt=${amountEl.value}&dir=${dirEl.value}`;
-      copyToClipboard(url, "3.3% 역산 결과 공유 링크를 복사했습니다.");
+      const rate = rateToggle.get();
+      const url = `${window.location.origin}${window.location.pathname}?rate=${rate}&amt=${amountEl.value}&dir=${dirEl.value}`;
+      copyToClipboard(url, `${rate}% 원천징수 역산 결과 공유 링크를 복사했습니다.`);
       trackToolEvent("share_copy", { tool_id: "ko_33_tax", share_type: "permalink" });
     });
   }
@@ -1038,20 +1189,23 @@ function initWithholding33Page() {
   if (mdBtn) {
     mdBtn.addEventListener("click", () => {
       if (!lastRes) update33();
+      const natLabel = lastRes.rateType === "2.2" ? "2.0%" : "3.0%";
+      const locLabel = lastRes.rateType === "2.2" ? "0.2%" : "0.3%";
       const md = [
-        "### 📋 프리랜서 3.3% 원천징수 정산표",
+        `### 📋 프리랜서 ${lastRes.rateLabel} 원천징수 정산표`,
         "",
         "| 항목 | 금액 |",
         "| :--- | :--- |",
+        `| 적용 원천징수율 | ${lastRes.rateLabel} (${lastRes.rateType === "2.2" ? "2027 일반 인적용역" : "2026·예외직종"}) |`,
         `| 세전 계약 금액 | ${formatWon(lastRes.grossContractAmount)} |`,
-        `| 원천징수 소득세 (3.0%) | ${formatWon(lastRes.incomeTax30)} |`,
-        `| 원천징수 지방소득세 (0.3%) | ${formatWon(lastRes.localTax03)} |`,
-        `| 공제 세액 합계 (3.3%) | ${formatWon(lastRes.totalWithheld33)} |`,
+        `| 원천징수 소득세 (${natLabel}) | ${formatWon(lastRes.incomeTax)} |`,
+        `| 원천징수 지방소득세 (${locLabel}) | ${formatWon(lastRes.localTax)} |`,
+        `| 공제 세액 합계 (${lastRes.rateLabel}) | ${formatWon(lastRes.totalWithheld)} |`,
         `| 세후 실제 입금액 | ${formatWon(lastRes.netPayoutAmount)} |`,
         "",
-        "> Powered by [3.3% 원천징수 양방향 역산기](https://paytaxhub.com/ko-kr/33-tax/)"
+        "> Powered by [2.2%·3.3% 원천징수 양방향 역산기](https://paytaxhub.com/ko-kr/33-tax/)"
       ].join("\n");
-      copyToClipboard(md, "3.3% 정산 마크다운 표를 복사했습니다.");
+      copyToClipboard(md, `${lastRes.rateLabel} 정산 마크다운 표를 복사했습니다.`);
       trackToolEvent("share_copy", { tool_id: "ko_33_tax", share_type: "markdown" });
     });
   }
@@ -1163,7 +1317,78 @@ function initSeverancePage() {
 }
 
 /**
- * 7. Guide Articles Generic Viral Loop (/ko-kr/guides/..., /en-us/guides/...)
+ * 7. Structured Privacy-Safe Contact / Formula Correction Form (/contact.html, /ko-kr/contact.html)
+ */
+function initContactForm() {
+  const form = document.getElementById("pthContactForm");
+  if (!form) return;
+
+  const isEn = isEnglishPage();
+  const topicEl = document.getElementById("contactTopic");
+  const pageUrlEl = document.getElementById("contactPageUrl");
+  const detailsEl = document.getElementById("contactDetails");
+  const copyBtn = document.getElementById("contactCopyBtn");
+  const feedbackEl = document.getElementById("contactFeedback");
+
+  const setMsg = (msg) => {
+    if (feedbackEl) feedbackEl.textContent = msg;
+  };
+
+  const buildReportBody = () => {
+    const topic = topicEl ? topicEl.value : "General Inquiry";
+    const pageUrl = pageUrlEl && pageUrlEl.value.trim() ? pageUrlEl.value.trim() : window.location.origin;
+    const details = detailsEl && detailsEl.value.trim() ? detailsEl.value.trim() : "";
+    return {
+      subject: `[PayTaxHub] ${topic}`,
+      body: isEn
+        ? `Category: ${topic}\nCalculator / Guide URL: ${pageUrl}\n\nDetails:\n${details}\n\n(Sent via PayTaxHub static contact template — no personal tax documents attached.)`
+        : `문의 유형: ${topic}\n관련 페이지 URL: ${pageUrl}\n\n상세 내용:\n${details}\n\n(PayTaxHub 정적 문의 양식으로 작성 — 주민등록번호·신고서 첨부 없음)`
+    };
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const details = detailsEl ? detailsEl.value.trim() : "";
+    if (details.length < 10) {
+      setMsg(
+        isEn
+          ? "Please enter at least 10 characters describing the formula check or question."
+          : "확인할 수식 경계값이나 문의 내용을 10자 이상 입력해 주세요."
+      );
+      if (detailsEl) detailsEl.focus();
+      return;
+    }
+    const { subject, body } = buildReportBody();
+    const mailtoUrl = `mailto:contact@paytaxhub.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setMsg(
+      isEn
+        ? "Opening your email client with the structured report. You can also copy the text below if you use webmail."
+        : "작성한 내용을 담아 기본 이메일 앱을 엽니다. 웹메일을 쓰신다면 '문의 내용 복사' 버튼으로 바로 붙여넣어 주세요."
+    );
+    window.location.href = mailtoUrl;
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      const { subject, body } = buildReportBody();
+      const fullText = `To: contact@paytaxhub.com\nSubject: ${subject}\n\n${body}`;
+      copyToClipboard(
+        fullText,
+        isEn
+          ? "Formatted inquiry copied — paste into Gmail or your email app and send to contact@paytaxhub.com."
+          : "문의 양식을 클립보드에 복사했습니다. 사용 중인 메일 앱에서 contact@paytaxhub.com으로 붙여넣어 발송해 주세요."
+      );
+      setMsg(
+        isEn
+          ? "Formatted inquiry copied to clipboard."
+          : "정형 문의 내용을 클립보드에 복사했습니다."
+      );
+    });
+  }
+}
+
+/**
+ * 8. Guide Articles Generic Viral Loop (/ko-kr/guides/..., /en-us/guides/...)
  */
 function initGuideGenericViralLoop() {
   const shareBtn = document.getElementById("copyShareBtn");
@@ -1220,5 +1445,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initCombinedSimulator();
   initWithholding33Page();
   initSeverancePage();
+  initContactForm();
   initGuideGenericViralLoop();
 });
