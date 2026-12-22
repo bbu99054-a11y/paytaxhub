@@ -114,7 +114,7 @@ export const enLegalPages = [
     lang: "en",
     silo: "global",
     kind: "policy",
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-22",
     title: "Statutory Changelog & Verification Log | PayTaxHub",
     description:
       "Public maintenance log tracking PayTaxHub 2026–2027 US and South Korea tax parameter updates, automated regression probes, and editorial revisions.",
@@ -125,6 +125,16 @@ export const enLegalPages = [
         <p>Maintained by <a href="/about.html">Youngmu Yu</a> · Every tax-law update, formula adjustment, and automated regression suite run is documented below alongside the public <a href="https://github.com/bbu99054-a11y/paytaxhub/commits/main" target="_blank" rel="noopener noreferrer">GitHub commit history</a> so users and reviewers can verify when statutory constants were last checked.</p>
 
         <div class="changelog-list">
+          <article class="changelog-entry">
+            <div class="changelog-date">2026-12-22 · Release v3.1.1 (2027 NHIS LTC Guide &amp; US CTR Update)</div>
+            <h3>Published 2027 Korea 13.90% LTC Simulation Guide &amp; Refined W-4 vs. 1040-ES Metadata</h3>
+            <ul>
+              <li><strong>New Korea Guide (Type D Simulation):</strong> Published <a href="/ko-kr/guides/2027-long-term-care-1390-nhis/">2027 Long-Term Care 13.90% Rate Hike Impact Guide</a> with bespoke 2026 vs. 2027 inline SVG comparison charts and 10-KRW truncated tables for both employee non-salary income-monthly premiums and self-employed regional NHIS tiers.</li>
+              <li><strong>US SEO CTR Refinement:</strong> Updated title, meta description, and Schema <code>dateModified</code> on <a href="/en-us/guides/w4-extra-withholding-vs-1040es/">W-4 Line 4(c) vs. 1040-ES</a> to reflect 2026–2027 Safe Harbor and Form 2210 penalty intent.</li>
+              <li><strong>Automated Regression Check:</strong> Re-verified 18/18 mathematical probes, full HTML/SEO/security audit, and same-silo similarity thresholds with zero core formula modifications.</li>
+            </ul>
+          </article>
+
           <article class="changelog-entry">
             <div class="changelog-date">2026-12-21 · Release v3.1 (2027 Dual-Year Statutory Upgrade)</div>
             <h3>Added 2027 US &amp; South Korea Dual-Year Engines, SVG Charts, and Maintainer Transparency</h3>
