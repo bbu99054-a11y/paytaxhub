@@ -39,7 +39,7 @@
 | :---: | :---: | :---: | :--- | :--- | :--- |
 | **W1** | 화(완료) | `ko-kr` | `/ko-kr/guides/freelancer-22-percent-withholding-2027/` | Type B+A (오해대조+영수증) | 2027 역산기 실측 캡처 |
 | **W1** | 금 | `en-us` | `/en-us/guides/2027-irs-brackets-ssa-192300-cap/` | Type D (2026 vs 2027 충격) | 2027 OASDI/Bracket SVG + `irs.gov` Rev. Proc. 근거 |
-| **W2** | 화 | `ko-kr` | `/ko-kr/guides/2027-long-term-care-1390-nhis/` | Type D (요율 인상 시뮬) | 2026 13.14% vs 2027 13.90% 건보 비교 SVG |
+| **W2** | 화(완료) | `ko-kr` | `/ko-kr/guides/2027-long-term-care-1390-nhis/` | Type D (요율 인상 시뮬) | 2026 13.14% vs 2027 13.90% 건보 비교 SVG |
 | **W2** | 금 | `en-us` | `/en-us/guides/form-w4-line-4c-paycheck-worksheet/` | Type C (서식 매핑 워크스루) | IRS Form W-4 Line 4(c) 공개 PDF 캡처 + 격주 분할표 |
 | **W3** | 화 | `ko-kr` | `/ko-kr/guides/2027-monthly-rent-tax-credit-14m/` | Type A (케이스 영수증) | 1,000만→1,400만 확대 환급 비교 SVG |
 | **W3** | 금 | `en-us` | `/en-us/guides/1099-high-income-consultant-deductions/` | Type A (고소득 케이스 해부) | $192.3K 초과 구간 SE Tax·Solo 401(k) 비교 SVG |
@@ -50,35 +50,17 @@
 | **W6** | 화 | `ko-kr` | `/ko-kr/guides/freelancer-bookkeeping-threshold-2027/` | Type B (단순·기준·간편장부) | 업종코드별 경비율 절벽 구간 SVG + 시뮬레이터 캡처 |
 | **W6** | 금 | `en-us` | `/en-us/guides/s-corp-vs-sole-prop-1099-breakeven/` | Type D (손익분기 시뮬) | 순이익 구간별 S-Corp vs Sole Prop SE 절감 SVG |
 
-### 2-3. 주 2회 스케줄 자동화 실행 프롬프트 (그대로 복사해 등록)
+### 2-3. 주 2회 스케줄 자동화 연동 현황 (`PayTaxHub 주 2회 운영·결재 자동화`)
 
-```text
-PayTaxHub 주 2회 정기 애드센스·SEO 자동화 루틴을 수행하라. (.agent/OPS_PLAYBOOK_2027.md 및 .agents/skills/ymyl-seo-copy/SKILL.md 필독)
+Antigravity Automations 대시보드의 **`PayTaxHub 주 2회 운영·결재 자동화`**(`paytaxhub-weekly-ops`, 매주 화·금 오전 9시 `Asia/Seoul`)에 아래 2027 돌파 프로토콜과 기존 `.paytaxhub-ops/` 인프라(SQLite `ops.db` · 14일 성적표 · `create-pr.mjs` · `send-telegram.mjs` · `backlinks.json`)가 통합 적용되어 있습니다.
 
-1. [실시간 텔레메트리 진단]
-   - Chrome(GSC·GA4·네이버 서치어드바이저)에서 최근 28일 클릭·노출·색인 오염 수·유입 채널을 읽고,
-     OPS_PLAYBOOK_2027.md의 6대 애드센스 통과 게이트(G1~G6) 현황표와 HOLD/READY 판정을 작성하라.
-   - 단, G1~G6가 모두 READY가 되기 전까지 애드센스 검토 요청을 절대 권고·실행하지 마라.
-
-2. [auto/* 작업 브랜치에서 콘텐츠 1편 + 유지관리 PR 생성]
-   - `main`에서 최신 브랜치를 따서 `auto/2027-growth-YYYYMMDD` 브랜치를 생성하라(main 직접 push 절대 금지).
-   - OPS_PLAYBOOK_2027.md 2-2 백로그에서 다음 미발행 가이드 1편(화=ko-kr, 금=en-us 교대)을 작성하라.
-   - [필수 품질 기준]:
-     * 탈(脫)AI 문체 준수(`~인 셈이죠`, `~원리죠`, `In today's fast-paced world`, `delve into` 등 상투어 금지).
-     * 직전 글과 다른 비정형 레이아웃(Type A/B/C/D 중 지정 유형) 사용.
-     * 인라인 SVG 도표 1개 이상 또는 저작권 안전한 증거 캡처(`mvp/assets/guides/`, 자체 시뮬레이터·law.go.kr·irs.gov·ssa.gov 공개 문서만 허용, width/height/lazy/figcaption 필수) 삽입.
-     * 계산기 엔진으로 모든 숫자를 직접 검산해 본문에 반영하고, 작성자 Schema는 유영무/Youngmu Yu (`Person`) 사용.
-   - `/changelog/` 및 `/ko-kr/changelog/`에 오늘 날짜 작업 로그를 1항목 추가하라.
-   - GSC에서 노출이 3회 이상 잡혔으나 클릭이 0인 기존 페이지 1건의 `<title>`/`<meta description>`을 CTR 보정하라.
-
-3. [검증 및 PR 생성]
-   - `npm run build && npm test` 3단계 게이트(PROBE/AUDIT/SIMILARITY) 100% 통과를 확인하라.
-   - `npm run serve`로 띄워 신규 페이지의 데스크톱(1280px)·모바일(390px) 콘솔 에러 0건·이미지 로드·레이아웃을 검증하라.
-   - `auto/*` 브랜치만 push하고 GitHub PR을 생성하라. PR 본문에 아래 3가지를 반드시 포함하라:
-     (a) 애드센스 6대 게이트(G1~G6) 최신 스코어보드 및 HOLD/READY 판정
-     (b) 변경 파일 요약 및 검증 수치
-     (c) 대표님이 5분 내 복붙해 배포할 외부 백링크 초안 2종(네이버 블로그용 요약+UTM 링크, 커뮤니티/Reddit 답변형 초안+UTM 링크).
-```
+- **운영 단계 전환:** `PHASE_1B_ADSENSE_COOLDOWN` (4~6주 냉각기, G1~G6 전원 `READY` 전까지 `검토 요청` 클릭·권고 금지) → 재신청 후 `PHASE_1_ADSENSE_REVIEW` → 승인 후 `PHASE_2_TRAFFIC_GROWTH`
+- **자동 실행 항목(매주 화 `ko-kr` / 금 `en-us`):**
+  1. Chrome DevTools 읽기 전용 수집(AdSense · GSC · GA4 · 네이버 · 라이브 11개 경로 0에러 확인) + 6대 게이트(G1~G6) `HOLD`/`READY` 판정
+  2. `auto/YYYY-MM-DD-<slug>` 브랜치에서 2-2 백로그 다음 미발행 가이드 1편 작성(탈AI 문체 · 비정형 Type A~D · 커스텀 인라인 SVG 필수 · `Person` 저자 스키마) + `/changelog/`·`/ko-kr/changelog/` 갱신 + 0클릭 기존 페이지 1건 CTR 보정
+  3. `npm run build && npm test` 100% 통과 검증 후 `create-pr.mjs --body-file`로 GitHub PR 생성 (PR 본문에 6대 게이트 스코어보드 + 네이버 블로그/커뮤니티 복붙 백링크 초안 2종 첨부)
+  4. `ops-cli.mjs --record-metrics`로 SQLite DB 누적 및 14일 성적표 자동 채점 후 `send-telegram.mjs`로 5섹션 텔레그램 보고
+- **하드 안전 경계:** `src/core/**`·`vercel.json`·`package.json`·`scripts/probe.mjs`·`privacy`/`terms` 수정, 신규 계산기 추가, 제휴 링크 삽입, `main` 직접 push 절대 금지. (사전 승인된 2-2 백로그 12개 가이드 라우트만 자동 생성 허용)
 
 ---
 
@@ -93,14 +75,15 @@ PayTaxHub 주 2회 정기 애드센스·SEO 자동화 루틴을 수행하라. (.
 - 프로덕트 런칭: `?utm_source=producthunt&utm_medium=launch&utm_campaign=v31_2027` / `hackernews`
 *(참고: PayTaxHub의 `ga-init.js`는 `utm_*`만 보존하고 금융 입력 파라미터는 자동 마스킹합니다.)*
 
-### 3-2. 한국 채널 (주 2회 · 회당 10~15분)
-1. **네이버 블로그 (최우선 — 이미 GA4에서 `naver_blog / referral` 유입 검증됨):**
+### 3-2. 한국 채널 (주 2회 · 회당 10~15분 · `backlinks.json` 기준 현재 5/16 완료)
+> **이미 완료된 5건 (`backlinks.json` 기준):** `BL-01` 네이버 블로그(1·2차), `BL-02` 네이버 지식iN, `BL-05` 디스콰이엇, `BL-06` 긱뉴스, `BL-07` 벨로그. 중복 등록 대신 아래 미완료 우선 채널에 집중합니다.
+
+1. **네이버 블로그 추가 포스팅 (최우선 — 이미 GA4에서 `naver_blog / referral` 유입 검증됨):**
    - **주기:** 화요일(한국 PR 머지 직후) + 목/금요일 주 2회.
    - **작성 방식:** PayTaxHub 본문을 그대로 복사하지 말고(**중복 콘텐츠 방지**), 핵심 수치표 1개 + 3~4문단 실전 요약 + 자체 계산기 캡처 1장을 올린 뒤 글 하단에 `"본인 연봉·매출 기준 10초 검산(회원가입·로그인 없음): https://paytaxhub.com/ko-kr/33-tax/?utm_source=naver_blog&utm_medium=referral&utm_campaign=kr_2027_22tax"` 형태로 자연 연결.
-   - **1주차 추천 제목:** `2027년 프리랜서 3.3% → 2.2% 변경, 월급은 느는데 5월에 돈 토해내는 구간 정리`
-2. **직장인·개발자 커뮤니티 (주 1회 선별 공유, 도배 금지):**
-   - **디스콰이엇(Disquiet) · 긱뉴스(GeekNews):** *"서버 전송 0바이트·로그인 없는 2027년 2.2% 프리랜서·N잡 세금 계산기 오픈(18개 법령 회귀 테스트 내장)"* 메이커 스토리로 1회 정식 등록 → 고신뢰 자연 백링크 확보.
-   - **블라인드 · 클리앙 · 프리랜서 오픈채팅:** "2027년 2.2% 바뀌면 5월에 세금 더 내나요?", "부업 매출 2,000만 넘으면 회사에 걸리나요?" 같은 **실제 질문 글에 정확한 법령·숫자 답변을 단 뒤** 참고 검산 링크 1줄 첨부.
+   - **1주차 완료:** `2027년 프리랜서 3.3% → 2.2% 변경! 월급은 늘고 5월 세금은 뒤집히는 3가지 체크포인트` (`orangecat450/224525116016`, 2026-12-21 발행 완료)
+2. **미완료 한국 커뮤니티 · 외부 블로그 (우선순위: `BL-03` 티스토리 → `BL-04` 네이버 카페 → `BL-08` 사이드독):**
+   - **티스토리(`BL-03`) · 네이버 카페(`BL-04`) · 블라인드/클리앙:** "2027년 2.2% 바뀌면 5월에 세금 더 내나요?", "부업 매출 2,000만 넘으면 회사에 걸리나요?" 같은 **실제 질문 글에 정확한 법령·숫자 답변을 단 뒤** 참고 검산 링크 1줄 첨부. (`BL-05` 디스콰이엇·`BL-06` 긱뉴스·`BL-07` 벨로그는 완료됨)
 
 ### 3-3. 미국·글로벌 채널 (주 1~2회 + 2027 1회 런칭)
 1. **Reddit 질문 답변형 (r/freelance, r/sidehustle, r/tax, r/overemployed, r/korea):**

@@ -1804,19 +1804,19 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
-    updatedAt: "2026-12-07",
-    title: "W-4 vs. 1040-ES (2026): Skip Quarterly 1099 Tax Payments?",
+    updatedAt: "2026-12-22",
+    title: "W-4 Line 4(c) vs. 1040-ES (2026–2027): Avoid Form 2210 Penalties",
     description:
-      "W-4 vs. 1040-ES compared for 2026 W-2 + 1099 earners: use Form W-4 Line 4(c) withholding to skip quarterly IRS vouchers and avoid Form 2210 penalties.",
+      "Compare W-4 Line 4(c) extra withholding vs. Form 1040-ES quarterly payments for W-2 + 1099 earners. Exact biweekly paycheck math & 2026–2027 Safe Harbor rules.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Article",
-            "headline": "W-4 vs. 1040-ES (2026): Skip Quarterly 1099 Tax Payments?",
+            "headline": "W-4 Line 4(c) vs. 1040-ES (2026–2027): Avoid Form 2210 Penalties",
             "datePublished": "2026-11-16",
-            "dateModified": "2026-12-07",
+            "dateModified": "2026-12-22",
             "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/w4-extra-withholding-vs-1040es/"
