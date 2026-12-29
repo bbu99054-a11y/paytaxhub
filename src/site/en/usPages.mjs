@@ -1987,19 +1987,19 @@ export const usPages = [
     lang: "en-US",
     silo: "en-us",
     kind: "guide",
-    updatedAt: "2026-11-25",
-    title: "2026 1099 State Tax Comparison: Texas vs. California vs. New York",
+    updatedAt: "2026-12-29",
+    title: "2026–2027 1099 State Tax Comparison: TX vs. CA vs. NY Take-Home",
     description:
-      "Compare 2026 1099 taxes in Texas, Florida, and Washington (0% state tax) against IL, MA, NY, and CA, including SE tax and property tax offsets.",
+      "Compare exact 1099 net take-home in TX, FL, WA (0% tax) vs. CA, NY, IL & MA. Includes 15.3% SE tax math, QBI conformity, and 2026–2027 quarterly impact.",
     jsonLd: JSON.stringify(
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "Article",
-            "headline": "2026 1099 State Tax Comparison: Texas vs. California vs. New York",
+            "headline": "2026–2027 1099 State Tax Comparison: TX vs. CA vs. NY Take-Home",
             "datePublished": "2026-11-16",
-            "dateModified": "2026-11-25",
+            "dateModified": "2026-12-29",
             "author": { "@type": "Person", "name": "Youngmu Yu", "jobTitle": "Founder & Tax Engine Maintainer", "url": "https://paytaxhub.com/about.html", "sameAs": ["https://github.com/bbu99054-a11y/paytaxhub"] },
             "publisher": { "@type": "Organization", "name": "PayTaxHub", "url": "https://paytaxhub.com/" },
             "mainEntityOfPage": "https://paytaxhub.com/en-us/guides/state-tax-1099-comparison/"
