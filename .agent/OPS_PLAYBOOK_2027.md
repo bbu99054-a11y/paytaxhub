@@ -41,7 +41,7 @@
 | **W1** | 금 | `en-us` | `/en-us/guides/2027-irs-brackets-ssa-192300-cap/` | Type D (2026 vs 2027 충격) | 2027 OASDI/Bracket SVG + `irs.gov` Rev. Proc. 근거 |
 | **W2** | 화(완료) | `ko-kr` | `/ko-kr/guides/2027-long-term-care-1390-nhis/` | Type D (요율 인상 시뮬) | 2026 13.14% vs 2027 13.90% 건보 비교 SVG |
 | **W2** | 금 | `en-us` | `/en-us/guides/form-w4-line-4c-paycheck-worksheet/` | Type C (서식 매핑 워크스루) | IRS Form W-4 Line 4(c) 공개 PDF 캡처 + 격주 분할표 |
-| **W3** | 화 | `ko-kr` | `/ko-kr/guides/2027-monthly-rent-tax-credit-14m/` | Type A (케이스 영수증) | 1,000만→1,400만 확대 환급 비교 SVG |
+| **W3** | 화(완료) | `ko-kr` | `/ko-kr/guides/2027-monthly-rent-tax-credit-14m/` | Type A (케이스 영수증) | 1,000만→1,400만 확대 환급 비교 SVG |
 | **W3** | 금 | `en-us` | `/en-us/guides/1099-high-income-consultant-deductions/` | Type A (고소득 케이스 해부) | $192.3K 초과 구간 SE Tax·Solo 401(k) 비교 SVG |
 | **W4** | 화 | `ko-kr` | `/ko-kr/guides/year-end-dec-work-jan-pay-22-tax/` | Type B (오해 vs 법령) | 지급일 기준·지급명세서 홈택스 확인 체크리스트 SVG |
 | **W4** | 금 | `en-us` | `/en-us/guides/ca-ny-tx-1099-take-home-2027/` | Type D (주별 순수령 비교) | CA/NY/IL/TX 2027 실수령 막대 SVG + 시뮬레이터 캡처 |
